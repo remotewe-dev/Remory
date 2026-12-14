@@ -47,7 +47,7 @@ const MODE_OPTIONS: Array<{
   icon: typeof Layers;
 }> = [
   { id: 'mixed', label: '智能混合', desc: '句子 + 问答 + 听写交替', icon: Layers },
-  { id: 'sentence_cloze', label: '句子挖空', desc: '英文例句 + 中文整句提示', icon: AlignLeft },
+  { id: 'sentence_cloze', label: '句子挖空', desc: '语境填空，按需点提示', icon: AlignLeft },
   { id: 'qa_prompt', label: '中文问答', desc: '释义搭配情景提问', icon: HelpCircle },
   { id: 'zh_recall', label: '看中文拼词', desc: '极简释义 + 听音默写', icon: Type },
 ];
@@ -220,7 +220,7 @@ export function SpellingPage() {
     }
 
     if (!inputVal.trim()) {
-      handleHintNextLetter();
+      inputRef.current?.focus();
       return;
     }
 
@@ -563,26 +563,34 @@ export function SpellingPage() {
           </div>
 
           <div className="surface-card animate-fade-up p-6 sm:p-8">
-            {/* Card Header Badge & Audio */}
+            {/* Card Header Badge & On-Demand Hint / Audio */}
             <div className="flex items-center justify-between gap-2">
-              <span className="rounded-lg bg-paper-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-lg bg-[#F2F2F7] px-2.5 py-1 text-[11px] font-semibold text-[#6E6E73] dark:bg-[#2C2C2E] dark:text-[#98989D]">
                 {KIND_BADGE[currentQuestion.kind]}
               </span>
               <div className="flex items-center gap-2">
-                {currentQuestion.extraCue && (
+                {(currentQuestion.kind === 'sentence_cloze' || currentQuestion.extraCue) && (
                   <button
                     type="button"
                     onClick={() => setShowExtraCue((v) => !v)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                      showExtraCue
+                        ? 'border-[#0071E3] bg-[#0071E3]/[0.08] text-[#0071E3] dark:border-[#0A84FF] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]'
+                        : 'border-black/[0.08] bg-white text-[#6E6E73] hover:border-black/[0.15] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#98989D] dark:hover:text-white'
+                    }`}
                   >
                     <Lightbulb className="h-3.5 w-3.5" />
-                    {showExtraCue ? '隐藏线索' : '看记忆线索'}
+                    {showExtraCue
+                      ? '隐藏提示'
+                      : currentQuestion.kind === 'sentence_cloze'
+                        ? '中文提示'
+                        : '提示线索'}
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={handleSpeakCurrent}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-white px-3 py-1 text-xs font-medium text-[#1D1D1F] transition hover:bg-[#F5F5F7] dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:hover:bg-[#3A3A3C]"
                 >
                   <Volume2 className="h-3.5 w-3.5" />
                   听发音
@@ -594,46 +602,49 @@ export function SpellingPage() {
             <div className="mt-6">
               {currentQuestion.kind === 'sentence_cloze' && (
                 <div className="space-y-4">
-                  <p className="font-serif text-lg leading-relaxed text-slate-900 dark:text-slate-100 sm:text-xl">
+                  <p className="font-serif text-lg leading-relaxed text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-xl">
                     <ClickableText
                       text={currentQuestion.sentenceBefore ?? ''}
                       contextSentence={`${currentQuestion.sentenceBefore ?? ''}${currentQuestion.answer}${currentQuestion.sentenceAfter ?? ''}`}
                     />
                     <span
-                      className={`mx-1.5 inline-block min-w-[110px] border-b-2 px-2 pb-0.5 text-center font-mono text-base font-bold ${
+                      className={`mx-1.5 inline-block min-w-[96px] border-b-2 px-2 pb-0.5 text-center font-mono text-base font-bold align-baseline ${
                         status === 'correct'
-                          ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                          ? 'border-[#34C759] text-[#248A3D] dark:border-[#30D158] dark:text-[#30D158]'
                           : status === 'wrong'
-                            ? 'border-rose-500 text-rose-600 dark:text-rose-400'
-                            : 'border-slate-900 text-slate-900 dark:border-slate-100 dark:text-white'
+                            ? 'border-[#FF3B30] text-[#D70015] dark:border-[#FF453A] dark:text-[#FF453A]'
+                            : 'border-[#1D1D1F] text-[#0071E3] dark:border-[#F5F5F7] dark:text-[#0A84FF]'
                       }`}
                     >
                       {status === 'correct'
                         ? currentQuestion.answer
-                        : inputVal || `${currentQuestion.posHint} ${currentQuestion.zhHint}`}
+                        : inputVal || '\u00A0'}
                     </span>
                     <ClickableText
                       text={currentQuestion.sentenceAfter ?? ''}
                       contextSentence={`${currentQuestion.sentenceBefore ?? ''}${currentQuestion.answer}${currentQuestion.sentenceAfter ?? ''}`}
                     />
                   </p>
-                  <div className="rounded-xl bg-paper-100/80 px-4 py-3 text-sm text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
-                    <div>{currentQuestion.sentenceZh}</div>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                      <span>
-                        目标词提示：
-                        <strong className="text-slate-800 dark:text-slate-100">
-                          {currentQuestion.posHint ? `${currentQuestion.posHint} ` : ''}
-                          {currentQuestion.zhHint}
-                        </strong>
-                      </span>
-                      {currentQuestion.extraCue && (
-                        <span className="rounded bg-amber-100/80 px-1.5 py-0.5 text-[11px] text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                          {currentQuestion.extraCue}
+
+                  {showExtraCue && (
+                    <div className="animate-fade-up rounded-2xl bg-[#F5F5F7] px-4 py-3 text-sm text-[#1D1D1F] dark:bg-[#2C2C2E]/70 dark:text-[#F5F5F7]">
+                      {currentQuestion.sentenceZh && <div>{currentQuestion.sentenceZh}</div>}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#6E6E73] dark:text-[#98989D]">
+                        <span>
+                          目标词：
+                          <strong className="font-semibold text-[#1D1D1F] dark:text-white">
+                            {currentQuestion.posHint ? `${currentQuestion.posHint} ` : ''}
+                            {currentQuestion.zhHint}
+                          </strong>
                         </span>
-                      )}
+                        {currentQuestion.extraCue && (
+                          <span className="rounded-md bg-[#FF9500]/15 px-2 py-0.5 text-[11px] font-medium text-[#B25000] dark:bg-[#FF9F0A]/20 dark:text-[#FFD60A]">
+                            {currentQuestion.extraCue}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               )}
 
@@ -818,21 +829,28 @@ export function SpellingPage() {
                       .join('；')}
                   </div>
                   {currentQuestion.word.examples[0] && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void playSentenceAudio({
-                          text: currentQuestion.word.examples[0].en,
-                          accent: settings.accent,
-                          rate: settings.speechRate,
-                          cloudTts: settings.cloudTts,
-                        })
-                      }
-                      className="mt-1.5 inline-flex items-center gap-1.5 text-left font-serif text-slate-700 hover:text-slate-950 dark:text-slate-200"
-                    >
-                      <Volume2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                      <span>{currentQuestion.word.examples[0].en}</span>
-                    </button>
+                    <div className="mt-1.5 space-y-0.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void playSentenceAudio({
+                            text: currentQuestion.word.examples[0].en,
+                            accent: settings.accent,
+                            rate: settings.speechRate,
+                            cloudTts: settings.cloudTts,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 text-left font-serif text-slate-700 hover:text-slate-950 dark:text-slate-200"
+                      >
+                        <Volume2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <span>{currentQuestion.word.examples[0].en}</span>
+                      </button>
+                      {currentQuestion.word.examples[0].zh && (
+                        <div className="pl-5 text-[11px] text-[#86868B]">
+                          {currentQuestion.word.examples[0].zh}
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>

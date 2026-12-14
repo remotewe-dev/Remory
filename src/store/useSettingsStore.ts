@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dailyNewWords: 15,
   dailyReviewCap: 80,
   reviewOnlyMode: false,
+  newWordOrder: 'random',
   studyMode: 'scientific',
   blindListenFirst: false,
   autoPlayPronunciation: true,
@@ -87,6 +88,26 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'lexiflow-settings-v1',
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<SettingsState> | undefined;
+        const pSettings = persisted?.settings;
+        if (!pSettings) return currentState;
+        return {
+          ...currentState,
+          settings: {
+            ...DEFAULT_SETTINGS,
+            ...pSettings,
+            ai: {
+              ...DEFAULT_SETTINGS.ai,
+              ...(pSettings.ai ?? {}),
+            },
+            cloudTts: {
+              ...DEFAULT_SETTINGS.cloudTts,
+              ...(pSettings.cloudTts ?? {}),
+            },
+          },
+        };
+      },
     }
   )
 );

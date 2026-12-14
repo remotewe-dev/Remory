@@ -202,6 +202,7 @@ export interface PracticeSession {
 }
 
 export type StudyMode = 'scientific' | 'fast';
+export type NewWordOrder = 'random' | 'sequential';
 export type Accent = 'us' | 'uk';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type AiProviderId =
@@ -235,6 +236,7 @@ export interface AppSettings {
   dailyNewWords: number;
   dailyReviewCap: number;
   reviewOnlyMode: boolean;
+  newWordOrder: NewWordOrder;
   studyMode: StudyMode;
   blindListenFirst: boolean;
   autoPlayPronunciation: boolean;

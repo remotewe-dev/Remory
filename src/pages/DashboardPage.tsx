@@ -66,6 +66,7 @@ export function DashboardPage() {
       dailyNewWords: settings.dailyNewWords,
       dailyReviewCap: settings.dailyReviewCap,
       reviewOnlyMode: settings.reviewOnlyMode,
+      newWordOrder: settings.newWordOrder ?? 'random',
     });
 
     const buckets = { unseen: 0, learning: 0, familiar: 0, mastered: 0 };
@@ -106,6 +107,7 @@ export function DashboardPage() {
     settings.dailyNewWords,
     settings.dailyReviewCap,
     settings.reviewOnlyMode,
+    settings.newWordOrder,
   ]);
 
   const newDoneToday = stats.todayLog?.newLearnedWords.length ?? 0;

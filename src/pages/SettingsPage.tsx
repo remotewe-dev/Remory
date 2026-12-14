@@ -349,6 +349,41 @@ export function SettingsPage() {
             />
           </label>
 
+          <div className="space-y-1.5 pt-1">
+            <div className="flex items-center justify-between text-xs">
+              <span>新词出词顺序</span>
+              <span className="text-[11px] text-[#86868B]">
+                {(settings.newWordOrder ?? 'random') === 'random'
+                  ? '打破 A-Z 顺序，稳定乱序'
+                  : '按词书原排列顺序'}
+              </span>
+            </div>
+            <div className="apple-segment grid w-full grid-cols-2">
+              <button
+                type="button"
+                onClick={() => updateSettings({ newWordOrder: 'random' })}
+                className={
+                  (settings.newWordOrder ?? 'random') === 'random'
+                    ? 'apple-segment-item-active py-1.5'
+                    : 'apple-segment-item py-1.5'
+                }
+              >
+                乱序（推荐）
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSettings({ newWordOrder: 'sequential' })}
+                className={
+                  settings.newWordOrder === 'sequential'
+                    ? 'apple-segment-item-active py-1.5'
+                    : 'apple-segment-item py-1.5'
+                }
+              >
+                按词书顺序
+              </button>
+            </div>
+          </div>
+
           <div className="space-y-2 pt-1 text-xs text-slate-600 dark:text-slate-300">
             <label className="flex cursor-pointer items-center justify-between">
               <span>翻卡自动朗读单词发音</span>

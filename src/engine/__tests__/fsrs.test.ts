@@ -131,6 +131,51 @@ describe('FSRS-5 scheduling engine', () => {
     expect(reviewOnlyPlan.dueReviews).toHaveLength(5);
   });
 
+  it('supports deterministic random shuffle vs sequential order for new words', () => {
+    const words = Array.from({ length: 20 }, (_, i) => makeWord(`alpha${i + 1}`, i + 1));
+    const emptyProgress = new Map<string, UserWordProgress>();
+
+    const seqPlan = buildDailyStudyPlan({
+      bookWords: words,
+      progressMap: emptyProgress,
+      dailyNewWords: 10,
+      dailyReviewCap: 50,
+      reviewOnlyMode: false,
+      newWordOrder: 'sequential',
+      nowMs: baseTime,
+    });
+    expect(seqPlan.newWords.map((w) => w.wordKey)).toEqual(
+      words.slice(0, 10).map((w) => w.wordKey)
+    );
+
+    const randPlanA = buildDailyStudyPlan({
+      bookWords: words,
+      progressMap: emptyProgress,
+      dailyNewWords: 10,
+      dailyReviewCap: 50,
+      reviewOnlyMode: false,
+      newWordOrder: 'random',
+      nowMs: baseTime,
+    });
+    const randPlanB = buildDailyStudyPlan({
+      bookWords: words,
+      progressMap: emptyProgress,
+      dailyNewWords: 10,
+      dailyReviewCap: 50,
+      reviewOnlyMode: false,
+      newWordOrder: 'random',
+      nowMs: baseTime,
+    });
+
+    // Stable across reloads yet shuffled relative to sequential order
+    expect(randPlanA.newWords.map((w) => w.wordKey)).toEqual(
+      randPlanB.newWords.map((w) => w.wordKey)
+    );
+    expect(randPlanA.newWords.map((w) => w.wordKey)).not.toEqual(
+      seqPlan.newWords.map((w) => w.wordKey)
+    );
+  });
+
   it('classifies mastery buckets accurately', () => {
     expect(classifyMastery(undefined)).toBe('unseen');
     expect(

@@ -181,7 +181,7 @@ export function buildSpellingQuestions(
         sentenceZh: firstExample.zh,
         extraCue:
           clozeMatch.matched.toLowerCase() !== word.word.toLowerCase()
-            ? `注意句中词形变化（原形：${word.word}）`
+            ? '注意句中词形变化（如时态、复数或分词形式）'
             : undefined,
       };
     }

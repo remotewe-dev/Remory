@@ -1,4 +1,11 @@
-import type { DailyLog, FsrsCard, FsrsRating, UserWordProgress, WordItem } from '../types';
+import type {
+  DailyLog,
+  FsrsCard,
+  FsrsRating,
+  NewWordOrder,
+  UserWordProgress,
+  WordItem,
+} from '../types';
 
 /**
  * Standard FSRS-5 default 19 parameters (trained on open-source Anki review datasets).
@@ -251,6 +258,25 @@ export interface DailyPlanResult {
   remainingNewTarget: number;
 }
 
+/**
+ * Deterministic 32-bit FNV-1a + Murmur3 avalanche hash so random word order
+ * spreads uniformly across A-Z while remaining stable across page refreshes.
+ */
+function deterministicWordShuffleScore(wordbookId: string, wordKey: string): number {
+  const input = `${wordbookId}:${wordKey}`;
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
 export function buildDailyStudyPlan(params: {
   bookWords: WordItem[];
   progressMap: Map<string, UserWordProgress>;
@@ -258,6 +284,7 @@ export function buildDailyStudyPlan(params: {
   dailyNewWords: number;
   dailyReviewCap: number;
   reviewOnlyMode: boolean;
+  newWordOrder?: NewWordOrder;
   nowMs?: number;
 }): DailyPlanResult {
   const {
@@ -267,6 +294,7 @@ export function buildDailyStudyPlan(params: {
     dailyNewWords,
     dailyReviewCap,
     reviewOnlyMode,
+    newWordOrder = 'random',
     nowMs = Date.now(),
   } = params;
 
@@ -310,7 +338,16 @@ export function buildDailyStudyPlan(params: {
     ? 0
     : Math.max(0, dailyNewWords - alreadyLearnedNewToday);
 
-  const newWords = unseenCandidates.slice(0, remainingNewTarget);
+  const orderedUnseen =
+    newWordOrder === 'random'
+      ? [...unseenCandidates].sort(
+          (a, b) =>
+            deterministicWordShuffleScore(a.wordbookId, a.wordKey) -
+            deterministicWordShuffleScore(b.wordbookId, b.wordKey)
+        )
+      : unseenCandidates;
+
+  const newWords = orderedUnseen.slice(0, remainingNewTarget);
 
   return {
     dueReviews: cappedDueReviews,

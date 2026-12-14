@@ -20,10 +20,13 @@ import {
   Pause,
   PenLine,
   Play,
+  RotateCcw,
   Send,
   Settings,
   Shuffle,
+  Trash2,
   Volume2,
+  X,
   XCircle,
 } from 'lucide-react';
 import { generateContextSession, gradeUserWriting } from '../ai/client';
@@ -173,6 +176,7 @@ export function ContextStudioPage() {
   const [writingDrafts, setWritingDrafts] = useState<Record<number, string>>({});
   const [gradingPromptId, setGradingPromptId] = useState<number | null>(null);
   const [revealedRefIds, setRevealedRefIds] = useState<Set<number>>(new Set());
+  const [confirmClearHistory, setConfirmClearHistory] = useState(false);
 
   const storyAudioTokenRef = useRef(0);
 
@@ -306,6 +310,41 @@ export function ContextStudioPage() {
     setActiveSession(updated);
     setSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     await db.practiceSessions.put(updated);
+  };
+
+  const handleDeleteSession = async (sessionId: string) => {
+    await db.practiceSessions.delete(sessionId);
+    const remaining = sessions.filter((s) => s.id !== sessionId);
+    setSessions(remaining);
+    if (activeSession?.id === sessionId) {
+      setActiveSession(remaining[0] ?? null);
+    }
+    showToast('已删除该条历史档案', 'info');
+  };
+
+  const handleClearAllSessions = async () => {
+    if (!confirmClearHistory) {
+      setConfirmClearHistory(true);
+      globalThis.setTimeout(() => setConfirmClearHistory(false), 3500);
+      return;
+    }
+    await db.practiceSessions.clear();
+    setSessions([]);
+    setActiveSession(null);
+    setConfirmClearHistory(false);
+    showToast('已清空全部历史档案', 'info');
+  };
+
+  const handleResetDrillAnswer = async (drillId?: number) => {
+    if (!activeSession) return;
+    if (drillId === undefined) {
+      await updateActiveSession({ grammarAnswers: {} });
+      showToast('已重置本组语法微测', 'info');
+      return;
+    }
+    const next = { ...(activeSession.grammarAnswers ?? {}) };
+    delete next[drillId];
+    await updateActiveSession({ grammarAnswers: next });
   };
 
   // Cloze handlers
@@ -699,10 +738,10 @@ export function ContextStudioPage() {
         </div>
       </div>
 
-      {/* Saved History Strip */}
+      {/* Saved History Strip with Single Delete & Clear All */}
       {sessions.length > 0 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-slate-400">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#86868B]">
             <History className="h-3.5 w-3.5" />
             历史档案：
           </span>
@@ -710,24 +749,63 @@ export function ContextStudioPage() {
             const gMeta = getGenreMeta(s.genre);
             const GenreIcon = GENRE_ICONS[s.genre] ?? KeyRound;
             const active = activeSession?.id === s.id;
+            const shortTitle = s.storyData.titleZh
+              .replace(/\s*[（(][^）)]*[）)]\s*/g, '')
+              .trim()
+              .slice(0, 12)
+              .replace(/[（(]$/, '');
             return (
-              <button
+              <div
                 key={s.id}
-                type="button"
-                onClick={() => setActiveSession(s)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex shrink-0 items-center rounded-full pl-3 pr-1.5 py-1 text-xs font-medium transition ${
                   active
                     ? 'bg-[#0071E3] text-white dark:bg-[#0A84FF]'
                     : 'bg-white text-[#6E6E73] shadow-card hover:text-[#1D1D1F] dark:bg-[#1C1C1E] dark:text-[#98989D] dark:hover:text-white'
                 }`}
               >
-                <GenreIcon className="h-3 w-3 opacity-80" strokeWidth={1.75} />
-                <span>
-                  {gMeta.label} · {s.storyData.titleZh.slice(0, 12)} · {s.date.slice(5)}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveSession(s)}
+                  className="inline-flex items-center gap-1.5 py-0.5"
+                >
+                  <GenreIcon className="h-3 w-3 opacity-80" strokeWidth={1.75} />
+                  <span>
+                    {gMeta.label} · {shortTitle} · {s.date.slice(5)}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleDeleteSession(s.id);
+                  }}
+                  title="删除此条记录"
+                  className={`ml-1.5 flex h-5 w-5 items-center justify-center rounded-full transition ${
+                    active
+                      ? 'text-white/75 hover:bg-white/20 hover:text-white'
+                      : 'text-[#86868B] hover:bg-black/[0.08] hover:text-[#FF3B30] dark:hover:bg-white/[0.12] dark:hover:text-[#FF453A]'
+                  }`}
+                >
+                  <X className="h-3 w-3" strokeWidth={2.2} />
+                </button>
+              </div>
             );
           })}
+
+          {sessions.length >= 2 && (
+            <button
+              type="button"
+              onClick={() => void handleClearAllSessions()}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                confirmClearHistory
+                  ? 'bg-[#FF3B30] text-white dark:bg-[#FF453A]'
+                  : 'text-[#86868B] hover:bg-black/[0.05] hover:text-[#FF3B30] dark:hover:bg-white/[0.08]'
+              }`}
+            >
+              <Trash2 className="h-3 w-3" />
+              {confirmClearHistory ? '确认清空全部？' : '清空'}
+            </button>
+          )}
         </div>
       )}
 
@@ -1175,20 +1253,50 @@ export function ContextStudioPage() {
           {/* TAB 2: GRAMMAR MICRO-DRILLS */}
           {tab === 'grammar' && (
             <div className="animate-fade-up space-y-4">
+              {Object.keys(activeSession.grammarAnswers ?? {}).length > 0 && (
+                <div className="flex items-center justify-between px-1 text-xs text-[#6E6E73] dark:text-[#98989D]">
+                  <span>
+                    已作答 {Object.keys(activeSession.grammarAnswers ?? {}).length} /{' '}
+                    {activeSession.grammarDrills.length} 题（点错可随时重选）
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleResetDrillAnswer()}
+                    className="inline-flex items-center gap-1 font-medium text-[#0071E3] hover:underline dark:text-[#0A84FF]"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    全部重置重做
+                  </button>
+                </div>
+              )}
+
               {activeSession.grammarDrills.map((drill, idx) => {
                 const chosen = activeSession.grammarAnswers?.[drill.id];
                 const answered = chosen !== undefined;
                 return (
                   <div key={drill.id} className="surface-card p-5">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-mono font-bold text-slate-400">Q{idx + 1}</span>
-                      <span className="rounded-md bg-brand-50 px-2 py-0.5 font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
-                        {DRILL_TYPE_LABEL[drill.type] ?? '语法巩固'}
-                      </span>
-                      {drill.targetWord && (
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                          考查词：{drill.targetWord}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold text-[#86868B]">Q{idx + 1}</span>
+                        <span className="rounded-md bg-[#0071E3]/[0.08] px-2 py-0.5 font-medium text-[#0071E3] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]">
+                          {DRILL_TYPE_LABEL[drill.type] ?? '语法巩固'}
                         </span>
+                        {drill.targetWord && (
+                          <span className="rounded-md bg-black/[0.05] px-2 py-0.5 font-mono text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]">
+                            考查词：{drill.targetWord}
+                          </span>
+                        )}
+                      </div>
+                      {answered && (
+                        <button
+                          type="button"
+                          onClick={() => void handleResetDrillAnswer(drill.id)}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#86868B] transition hover:text-[#0071E3] dark:hover:text-[#0A84FF]"
+                          title="点错了？重做本题"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          重选
+                        </button>
                       )}
                     </div>
 

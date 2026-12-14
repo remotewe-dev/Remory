@@ -11,8 +11,10 @@ import {
   Headphones,
   Keyboard,
   Lightbulb,
+  ListOrdered,
   Plus,
   RefreshCw,
+  Shuffle,
   Volume2,
   Zap,
 } from 'lucide-react';
@@ -119,6 +121,7 @@ export function StudyPage() {
             : settings.dailyNewWords,
           dailyReviewCap: settings.dailyReviewCap,
           reviewOnlyMode: extraPracticeBatch ? false : settings.reviewOnlyMode,
+          newWordOrder: settings.newWordOrder ?? 'random',
         });
 
         setBookWords(words);
@@ -141,6 +144,7 @@ export function StudyPage() {
       settings.dailyNewWords,
       settings.dailyReviewCap,
       settings.reviewOnlyMode,
+      settings.newWordOrder,
       showToast,
     ]
   );
@@ -433,6 +437,33 @@ export function StudyPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const nextOrder =
+                (settings.newWordOrder ?? 'random') === 'random' ? 'sequential' : 'random';
+              updateSettings({ newWordOrder: nextOrder });
+              showToast(
+                nextOrder === 'random'
+                  ? '已切换为新词乱序出词'
+                  : '已切换为按词书原顺序出词',
+                'info'
+              );
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+              (settings.newWordOrder ?? 'random') === 'random'
+                ? 'bg-[#0071E3]/[0.1] text-[#0071E3] hover:bg-[#0071E3]/[0.15] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]'
+                : 'bg-black/[0.05] text-[#6E6E73] hover:bg-black/[0.08] hover:text-[#1D1D1F] dark:bg-white/[0.09] dark:text-[#98989D] dark:hover:text-white'
+            }`}
+            title="切换新词出词顺序：乱序 / 顺序"
+          >
+            {(settings.newWordOrder ?? 'random') === 'random' ? (
+              <Shuffle className="h-3.5 w-3.5" strokeWidth={1.75} />
+            ) : (
+              <ListOrdered className="h-3.5 w-3.5" strokeWidth={1.75} />
+            )}
+            {(settings.newWordOrder ?? 'random') === 'random' ? '乱序' : '顺序'}
+          </button>
           <button
             type="button"
             onClick={() => updateSettings({ blindListenFirst: !settings.blindListenFirst })}
