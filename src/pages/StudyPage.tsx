@@ -45,28 +45,28 @@ const RATING_META: Array<{
     label: '忘记',
     keyHint: '1',
     style:
-      'border-neutral-200 bg-white text-rose-700 hover:border-rose-300 hover:bg-rose-50/70 dark:border-neutral-800 dark:bg-[#18181B] dark:text-rose-400 dark:hover:border-rose-900 dark:hover:bg-rose-950/40',
+      'border-black/[0.06] bg-[#FF3B30]/[0.07] text-[#D70015] hover:bg-[#FF3B30]/[0.13] dark:border-white/[0.08] dark:bg-[#FF453A]/15 dark:text-[#FF6961] dark:hover:bg-[#FF453A]/25',
   },
   {
     rating: 2,
     label: '模糊',
     keyHint: '2',
     style:
-      'border-neutral-200 bg-white text-amber-700 hover:border-amber-300 hover:bg-amber-50/70 dark:border-neutral-800 dark:bg-[#18181B] dark:text-amber-400 dark:hover:border-amber-900 dark:hover:bg-amber-950/40',
+      'border-black/[0.06] bg-[#FF9500]/[0.08] text-[#B25E00] hover:bg-[#FF9500]/[0.15] dark:border-white/[0.08] dark:bg-[#FF9F0A]/15 dark:text-[#FFB340] dark:hover:bg-[#FF9F0A]/25',
   },
   {
     rating: 3,
     label: '认识',
     keyHint: '3',
     style:
-      'border-neutral-200 bg-white text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50/70 dark:border-neutral-800 dark:bg-[#18181B] dark:text-emerald-400 dark:hover:border-emerald-900 dark:hover:bg-emerald-950/40',
+      'border-black/[0.06] bg-[#34C759]/[0.09] text-[#1E7E34] hover:bg-[#34C759]/[0.16] dark:border-white/[0.08] dark:bg-[#30D158]/15 dark:text-[#30D158] dark:hover:bg-[#30D158]/25',
   },
   {
     rating: 4,
     label: '熟悉',
     keyHint: '4',
     style:
-      'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#18181B] dark:text-neutral-200 dark:hover:border-neutral-600 dark:hover:bg-neutral-800',
+      'border-black/[0.06] bg-[#0071E3]/[0.08] text-[#0071E3] hover:bg-[#0071E3]/[0.15] dark:border-white/[0.08] dark:bg-[#0A84FF]/15 dark:text-[#409CFF] dark:hover:bg-[#0A84FF]/25',
   },
 ];
 
@@ -402,16 +402,16 @@ export function StudyPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      {/* Top Minimal Control Bar */}
+      {/* Top Apple Segmented Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-xl border border-neutral-200/80 bg-paper-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="apple-segment">
           <button
             type="button"
             onClick={() => updateSettings({ studyMode: 'scientific' })}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 ${
               settings.studyMode === 'scientific'
-                ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
+                ? 'apple-segment-item-active'
+                : 'apple-segment-item'
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -420,10 +420,10 @@ export function StudyPage() {
           <button
             type="button"
             onClick={() => updateSettings({ studyMode: 'fast' })}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 ${
               settings.studyMode === 'fast'
-                ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
+                ? 'apple-segment-item-active'
+                : 'apple-segment-item'
             }`}
           >
             <Zap className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -435,10 +435,10 @@ export function StudyPage() {
           <button
             type="button"
             onClick={() => updateSettings({ blindListenFirst: !settings.blindListenFirst })}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
               settings.blindListenFirst
-                ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
-                : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:bg-[#141416] dark:text-neutral-400'
+                ? 'bg-[#0071E3] text-white dark:bg-[#0A84FF]'
+                : 'bg-black/[0.05] text-[#6E6E73] hover:bg-black/[0.08] hover:text-[#1D1D1F] dark:bg-white/[0.09] dark:text-[#98989D] dark:hover:text-white'
             }`}
             title="先听发音回忆单词，翻卡后再显示拼写"
           >
@@ -454,40 +454,40 @@ export function StudyPage() {
             onClick={() =>
               updateSettings({ accent: settings.accent === 'us' ? 'uk' : 'us' })
             }
-            className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 font-mono text-xs font-medium uppercase text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:bg-[#141416] dark:text-neutral-300"
+            className="rounded-full bg-black/[0.05] px-3 py-1.5 font-mono text-xs font-semibold uppercase text-[#1D1D1F] transition hover:bg-black/[0.08] dark:bg-white/[0.09] dark:text-[#F5F5F7]"
           >
             {settings.accent === 'us' ? 'US' : 'UK'}
           </button>
         </div>
       </div>
 
-      {/* Hairline Progress Bar */}
+      {/* Apple Thin Progress Bar */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-xs text-neutral-400">
+        <div className="flex items-center justify-between text-xs text-[#86868B]">
           <span className="font-mono tabular-nums">
-            <strong className="text-neutral-800 dark:text-neutral-200">{currentIndex + 1}</strong> /{' '}
+            <strong className="text-[#1D1D1F] dark:text-white">{currentIndex + 1}</strong> /{' '}
             {queue.length}
           </span>
           <div className="flex items-center gap-2">
             {currentItem.kind !== 'card' && (
-              <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+              <span className="rounded-full bg-[#FF9500]/12 px-2.5 py-0.5 text-[11px] font-medium text-[#B25E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]">
                 本轮强化
               </span>
             )}
             {currentProgress?.isLeech && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-400">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FF3B30]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]">
                 <AlertTriangle className="h-3 w-3" />
                 薄弱词
               </span>
             )}
-            <span className="text-[11px] text-neutral-400">
+            <span className="text-[11px] text-[#86868B]">
               {currentItem.isNew ? '新词' : '到期复习'}
             </span>
           </div>
         </div>
-        <div className="h-1 w-full overflow-hidden rounded-full bg-neutral-200/80 dark:bg-neutral-800">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
           <div
-            className="h-full rounded-full bg-neutral-900 transition-all duration-300 dark:bg-neutral-100"
+            className="h-full rounded-full bg-[#0071E3] transition-all duration-300 dark:bg-[#0A84FF]"
             style={{ width: `${Math.max(3, progressPct)}%` }}
           />
         </div>
@@ -524,7 +524,7 @@ export function StudyPage() {
                 <button
                   type="button"
                   onClick={handlePlayWord}
-                  className="inline-flex items-center gap-1 rounded-lg border border-neutral-200/80 bg-paper-50 px-2.5 py-1 text-xs font-medium text-neutral-600 transition hover:border-neutral-300 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#0071E3]/[0.08] px-3 py-1 text-xs font-medium text-[#0071E3] transition hover:bg-[#0071E3]/[0.14] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]"
                 >
                   <Volume2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                   朗读

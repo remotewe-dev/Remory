@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#18181B" />
+    <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta
       name="description"
       content="Remory（遥记）- 基于 FSRS 记忆曲线与语境短文练习的极简英语学习应用"
@@ -12,7 +15,7 @@
     <link rel="apple-touch-icon" href="/icons/icon.svg" />
     <title>Remory · 遥记</title>
   </head>
-  <body class="bg-paper-50 text-neutral-900 antialiased dark:bg-[#0C0C0D] dark:text-neutral-100">
+  <body class="bg-[#F5F5F7] text-[#1D1D1F] antialiased dark:bg-black dark:text-[#F5F5F7]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

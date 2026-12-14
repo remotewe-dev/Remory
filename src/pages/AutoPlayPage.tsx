@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Clock,
-  Headphones,
   Pause,
   Play,
   Repeat,
@@ -257,18 +256,17 @@ export function AutoPlayPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
-            <Headphones className="h-5 w-5 text-neutral-600 dark:text-neutral-300" strokeWidth={1.75} />
+          <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-[28px]">
             磨耳朵
           </h1>
-          <p className="mt-0.5 text-xs text-neutral-400">
+          <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
             自动轮播发音、停顿回忆、释义与例句，适合通勤或睡前听背
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-neutral-200/80 bg-paper-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="apple-segment">
           {(
             [
               { id: 'today', label: '今日词单' },
@@ -280,11 +278,9 @@ export function AutoPlayPage() {
               key={tab.id}
               type="button"
               onClick={() => setSource(tab.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                source === tab.id
-                  ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
-              }`}
+              className={
+                source === tab.id ? 'apple-segment-item-active' : 'apple-segment-item'
+              }
             >
               {tab.label}
             </button>
@@ -371,7 +367,7 @@ export function AutoPlayPage() {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-neutral-900 text-white transition hover:bg-neutral-800 active:scale-95 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0071E3] text-white shadow-sm transition hover:bg-[#0077ED] active:scale-95 dark:bg-[#0A84FF] dark:hover:bg-[#409CFF]"
           >
             {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
           </button>
@@ -492,8 +488,8 @@ export function AutoPlayPage() {
                 onClick={() => handleJump(idx)}
                 className={`flex w-full items-center justify-between px-3 py-2.5 text-left transition ${
                   idx === currentIdx
-                    ? 'rounded-xl bg-neutral-100 text-neutral-950 dark:bg-neutral-800 dark:text-white'
-                    : 'hover:bg-paper-50 dark:hover:bg-neutral-900/50'
+                    ? 'rounded-xl bg-[#0071E3]/[0.08] text-[#0071E3] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]'
+                    : 'hover:bg-black/[0.025] dark:hover:bg-white/[0.04]'
                 }`}
               >
                 <div className="flex items-center gap-3">

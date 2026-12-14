@@ -7,7 +7,6 @@ import {
   EyeOff,
   Feather,
   HelpCircle,
-  Keyboard,
   Layers,
   Lightbulb,
   Loader2,
@@ -340,29 +339,26 @@ export function SpellingPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
-            <Keyboard className="h-5 w-5 text-slate-700 dark:text-slate-200" strokeWidth={1.8} />
+          <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-[28px]">
             拼写特训
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            完全可选的主动输出练习：结合中文释义、句子语境与情景问答巩固单词拼写
+          <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
+            可选主动输出练习：结合中文释义、句子语境与情景问答巩固拼写
           </p>
         </div>
 
-        {/* Source Segmented Pills */}
-        <div className="inline-flex rounded-xl border border-slate-200/80 bg-paper-100/80 p-0.5 dark:border-slate-800 dark:bg-slate-800/70">
+        {/* Apple Segmented Source Picker */}
+        <div className="apple-segment">
           {SOURCE_OPTIONS.map((opt) => (
             <button
               key={opt.id}
               type="button"
               onClick={() => setSource(opt.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                source === opt.id
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
+              className={
+                source === opt.id ? 'apple-segment-item-active' : 'apple-segment-item'
+              }
             >
               {opt.label}
             </button>
@@ -370,8 +366,8 @@ export function SpellingPage() {
         </div>
       </div>
 
-      {/* Minimalist 4-Mode Selector Cards */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* Apple-Style 4-Mode Selector Cards */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {MODE_OPTIONS.map((m) => {
           const Icon = m.icon;
           const selected = mode === m.id;
@@ -380,30 +376,24 @@ export function SpellingPage() {
               key={m.id}
               type="button"
               onClick={() => setMode(m.id)}
-              className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition active:scale-[0.99] ${
+              className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left transition-all duration-150 active:scale-[0.98] ${
                 selected
-                  ? 'border-slate-900 bg-slate-900 text-white shadow-sm dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
-                  : 'border-slate-200/80 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700'
+                  ? 'border-[#0071E3] bg-[#0071E3]/[0.06] text-[#1D1D1F] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15 dark:text-white'
+                  : 'border-black/[0.06] bg-white text-[#1D1D1F] hover:border-black/[0.12] dark:border-white/[0.08] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:hover:border-white/[0.15]'
               }`}
             >
               <div
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition ${
                   selected
-                    ? 'bg-white/15 text-white dark:bg-slate-900/10 dark:text-slate-950'
-                    : 'bg-paper-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                    ? 'bg-[#0071E3] text-white dark:bg-[#0A84FF]'
+                    : 'bg-[#F2F2F7] text-[#6E6E73] dark:bg-[#2C2C2E] dark:text-[#98989D]'
                 }`}
               >
                 <Icon className="h-4 w-4" strokeWidth={1.75} />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-semibold">{m.label}</div>
-                <div
-                  className={`mt-0.5 truncate text-[10px] ${
-                    selected ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400'
-                  }`}
-                >
-                  {m.desc}
-                </div>
+                <div className="mt-0.5 truncate text-[10px] text-[#86868B]">{m.desc}</div>
               </div>
             </button>
           );
@@ -541,9 +531,9 @@ export function SpellingPage() {
             <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">
               {currentIdx + 1} / {questions.length}
             </span>
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
               <div
-                className="h-full rounded-full bg-slate-900 transition-all duration-300 dark:bg-slate-100"
+                className="h-full rounded-full bg-[#0071E3] transition-all duration-300 dark:bg-[#0A84FF]"
                 style={{ width: `${Math.max(5, progressPct)}%` }}
               />
             </div>
@@ -686,12 +676,12 @@ export function SpellingPage() {
                   return (
                     <span
                       key={idx}
-                      className={`flex h-10 w-8 items-center justify-center rounded-xl border font-mono text-base font-bold transition sm:h-11 sm:w-9 ${
+                      className={`flex h-10 w-8 items-center justify-center rounded-[11px] border font-mono text-base font-semibold transition sm:h-11 sm:w-9 ${
                         typedChar
-                          ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
+                          ? 'border-[#0071E3] bg-[#0071E3] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
                           : isActiveCursor
-                            ? 'border-slate-900 bg-white ring-2 ring-slate-900/15 dark:border-slate-200 dark:bg-slate-900 dark:ring-white/15'
-                            : 'border-slate-200 bg-paper-50 text-slate-300 dark:border-slate-800 dark:bg-slate-800/40'
+                            ? 'border-[#0071E3] bg-white ring-[3px] ring-[#0071E3]/20 dark:border-[#0A84FF] dark:bg-[#2C2C2E] dark:ring-[#0A84FF]/25'
+                            : 'border-black/[0.08] bg-[#F2F2F7] text-[#86868B] dark:border-white/[0.09] dark:bg-[#2C2C2E]/70'
                       }`}
                     >
                       {typedChar || (idx === 0 && usedHintThisWord ? ch : '')}
@@ -730,7 +720,7 @@ export function SpellingPage() {
                     </button>
                     <button
                       type="submit"
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 active:scale-[0.98] dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+                      className="btn-primary shrink-0 px-6"
                     >
                       核对
                     </button>
@@ -739,7 +729,7 @@ export function SpellingPage() {
                   <button
                     type="button"
                     onClick={handleNextQuestion}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+                    className="btn-primary shrink-0 px-6"
                   >
                     下一题
                     <ArrowRight className="h-4 w-4" />

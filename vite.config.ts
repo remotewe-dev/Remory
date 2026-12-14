@@ -175,8 +175,8 @@ export default defineConfig({
         name: 'Remory 遥记',
         short_name: 'Remory',
         description: '基于 FSRS 记忆曲线与语境短文练习的极简英语学习应用',
-        theme_color: '#18181B',
-        background_color: '#FAFAF8',
+        theme_color: '#F5F5F7',
+        background_color: '#F5F5F7',
         display: 'standalone',
         start_url: '/',
         icons: [

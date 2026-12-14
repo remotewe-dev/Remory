@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
-  BookMarked,
   Check,
   CloudDownload,
   Download,
@@ -300,18 +299,17 @@ export function WordbooksPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
-            <BookMarked className="h-5 w-5 text-neutral-600 dark:text-neutral-300" strokeWidth={1.75} />
-            词库中心
+          <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-[28px]">
+            词库书架
           </h1>
-          <p className="mt-0.5 text-xs text-neutral-400">
-            按需下载四级、六级、考研、雅思、托福、高考与专四专八等完整考纲词库，永久离线保存
+          <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
+            按需下载四级、六级、考研、雅思、托福、高考与专四专八完整考纲词库
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap rounded-xl border border-neutral-200/80 bg-paper-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="apple-segment flex-wrap">
           {(
             [
               { id: 'catalog', label: '我的词书' },
@@ -325,11 +323,9 @@ export function WordbooksPage() {
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                activeTab === t.id
-                  ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
-              }`}
+              className={
+                activeTab === t.id ? 'apple-segment-item-active' : 'apple-segment-item'
+              }
             >
               {t.label}
             </button>
@@ -375,10 +371,10 @@ export function WordbooksPage() {
               return (
                 <div
                   key={book.id}
-                  className={`surface-card flex flex-col justify-between p-4 transition ${
+                  className={`surface-card flex flex-col justify-between p-5 transition ${
                     isActive
-                      ? 'border-neutral-900 dark:border-neutral-200'
-                      : 'hover:border-neutral-300 dark:hover:border-neutral-700'
+                      ? 'border-[#0071E3] ring-1 ring-[#0071E3]/25 dark:border-[#0A84FF] dark:ring-[#0A84FF]/30'
+                      : 'hover:border-black/[0.12] dark:hover:border-white/[0.16]'
                   }`}
                 >
                   <div>
@@ -576,17 +572,17 @@ export function WordbooksPage() {
               </div>
             </div>
 
-            {/* Group Filter Pills */}
+            {/* Apple Filter Pills */}
             <div className="mt-4 flex flex-wrap gap-1.5">
               {STORE_GROUPS.map((g) => (
                 <button
                   key={g.id}
                   type="button"
                   onClick={() => setStoreGroup(g.id)}
-                  className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                     storeGroup === g.id
-                      ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950'
-                      : 'bg-paper-100 text-neutral-600 hover:text-neutral-950 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:text-white'
+                      ? 'bg-[#0071E3] text-white dark:bg-[#0A84FF]'
+                      : 'bg-black/[0.05] text-[#6E6E73] hover:bg-black/[0.08] hover:text-[#1D1D1F] dark:bg-white/[0.09] dark:text-[#98989D] dark:hover:text-white'
                   }`}
                 >
                   {g.label}
@@ -606,10 +602,10 @@ export function WordbooksPage() {
               return (
                 <div
                   key={item.id}
-                  className={`surface-card flex flex-col justify-between p-4 transition ${
+                  className={`surface-card flex flex-col justify-between p-5 transition ${
                     isActive
-                      ? 'border-neutral-900 dark:border-neutral-200'
-                      : 'hover:border-neutral-300 dark:hover:border-neutral-700'
+                      ? 'border-[#0071E3] ring-1 ring-[#0071E3]/25 dark:border-[#0A84FF] dark:ring-[#0A84FF]/30'
+                      : 'hover:border-black/[0.12] dark:hover:border-white/[0.16]'
                   }`}
                 >
                   <div>

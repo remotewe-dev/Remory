@@ -526,7 +526,7 @@ export function ContextStudioPage() {
             key={i}
             type="button"
             onClick={() => void handleInspectHighlightedWord(tok)}
-            className="mx-0.5 inline rounded border-b border-neutral-900/40 bg-paper-200/80 px-1 py-0.5 font-semibold text-neutral-950 transition hover:bg-neutral-900 hover:text-white dark:border-neutral-300/40 dark:bg-neutral-800 dark:text-white dark:hover:bg-neutral-100 dark:hover:text-neutral-950"
+            className="mx-0.5 inline rounded-md bg-[#0071E3]/[0.09] px-1 py-0.5 font-medium text-[#0071E3] transition hover:bg-[#0071E3] hover:text-white dark:bg-[#0A84FF]/18 dark:text-[#409CFF] dark:hover:bg-[#0A84FF] dark:hover:text-white"
           >
             {tok}
           </button>
@@ -636,8 +636,8 @@ export function ContextStudioPage() {
               </button>
             </div>
 
-            {/* Clean Segmented CEFR Difficulty Switcher */}
-            <div className="inline-flex items-center rounded-xl border border-slate-200/80 bg-paper-100/80 p-0.5 dark:border-slate-800 dark:bg-slate-800/70">
+            {/* Apple Segmented CEFR Difficulty Switcher */}
+            <div className="apple-segment">
               {CEFR_OPTIONS.map((opt) => {
                 const isSelected = cefrLevel === opt.level;
                 return (
@@ -646,11 +646,9 @@ export function ContextStudioPage() {
                     type="button"
                     onClick={() => setCefrLevel(opt.level)}
                     title={`难度 ${opt.level}（${opt.hint}）`}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                      isSelected
-                        ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                        : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
+                    className={
+                      isSelected ? 'apple-segment-item-active' : 'apple-segment-item'
+                    }
                   >
                     {opt.level}
                     <span className="ml-1 hidden font-normal opacity-70 sm:inline">
@@ -671,38 +669,32 @@ export function ContextStudioPage() {
                   key={g.id}
                   type="button"
                   onClick={() => setSelectedGenre(g.id)}
-                  className={`group relative flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-all duration-150 active:scale-[0.99] ${
+                  className={`group relative flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-all duration-150 active:scale-[0.985] ${
                     isSelected
-                      ? 'border-slate-900 bg-slate-900 text-white shadow-sm dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
-                      : 'border-slate-200/80 bg-paper-50/60 text-slate-800 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800/80'
+                      ? 'border-[#0071E3] bg-[#0071E3]/[0.06] text-[#1D1D1F] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15 dark:text-white'
+                      : 'border-black/[0.06] bg-[#F5F5F7]/70 text-[#1D1D1F] hover:border-black/[0.12] hover:bg-white dark:border-white/[0.08] dark:bg-[#2C2C2E]/60 dark:text-[#F5F5F7] dark:hover:border-white/[0.15]'
                   }`}
                 >
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] transition ${
                       isSelected
-                        ? 'bg-white/15 text-white dark:bg-slate-900/10 dark:text-slate-950'
-                        : 'border border-slate-200/70 bg-white text-slate-600 group-hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:text-slate-100'
+                        ? 'bg-[#0071E3] text-white dark:bg-[#0A84FF]'
+                        : 'bg-white text-[#6E6E73] shadow-sm dark:bg-[#3A3A3C] dark:text-[#98989D]'
                     }`}
                   >
                     <Icon className="h-4 w-4" strokeWidth={1.75} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
-                      <span className="text-sm font-semibold tracking-tight">{g.label}</span>
+                      <span className="text-[13.5px] font-semibold tracking-tight">{g.label}</span>
                       {isSelected && (
                         <Check
-                          className="h-3.5 w-3.5 shrink-0 opacity-85"
-                          strokeWidth={2.25}
+                          className="h-3.5 w-3.5 shrink-0 text-[#0071E3] dark:text-[#0A84FF]"
+                          strokeWidth={2.5}
                         />
                       )}
                     </div>
-                    <div
-                      className={`mt-0.5 text-[11px] leading-snug ${
-                        isSelected
-                          ? 'text-slate-300 dark:text-slate-600'
-                          : 'text-slate-500 dark:text-slate-400'
-                      }`}
-                    >
+                    <div className="mt-0.5 text-[11px] leading-snug text-[#86868B]">
                       {g.tagline}
                     </div>
                   </div>
@@ -748,10 +740,10 @@ export function ContextStudioPage() {
                 key={s.id}
                 type="button"
                 onClick={() => setActiveSession(s)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                   active
-                    ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                    ? 'bg-[#0071E3] text-white dark:bg-[#0A84FF]'
+                    : 'bg-white text-[#6E6E73] shadow-card hover:text-[#1D1D1F] dark:bg-[#1C1C1E] dark:text-[#98989D] dark:hover:text-white'
                 }`}
               >
                 <GenreIcon className="h-3 w-3 opacity-80" strokeWidth={1.75} />
@@ -767,28 +759,26 @@ export function ContextStudioPage() {
       {/* Active Practice Workspace */}
       {activeSession ? (
         <div className="space-y-4">
-          {/* 3-Step Tabs */}
-          <div className="grid grid-cols-3 gap-1 rounded-2xl border border-neutral-200/80 bg-paper-100/80 p-1 dark:border-neutral-800 dark:bg-neutral-900">
+          {/* Apple Segmented 3-Step Tabs */}
+          <div className="apple-segment grid w-full grid-cols-3">
             <button
               type="button"
               onClick={() => setTab('story')}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition sm:text-sm ${
-                tab === 'story'
-                  ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
+              className={`flex items-center justify-center gap-1.5 py-2 sm:text-[13px] ${
+                tab === 'story' ? 'apple-segment-item-active' : 'apple-segment-item'
               }`}
             >
               <FileText className="h-4 w-4" strokeWidth={1.75} />
               <span>1. 语境短文</span>
-              {activeSession.clozeCompleted && <Check className="h-3.5 w-3.5 text-emerald-600" />}
+              {activeSession.clozeCompleted && (
+                <Check className="h-3.5 w-3.5 text-[#34C759]" strokeWidth={2.5} />
+              )}
             </button>
             <button
               type="button"
               onClick={() => setTab('grammar')}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition sm:text-sm ${
-                tab === 'grammar'
-                  ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
+              className={`flex items-center justify-center gap-1.5 py-2 sm:text-[13px] ${
+                tab === 'grammar' ? 'apple-segment-item-active' : 'apple-segment-item'
               }`}
             >
               <BookOpenCheck className="h-4 w-4" strokeWidth={1.75} />
@@ -797,10 +787,8 @@ export function ContextStudioPage() {
             <button
               type="button"
               onClick={() => setTab('writing')}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition sm:text-sm ${
-                tab === 'writing'
-                  ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
+              className={`flex items-center justify-center gap-1.5 py-2 sm:text-[13px] ${
+                tab === 'writing' ? 'apple-segment-item-active' : 'apple-segment-item'
               }`}
             >
               <PenLine className="h-4 w-4" strokeWidth={1.75} />
@@ -967,8 +955,8 @@ export function ContextStudioPage() {
                                       : isWrong
                                         ? 'border-rose-500 bg-rose-50 text-rose-700 line-through dark:bg-rose-950/60 dark:text-rose-300'
                                           : isFocused
-                                            ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
-                                            : 'border-neutral-300 bg-paper-100 text-neutral-700 hover:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200'
+                                            ? 'border-[#0071E3] bg-[#0071E3] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                                            : 'border-black/15 bg-[#F2F2F7] text-[#1D1D1F] hover:border-[#0071E3] dark:border-white/15 dark:bg-[#2C2C2E] dark:text-[#F5F5F7]'
                                   }`}
                                 >
                                   {val || `[${blank.posHint || '空'} · ${blank.zhHint}]`}
@@ -1009,8 +997,8 @@ export function ContextStudioPage() {
                               onClick={() => handlePickChip(chip.word)}
                               className={`rounded-xl border px-3 py-1.5 text-sm font-semibold transition ${
                                 exhausted
-                                  ? 'border-neutral-200 bg-neutral-100 text-neutral-400 line-through dark:border-neutral-800 dark:bg-neutral-800'
-                                  : 'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white active:scale-95 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-200 dark:hover:bg-neutral-100 dark:hover:text-neutral-950'
+                                  ? 'border-transparent bg-black/[0.04] text-[#86868B] line-through dark:bg-white/[0.06]'
+                                  : 'border-black/[0.08] bg-white text-[#1D1D1F] shadow-sm hover:border-[#0071E3] hover:bg-[#0071E3] hover:text-white active:scale-95 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:hover:border-[#0A84FF] dark:hover:bg-[#0A84FF]'
                               }`}
                             >
                               {chip.word}
@@ -1344,7 +1332,7 @@ export function ContextStudioPage() {
                         {prompt.targetWords.map((tw) => (
                           <span
                             key={tw}
-                            className="rounded-md bg-neutral-900 px-2 py-0.5 font-mono font-medium text-white dark:bg-neutral-100 dark:text-neutral-950"
+                            className="rounded-full bg-[#0071E3]/[0.09] px-2.5 py-0.5 font-mono font-medium text-[#0071E3] dark:bg-[#0A84FF]/18 dark:text-[#409CFF]"
                           >
                             {tw}
                           </span>

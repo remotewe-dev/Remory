@@ -32,13 +32,13 @@ const NAV_ITEMS: Array<{
   shortLabel: string;
   icon: typeof LayoutDashboard;
 }> = [
-  { id: 'dashboard', label: '总览', shortLabel: '总览', icon: LayoutDashboard },
-  { id: 'study', label: '背词', shortLabel: '背词', icon: BookOpen },
-  { id: 'spelling', label: '拼写', shortLabel: '拼写', icon: Keyboard },
+  { id: 'dashboard', label: '今日总览', shortLabel: '总览', icon: LayoutDashboard },
+  { id: 'study', label: '每日背词', shortLabel: '背词', icon: BookOpen },
+  { id: 'spelling', label: '拼写特训', shortLabel: '拼写', icon: Keyboard },
   { id: 'context', label: '语境短文', shortLabel: '语境', icon: Feather },
   { id: 'autoplay', label: '磨耳朵', shortLabel: '磨耳', icon: Headphones },
-  { id: 'wordbooks', label: '词库', shortLabel: '词库', icon: BookMarked },
-  { id: 'settings', label: '设置', shortLabel: '设置', icon: Settings },
+  { id: 'wordbooks', label: '词库书架', shortLabel: '词库', icon: BookMarked },
+  { id: 'settings', label: '系统设置', shortLabel: '设置', icon: Settings },
 ];
 
 export function App() {
@@ -121,22 +121,28 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-paper-50 text-neutral-900 dark:bg-[#0C0C0D] dark:text-neutral-100">
-      {/* Desktop Minimal Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-neutral-200/75 bg-white/95 px-3 py-5 dark:border-neutral-800/80 dark:bg-[#111113]/95 lg:flex">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7]">
+      {/* macOS Frosted Vibrancy Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-black/[0.06] bg-white/75 px-3.5 py-6 backdrop-blur-2xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#1C1C1E]/80 lg:flex">
         <button
           type="button"
           onClick={() => navigate('dashboard')}
-          className="flex items-center gap-2.5 px-2.5 text-left"
+          className="flex items-center gap-3 px-2 text-left"
         >
-          <img src="/icons/icon.svg" alt="Remory" className="h-8 w-8 rounded-lg" />
+          <img
+            src="/icons/icon.svg"
+            alt="Remory"
+            className="h-9 w-9 rounded-[10px] shadow-sm"
+          />
           <div>
-            <div className="text-sm font-bold tracking-tight">Remory</div>
-            <div className="text-[11px] text-neutral-400">遥记</div>
+            <div className="font-display text-[15px] font-semibold tracking-tight text-[#1D1D1F] dark:text-white">
+              Remory
+            </div>
+            <div className="text-[11px] font-medium text-[#86868B]">遥记</div>
           </div>
         </button>
 
-        <nav className="mt-8 flex-1 space-y-0.5">
+        <nav className="mt-7 flex-1 space-y-0.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = page === item.id;
@@ -145,15 +151,19 @@ export function App() {
                 key={item.id}
                 type="button"
                 onClick={() => navigate(item.id)}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] transition ${
+                className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] transition-all duration-150 ${
                   active
-                    ? 'bg-neutral-100 font-semibold text-neutral-950 dark:bg-neutral-800/85 dark:text-white'
-                    : 'font-medium text-neutral-500 hover:bg-neutral-100/60 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800/40 dark:hover:text-neutral-100'
+                    ? 'bg-black/[0.06] font-semibold text-[#1D1D1F] dark:bg-white/[0.11] dark:text-white'
+                    : 'font-medium text-[#6E6E73] hover:bg-black/[0.035] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:bg-white/[0.05] dark:hover:text-white'
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 ${active ? 'text-neutral-950 dark:text-white' : 'text-neutral-400'}`}
-                  strokeWidth={active ? 2 : 1.75}
+                  className={`h-[17px] w-[17px] ${
+                    active
+                      ? 'text-[#0071E3] dark:text-[#0A84FF]'
+                      : 'text-[#86868B] dark:text-[#8E8E93]'
+                  }`}
+                  strokeWidth={active ? 2 : 1.7}
                 />
                 {item.label}
               </button>
@@ -161,13 +171,13 @@ export function App() {
           })}
         </nav>
 
-        <div className="border-t border-neutral-200/70 pt-3 dark:border-neutral-800/80">
+        <div className="border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
           <button
             type="button"
             onClick={toggleQuickTheme}
-            className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-neutral-500 transition hover:bg-neutral-100/70 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800/50 dark:hover:text-neutral-100"
+            className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-xs font-medium text-[#6E6E73] transition hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:bg-white/[0.06] dark:hover:text-white"
           >
-            <span>日夜外观</span>
+            <span>外观模式</span>
             <span className="dark:hidden">
               <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />
             </span>
@@ -178,20 +188,22 @@ export function App() {
         </div>
       </aside>
 
-      {/* Mobile Minimal Top Header */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-neutral-200/75 bg-white/90 px-4 py-2.5 backdrop-blur-md dark:border-neutral-800/80 dark:bg-[#111113]/90 lg:hidden">
+      {/* iOS Translucent Top Navigation Bar */}
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-black/[0.06] bg-white/75 px-4 py-2.5 backdrop-blur-2xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#1C1C1E]/80 lg:hidden">
         <button
           type="button"
           onClick={() => navigate('dashboard')}
           className="flex items-center gap-2"
         >
-          <img src="/icons/icon.svg" alt="Remory" className="h-6 w-6 rounded-md" />
-          <span className="text-sm font-bold tracking-tight">Remory · 遥记</span>
+          <img src="/icons/icon.svg" alt="Remory" className="h-7 w-7 rounded-[7px]" />
+          <span className="font-display text-[15px] font-semibold tracking-tight">
+            Remory · 遥记
+          </span>
         </button>
         <button
           type="button"
           onClick={toggleQuickTheme}
-          className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+          className="rounded-full p-2 text-[#6E6E73] transition hover:bg-black/[0.05] dark:text-[#98989D] dark:hover:bg-white/[0.08]"
           title="切换外观"
         >
           <Moon className="h-4 w-4 dark:hidden" strokeWidth={1.75} />
@@ -200,12 +212,12 @@ export function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="px-4 pb-24 pt-6 sm:px-8 lg:ml-56 lg:pb-12 lg:pt-8">
+      <main className="px-4 pb-24 pt-6 sm:px-8 lg:ml-60 lg:pb-14 lg:pt-9">
         {renderPage()}
       </main>
 
-      {/* Mobile Bottom Navigation Bar */}
-      <nav className="safe-pb fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-neutral-200/80 bg-white/95 pt-1.5 backdrop-blur-md dark:border-neutral-800/90 dark:bg-[#111113]/95 lg:hidden">
+      {/* iOS Translucent Tab Bar */}
+      <nav className="safe-pb fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-black/[0.07] bg-white/80 pt-1.5 backdrop-blur-2xl backdrop-saturate-150 dark:border-white/[0.09] dark:bg-[#1C1C1E]/85 lg:hidden">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = page === item.id;
@@ -216,26 +228,26 @@ export function App() {
               onClick={() => navigate(item.id)}
               className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] transition ${
                 active
-                  ? 'font-semibold text-neutral-950 dark:text-white'
-                  : 'font-medium text-neutral-400 dark:text-neutral-500'
+                  ? 'font-semibold text-[#0071E3] dark:text-[#0A84FF]'
+                  : 'font-medium text-[#8E8E93]'
               }`}
             >
-              <Icon className="h-4 w-4" strokeWidth={active ? 2.1 : 1.75} />
+              <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2 : 1.65} />
               <span>{item.shortLabel}</span>
             </button>
           );
         })}
       </nav>
 
-      {/* Minimal Toast */}
+      {/* Apple Dynamic Pill Toast */}
       {toast && (
-        <div className="fixed bottom-20 left-1/2 z-50 w-[90%] max-w-md -translate-x-1/2 animate-fade-up lg:bottom-6">
+        <div className="fixed bottom-20 left-1/2 z-50 w-[90%] max-w-md -translate-x-1/2 animate-fade-up lg:bottom-7">
           <div
             onClick={clearToast}
-            className={`cursor-pointer rounded-xl border px-4 py-2.5 text-center text-xs font-medium shadow-sm ${
+            className={`cursor-pointer rounded-full px-5 py-2.5 text-center text-xs font-medium shadow-lg backdrop-blur-xl ${
               toast.tone === 'error'
-                ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/90 dark:text-rose-200'
-                : 'border-neutral-800 bg-neutral-900 text-white dark:border-neutral-200 dark:bg-neutral-100 dark:text-neutral-950'
+                ? 'bg-[#FF3B30]/95 text-white dark:bg-[#FF453A]/95'
+                : 'bg-[#1D1D1F]/92 text-white dark:bg-[#2C2C2E]/95 dark:text-[#F5F5F7]'
             }`}
           >
             {toast.message}

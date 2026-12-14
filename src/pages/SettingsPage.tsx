@@ -11,7 +11,6 @@ import {
   Loader2,
   Moon,
   ShieldCheck,
-  Sliders,
   Sun,
   Monitor,
   Upload,
@@ -143,31 +142,30 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
-          <Sliders className="h-5 w-5 text-neutral-600 dark:text-neutral-300" strokeWidth={1.75} />
-          设置
+      <div className="px-1">
+        <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-[28px]">
+          系统设置
         </h1>
-        <p className="mt-0.5 text-xs text-neutral-400">
+        <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
           所有配置与 API Key 仅保存在本机浏览器，无状态代理不留存任何密钥
         </p>
       </div>
 
       {/* SECTION 1: AI MODEL CONFIG */}
-      <section className="surface-card space-y-4 p-5 sm:p-6">
+      <section className="surface-card space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-bold">
-            <Cpu className="h-4 w-4 text-neutral-500" strokeWidth={1.75} />
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+            <Cpu className="h-4 w-4 text-[#0071E3] dark:text-[#0A84FF]" strokeWidth={1.8} />
             大模型 API 配置
           </h2>
-          <span className="inline-flex items-center gap-1 rounded-md border border-neutral-200/80 bg-paper-50 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
-            <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#34C759]" strokeWidth={1.8} />
             仅本机保存
           </span>
         </div>
 
-        {/* Provider Preset Grid */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        {/* Apple-Style Provider Preset Tiles */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
           {AI_PROVIDER_PRESETS.map((preset) => {
             const selected = settings.ai.providerId === preset.id;
             return (
@@ -175,18 +173,18 @@ export function SettingsPage() {
                 key={preset.id}
                 type="button"
                 onClick={() => handleSelectPreset(preset.id)}
-                className={`rounded-xl border p-3 text-left transition ${
+                className={`rounded-2xl border p-3.5 text-left transition-all duration-150 ${
                   selected
-                    ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
-                    : 'border-neutral-200/80 bg-paper-50/50 text-neutral-800 hover:border-neutral-300 hover:bg-white dark:border-neutral-800 dark:bg-neutral-900/50 dark:text-neutral-200 dark:hover:border-neutral-700'
+                    ? 'border-[#0071E3] bg-[#0071E3]/[0.06] text-[#1D1D1F] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15 dark:text-white'
+                    : 'border-black/[0.06] bg-[#F5F5F7]/70 text-[#1D1D1F] hover:border-black/[0.12] hover:bg-white dark:border-white/[0.08] dark:bg-[#2C2C2E]/60 dark:text-[#F5F5F7]'
                 }`}
               >
                 <div className="text-xs font-semibold">{preset.name}</div>
                 <div
-                  className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] ${
+                  className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${
                     selected
-                      ? 'bg-white/15 text-neutral-200 dark:bg-neutral-900/10 dark:text-neutral-700'
-                      : 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400'
+                      ? 'bg-[#0071E3] text-white dark:bg-[#0A84FF]'
+                      : 'bg-black/[0.06] text-[#6E6E73] dark:bg-white/[0.1] dark:text-[#98989D]'
                   }`}
                 >
                   {preset.badge}
@@ -329,7 +327,7 @@ export function SettingsPage() {
               step={5}
               value={settings.dailyNewWords}
               onChange={(e) => updateSettings({ dailyNewWords: Number(e.target.value) })}
-              className="w-full accent-neutral-900 dark:accent-neutral-100"
+              className="w-full accent-[#0071E3] dark:accent-[#0A84FF]"
             />
           </label>
 
@@ -347,7 +345,7 @@ export function SettingsPage() {
               step={10}
               value={settings.dailyReviewCap}
               onChange={(e) => updateSettings({ dailyReviewCap: Number(e.target.value) })}
-              className="w-full accent-neutral-900 dark:accent-neutral-100"
+              className="w-full accent-[#0071E3] dark:accent-[#0A84FF]"
             />
           </label>
 
@@ -504,10 +502,10 @@ export function SettingsPage() {
                   key={opt.id}
                   type="button"
                   onClick={() => updateSettings({ theme: opt.id })}
-                  className={`flex flex-col items-center gap-1 rounded-xl border py-2.5 text-xs font-medium transition ${
+                  className={`flex flex-col items-center gap-1.5 rounded-2xl border py-3 text-xs font-medium transition ${
                     settings.theme === opt.id
-                      ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
-                      : 'border-neutral-200/80 text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:text-neutral-400'
+                      ? 'border-[#0071E3] bg-[#0071E3]/[0.07] text-[#0071E3] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]'
+                      : 'border-black/[0.06] bg-[#F5F5F7]/70 text-[#6E6E73] hover:bg-white dark:border-white/[0.08] dark:bg-[#2C2C2E]/60 dark:text-[#98989D]'
                   }`}
                 >
                   <Icon className="h-4 w-4" strokeWidth={1.75} />
