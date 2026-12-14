@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  CloudDownload,
   Flame,
   Headphones,
   Minus,
@@ -279,6 +280,25 @@ export function DashboardPage() {
           </button>
         </div>
       </div>
+
+      {/* Starter-Pack Upgrade Hint */}
+      {activeBook && activeBook.totalWords <= 100 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-200/80 bg-brand-50/70 px-4 py-3 text-xs dark:border-brand-900/60 dark:bg-brand-950/40">
+          <div className="flex items-center gap-2 text-brand-900 dark:text-brand-200">
+            <CloudDownload className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
+            <span>
+              当前为 <strong>{activeBook.totalWords} 词精编体验包</strong>，可在词库中心一键免费下载四级（2,600+）、六级、考研、雅思、托福等 13 套完整词书！
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('wordbooks')}
+            className="shrink-0 font-bold text-brand-700 hover:underline dark:text-brand-300"
+          >
+            去下载完整词书 →
+          </button>
+        </div>
+      )}
 
       {/* Stat Metric Tiles */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

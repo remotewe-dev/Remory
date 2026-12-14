@@ -91,7 +91,10 @@ export async function ensureBuiltinWordbookCatalog(): Promise<Wordbook[]> {
         sourceFile: entry.file,
         createdAt: Date.now(),
       });
-    } else if (found.sourceFile !== entry.file || found.name !== entry.name) {
+    } else if (
+      found.totalWords <= entry.wordCount &&
+      (found.sourceFile !== entry.file || found.name !== entry.name)
+    ) {
       toPut.push({
         ...found,
         name: entry.name,

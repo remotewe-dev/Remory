@@ -1,5 +1,7 @@
-// Cloudflare Worker entry: serves /api/ai-proxy (stateless CORS proxy with SSRF guard)
-// and delegates all other routes to static SPA assets in ./dist.
+// Cloudflare Worker entry:
+// 1. /api/ai-proxy         -> stateless CORS proxy for LLM APIs with SSRF guard
+// 2. /api/wordbook-download -> allowlisted open-source full exam wordbook downloader (multi-CDN)
+// 3. All other routes      -> static SPA assets in ./dist
 
 interface WorkerEnv {
   ASSETS: {
@@ -25,8 +27,24 @@ const PRIVATE_HOST_PATTERNS = [
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+const WORDBOOK_FILE_ALLOWLIST: Record<string, string[]> = {
+  cet4: ['CET4_T.json', 'CET4_3_T.json'],
+  cet6: ['CET6_T.json', 'CET6_3_T.json'],
+  kaoyan: ['KaoYan_3_T.json', 'KaoYan_2_T.json', 'KaoYan_2024.json'],
+  ielts: ['IELTS_3_T.json', 'IELTS_2_T.json'],
+  toefl: ['TOEFL_3_T.json', 'TOEFL_2_T.json'],
+  gaokao: ['GaoKao_3500.json', 'GaoKaoZhenTiHeXinGaoPin.json'],
+  tem4: ['Level4luan_2_T.json', 'Level4_3_T.json'],
+  tem8: ['Level8luan_2_T.json', 'Level8_3_T.json'],
+  'oxford-3000': ['Oxford3000.json', 'CET4_T.json'],
+  'oxford-5000': ['Oxford5000.json'],
+  bec: ['BEC_2_T.json', 'BEC_3_T.json'],
+  sat: ['SAT_3_T.json', 'SAT_2_T.json'],
+  gre: ['GRE_3_T.json', 'GRE_2_T.json'],
 };
 
 function validateTargetUrl(rawUrl: string): URL {
@@ -39,6 +57,62 @@ function validateTargetUrl(rawUrl: string): URL {
     throw new Error('Target host is blocked by SSRF policy.');
   }
   return parsed;
+}
+
+async function handleWordbookDownload(request: Request): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+  if (request.method !== 'GET') {
+    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
+      status: 405,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    });
+  }
+
+  const url = new URL(request.url);
+  const id = (url.searchParams.get('id') || '').trim().toLowerCase();
+  const candidates = WORDBOOK_FILE_ALLOWLIST[id];
+  if (!candidates) {
+    return new Response(JSON.stringify({ error: 'Unknown wordbook id' }), {
+      status: 400,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    });
+  }
+
+  for (const file of candidates) {
+    const mirrors = [
+      `https://raw.githubusercontent.com/RealKai42/qwerty-learner/master/public/dicts/${file}`,
+      `https://cdn.jsdelivr.net/gh/RealKai42/qwerty-learner@master/public/dicts/${file}`,
+      `https://fastly.jsdelivr.net/gh/RealKai42/qwerty-learner@master/public/dicts/${file}`,
+    ];
+    for (const mirror of mirrors) {
+      try {
+        const upstream = await fetch(mirror, {
+          headers: { 'User-Agent': 'LexiFlow-Wordbook-Fetcher/1.0' },
+        });
+        if (!upstream.ok) continue;
+        const text = await upstream.text();
+        if (text.trim().startsWith('[') && text.length > 500) {
+          return new Response(text, {
+            status: 200,
+            headers: {
+              ...CORS_HEADERS,
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'public, max-age=86400',
+            },
+          });
+        }
+      } catch {
+        // Try next mirror
+      }
+    }
+  }
+
+  return new Response(JSON.stringify({ error: 'All wordbook mirrors failed' }), {
+    status: 502,
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+  });
 }
 
 async function handleAiProxy(request: Request): Promise<Response> {
@@ -112,6 +186,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/ai-proxy') {
       return handleAiProxy(request);
+    }
+    if (url.pathname === '/api/wordbook-download') {
+      return handleWordbookDownload(request);
     }
     return env.ASSETS.fetch(request);
   },

@@ -4,6 +4,8 @@ import {
   AlertTriangle,
   BookMarked,
   Check,
+  CloudDownload,
+  Download,
   Loader2,
   Plus,
   Search,
@@ -13,6 +15,11 @@ import {
   Volume2,
 } from 'lucide-react';
 import { enrichWordBatch, generateTopicWordbook } from '../ai/client';
+import {
+  CLOUD_WORDBOOK_CATALOG,
+  downloadAndInstallCloudWordbook,
+  type CloudWordbookCatalogItem,
+} from '../db/cloudWordbooks';
 import { db } from '../db/schema';
 import {
   createCustomWordbook,
@@ -25,15 +32,30 @@ import { classifyMastery } from '../engine/fsrs';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type { CefrLevel, RawWordSeedItem, Wordbook } from '../types';
 
-type PanelTab = 'catalog' | 'weak' | 'import' | 'ai_gen';
+type PanelTab = 'catalog' | 'store' | 'weak' | 'import' | 'ai_gen';
+type StoreGroupFilter = 'all' | CloudWordbookCatalogItem['group'];
+
+const STORE_GROUPS: Array<{ id: StoreGroupFilter; label: string }> = [
+  { id: 'all', label: '全部词书 (13)' },
+  { id: 'university', label: '四六级 & 考研' },
+  { id: 'abroad', label: '雅思 / 托福 / GRE / SAT' },
+  { id: 'school_major', label: '高考 & 专四专八' },
+  { id: 'daily_business', label: '牛津核心 & 商务 BEC' },
+];
 
 export function WordbooksPage() {
   const { settings, updateSettings } = useSettingsStore();
   const { navigate, showToast } = useAppStore();
 
   const [activeTab, setActiveTab] = useState<PanelTab>('catalog');
+  const [storeGroup, setStoreGroup] = useState<StoreGroupFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleLimit, setVisibleLimit] = useState(60);
   const [loadingBookId, setLoadingBookId] = useState<string | null>(null);
+
+  // Cloud download state
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadStage, setDownloadStage] = useState<string>('');
 
   // Import state
   const [importName, setImportName] = useState('');
@@ -63,12 +85,32 @@ export function WordbooksPage() {
 
   useEffect(() => {
     void ensureWordbookLoaded(settings.activeWordbookId);
+    setVisibleLimit(60);
   }, [settings.activeWordbookId]);
+
+  useEffect(() => {
+    setVisibleLimit(60);
+  }, [searchQuery]);
 
   const progressMap = useMemo(
     () => new Map(allProgress.map((p) => [p.wordKey, p])),
     [allProgress]
   );
+
+  const wordbookMap = useMemo(
+    () => new Map(wordbooks.map((b) => [b.id, b])),
+    [wordbooks]
+  );
+
+  const cloudCatalogIds = useMemo(
+    () => new Set(CLOUD_WORDBOOK_CATALOG.map((c) => c.id)),
+    []
+  );
+
+  const filteredStoreItems = useMemo(() => {
+    if (storeGroup === 'all') return CLOUD_WORDBOOK_CATALOG;
+    return CLOUD_WORDBOOK_CATALOG.filter((item) => item.group === storeGroup);
+  }, [storeGroup]);
 
   const weakWordsList = useMemo(() => {
     const byKey = new Map(allWords.map((w) => [w.wordKey, w]));
@@ -92,6 +134,11 @@ export function WordbooksPage() {
     );
   }, [activeBookWords, searchQuery]);
 
+  const displayedWords = useMemo(
+    () => filteredWords.slice(0, visibleLimit),
+    [filteredWords, visibleLimit]
+  );
+
   const handleSelectWordbook = async (book: Wordbook) => {
     setLoadingBookId(book.id);
     try {
@@ -105,13 +152,36 @@ export function WordbooksPage() {
     }
   };
 
+  const handleDownloadCloudBook = async (bookId: string, switchAfter: boolean = true) => {
+    if (downloadingId) return;
+    setDownloadingId(bookId);
+    setDownloadStage('正在连接高速词库节点…');
+    try {
+      const { book, count } = await downloadAndInstallCloudWordbook(bookId, (stage) =>
+        setDownloadStage(stage)
+      );
+      if (switchAfter) {
+        updateSettings({ activeWordbookId: book.id });
+      }
+      showToast(
+        `已成功下载「${book.name}」（共 ${count.toLocaleString()} 词）并缓存到本地离线库！`,
+        'success'
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : '词书下载失败，请稍后重试', 'error');
+    } finally {
+      setDownloadingId(null);
+      setDownloadStage('');
+    }
+  };
+
   const handleDeleteBook = async (book: Wordbook) => {
     if (book.isBuiltin) return;
     await deleteCustomWordbook(book.id);
     if (settings.activeWordbookId === book.id) {
       updateSettings({ activeWordbookId: 'oxford-3000' });
     }
-    showToast(`已删除自定义词单「${book.name}」`, 'info');
+    showToast(`已移除词单「${book.name}」`, 'info');
   };
 
   const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -234,17 +304,18 @@ export function WordbooksPage() {
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold">
             <BookMarked className="h-5 w-5 text-brand-500" />
-            词库中心与薄弱词本
+            词库中心与完整词书下载
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            内置四六级、雅思、托福与日常高频词书，支持导入自定义词单或让 AI 按场景定制专属词书
+            按需一键下载国内四六级、考研、雅思、托福、高考、专四专八等数千词完整考纲词库，永久离线缓存
           </p>
         </div>
 
         <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
           {(
             [
-              { id: 'catalog', label: '全部词书' },
+              { id: 'catalog', label: '我的词书' },
+              { id: 'store', label: '⬇ 完整词书下载' },
               { id: 'weak', label: `薄弱词本 (${weakWordsList.length})` },
               { id: 'import', label: '导入词单' },
               { id: 'ai_gen', label: 'AI 定制词单' },
@@ -257,7 +328,9 @@ export function WordbooksPage() {
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 activeTab === t.id
                   ? 'bg-brand-600 text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                  : t.id === 'store'
+                    ? 'text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-950/50'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               {t.label}
@@ -266,13 +339,41 @@ export function WordbooksPage() {
         </div>
       </div>
 
-      {/* TAB 1: WORDBOOK CATALOG + CURRENT BOOK BROWSER */}
+      {/* TAB 1: MY WORDBOOKS CATALOG + PAGINATED BROWSER */}
       {activeTab === 'catalog' && (
         <div className="space-y-5">
+          {/* Quick Banner to Full Wordbook Store */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-200/80 bg-gradient-to-r from-brand-50 via-indigo-50/80 to-sky-50/70 p-4 dark:border-brand-900/60 dark:from-brand-950/50 dark:via-indigo-950/40 dark:to-sky-950/30">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+                <CloudDownload className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-sm font-bold text-slate-900 dark:text-white">
+                  需要数千词完整考纲词库？现已内置 13 套国内完整词书免费下载
+                </div>
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                  含四级（2,600+）、六级（2,300+）、考研（3,700+）、雅思（3,500+）、托福（4,200+）、高考 3500、专四/专八、BEC 与牛津 3000/5000。
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('store')}
+              className="btn-primary shrink-0 px-4 py-2 text-xs"
+            >
+              <Download className="h-3.5 w-3.5" />
+              打开完整词书下载书架 →
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {wordbooks.map((book) => {
               const isActive = book.id === settings.activeWordbookId;
               const isLoading = loadingBookId === book.id;
+              const isUpgrading = downloadingId === book.id;
+              const canUpgradeToFull = book.totalWords <= 100 && cloudCatalogIds.has(book.id);
+
               return (
                 <div
                   key={book.id}
@@ -284,22 +385,35 @@ export function WordbooksPage() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
-                        {book.cefrLevel} ·{' '}
-                        {book.category === 'daily'
-                          ? '日常高频'
-                          : book.category === 'exam'
-                            ? '考试词书'
-                            : book.category === 'ai'
-                              ? 'AI 定制'
-                              : '自定义'}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
+                          {book.cefrLevel} ·{' '}
+                          {book.category === 'daily'
+                            ? '日常高频'
+                            : book.category === 'exam'
+                              ? '考试词书'
+                              : book.category === 'ai'
+                                ? 'AI 定制'
+                                : '自定义'}
+                        </span>
+                        {book.totalWords >= 500 ? (
+                          <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                            完整离线版
+                          </span>
+                        ) : (
+                          canUpgradeToFull && (
+                            <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                              精编体验包
+                            </span>
+                          )
+                        )}
+                      </div>
                       {!book.isBuiltin && (
                         <button
                           type="button"
                           onClick={() => void handleDeleteBook(book)}
                           className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
-                          title="删除词单"
+                          title="移除词单"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -311,36 +425,58 @@ export function WordbooksPage() {
                     </p>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
-                    <span className="text-xs font-medium text-slate-500">
-                      共 {book.totalWords} 词
-                    </span>
-                    {isActive ? (
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                        <Check className="h-3.5 w-3.5" />
-                        正在学习
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={isLoading}
-                        onClick={() => void handleSelectWordbook(book)}
-                        className="btn-secondary px-3 py-1.5 text-xs"
-                      >
-                        {isLoading ? '加载中…' : '切换为当前'}
-                      </button>
+                  <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                    {isUpgrading && (
+                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-brand-600 dark:text-brand-400">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>{downloadStage}</span>
+                      </div>
                     )}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        共 {book.totalWords.toLocaleString()} 词
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {canUpgradeToFull && (
+                          <button
+                            type="button"
+                            disabled={Boolean(downloadingId)}
+                            onClick={() => void handleDownloadCloudBook(book.id, isActive)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50 dark:bg-brand-950/70 dark:text-brand-300"
+                          >
+                            <Download className="h-3 w-3" />
+                            下载完整版
+                          </button>
+                        )}
+                        {isActive ? (
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                            <Check className="h-3.5 w-3.5" />
+                            正在学习
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => void handleSelectWordbook(book)}
+                            className="btn-secondary px-3 py-1 text-xs"
+                          >
+                            {isLoading ? '加载中…' : '设为当前'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          {/* Current Wordbook Vocabulary Browser */}
+          {/* Current Wordbook Vocabulary Browser (Paginated for 4,000+ word smoothness) */}
           <div className="surface-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-bold">
-                当前词书词汇预览（{filteredWords.length} / {activeBookWords.length}）
+                当前词书词汇预览（已匹配 {filteredWords.length.toLocaleString()} / 共{' '}
+                {activeBookWords.length.toLocaleString()} 词）
               </h2>
               <div className="relative w-full sm:w-64">
                 <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -355,7 +491,7 @@ export function WordbooksPage() {
             </div>
 
             <div className="mt-4 max-h-96 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
-              {filteredWords.map((w) => {
+              {displayedWords.map((w) => {
                 const prog = progressMap.get(w.wordKey);
                 const bucket = classifyMastery(prog);
                 return (
@@ -410,11 +546,157 @@ export function WordbooksPage() {
                 );
               })}
             </div>
+
+            {filteredWords.length > visibleLimit && (
+              <div className="mt-3 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((v) => v + 80)}
+                  className="btn-secondary px-4 py-1.5 text-xs"
+                >
+                  加载更多词汇（剩余 {(filteredWords.length - visibleLimit).toLocaleString()} 词）
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* TAB 2: WEAK / LEECH WORDS */}
+      {/* TAB 2: FULL CHINESE EXAM & CORE WORDBOOK DOWNLOAD STORE */}
+      {activeTab === 'store' && (
+        <div className="animate-fade-up space-y-4">
+          <div className="surface-card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-base font-bold">
+                  <CloudDownload className="h-5 w-5 text-brand-500" />
+                  国内主流考纲完整词书下载书架
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  全部来自开源社区校对词库，通过边缘节点一键下载并永久保存到本机浏览器 IndexedDB，离线秒开且保留你已有的 FSRS 记忆进度。
+                </p>
+              </div>
+            </div>
+
+            {/* Group Filter Pills */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {STORE_GROUPS.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setStoreGroup(g.id)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    storeGroup === g.id
+                      ? 'bg-brand-600 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredStoreItems.map((item) => {
+              const localBook = wordbookMap.get(item.id);
+              const isFullInstalled = Boolean(localBook && localBook.totalWords >= 200);
+              const isStarterOnly = Boolean(localBook && localBook.totalWords < 200);
+              const isActive = settings.activeWordbookId === item.id;
+              const isDownloadingThis = downloadingId === item.id;
+
+              return (
+                <div
+                  key={item.id}
+                  className={`surface-card flex flex-col justify-between p-4 transition ${
+                    isActive
+                      ? 'border-brand-500 ring-2 ring-brand-500/20'
+                      : 'hover:border-brand-300 dark:hover:border-brand-800'
+                  }`}
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex flex-wrap gap-1">
+                        <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
+                          {item.cefrLevel}
+                        </span>
+                        {item.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="font-mono text-[11px] font-semibold text-slate-500">
+                        {isFullInstalled
+                          ? `${localBook!.totalWords.toLocaleString()} 词`
+                          : item.approxWords}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-2.5 text-base font-bold">{item.name}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                      {item.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                    {isDownloadingThis ? (
+                      <div className="flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                        <span className="truncate">{downloadStage}</span>
+                      </div>
+                    ) : isFullInstalled ? (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                          <Check className="h-4 w-4" />
+                          已离线缓存完整版
+                        </span>
+                        {isActive ? (
+                          <button
+                            type="button"
+                            onClick={() => navigate('study')}
+                            className="btn-primary px-3 py-1.5 text-xs"
+                          >
+                            去背词 →
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateSettings({ activeWordbookId: item.id });
+                              showToast(`已切换为「${item.name}」`, 'success');
+                            }}
+                            className="btn-secondary px-3 py-1.5 text-xs"
+                          >
+                            设为当前词书
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={Boolean(downloadingId)}
+                        onClick={() => void handleDownloadCloudBook(item.id, true)}
+                        className="btn-primary w-full py-2 text-xs"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        {isStarterOnly
+                          ? `升级为完整版（${item.approxWords}）并切换`
+                          : `一键下载离线词书（${item.approxWords}）`}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: WEAK / LEECH WORDS */}
       {activeTab === 'weak' && (
         <div className="surface-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -485,7 +767,7 @@ export function WordbooksPage() {
         </div>
       )}
 
-      {/* TAB 3: CUSTOM IMPORT */}
+      {/* TAB 4: CUSTOM IMPORT */}
       {activeTab === 'import' && (
         <div className="surface-card space-y-4 p-5 sm:p-6">
           <div>
@@ -585,7 +867,7 @@ export function WordbooksPage() {
         </div>
       )}
 
-      {/* TAB 4: AI TOPIC WORDBOOK GENERATOR */}
+      {/* TAB 5: AI TOPIC WORDBOOK GENERATOR */}
       {activeTab === 'ai_gen' && (
         <div className="surface-card space-y-4 p-5 sm:p-6">
           <div>
