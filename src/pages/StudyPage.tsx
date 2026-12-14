@@ -16,6 +16,7 @@ import {
   Volume2,
   Zap,
 } from 'lucide-react';
+import { ClickableText } from '../components/WordLookup';
 import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
 import { recordWordReview } from '../db/studyActions';
@@ -612,33 +613,37 @@ export function StudyPage() {
                 {/* Examples */}
                 {currentItem.word.examples.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-[11px] font-medium text-neutral-400">例句（点击朗读）</div>
+                    <div className="text-[11px] font-medium text-neutral-400">
+                      例句（点击任意单词查词 · 点喇叭朗读整句）
+                    </div>
                     {currentItem.word.examples.map((ex, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() =>
-                          void playSentenceAudio({
-                            text: ex.en,
-                            accent: settings.accent,
-                            rate: settings.speechRate,
-                            cloudTts: settings.cloudTts,
-                          })
-                        }
-                        className="surface-subtle block w-full p-3.5 text-left transition hover:border-neutral-300 dark:hover:border-neutral-700"
-                      >
+                      <div key={idx} className="surface-subtle p-3.5 text-left">
                         <div className="flex items-start justify-between gap-2">
                           <p className="font-serif text-[15px] leading-relaxed text-neutral-800 dark:text-neutral-100">
-                            {ex.en}
+                            <ClickableText text={ex.en} contextSentence={ex.en} />
                           </p>
-                          <Volume2 className="mt-1 h-4 w-4 shrink-0 text-neutral-400" strokeWidth={1.75} />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void playSentenceAudio({
+                                text: ex.en,
+                                accent: settings.accent,
+                                rate: settings.speechRate,
+                                cloudTts: settings.cloudTts,
+                              })
+                            }
+                            className="mt-0.5 shrink-0 rounded-full p-1 text-neutral-400 transition hover:bg-black/[0.05] hover:text-[#0071E3] dark:hover:bg-white/[0.08] dark:hover:text-[#0A84FF]"
+                            title="朗读整句"
+                          >
+                            <Volume2 className="h-4 w-4" strokeWidth={1.75} />
+                          </button>
                         </div>
                         {ex.zh && (
                           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                             {ex.zh}
                           </p>
                         )}
-                      </button>
+                      </div>
                     ))}
                   </div>
                 )}

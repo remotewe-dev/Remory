@@ -1,5 +1,5 @@
 {
-  "name": "lexiflow",
+  "name": "remory",
   "compatibility_date": "2026-12-01",
   "main": "./worker.ts",
   "assets": {

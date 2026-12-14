@@ -109,20 +109,31 @@ const VALID_PAGES = new Set<AppPage>([
   'settings',
 ]);
 
-export function readPageFromHash(): AppPage {
+export function readPageFromLocation(): AppPage {
   if (typeof window === 'undefined') return 'dashboard';
-  const raw = window.location.hash.replace(/^#\/?/, '') as AppPage;
-  return VALID_PAGES.has(raw) ? raw : 'dashboard';
+
+  // Graceful fallback for legacy #/page links
+  if (window.location.hash.startsWith('#/')) {
+    const fromHash = window.location.hash.replace(/^#\/?/, '').split('/')[0] as AppPage;
+    if (VALID_PAGES.has(fromHash)) {
+      const cleanPath = fromHash === 'dashboard' ? '/' : `/${fromHash}`;
+      window.history.replaceState(null, '', cleanPath);
+      return fromHash;
+    }
+  }
+
+  const segment = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] as AppPage;
+  return VALID_PAGES.has(segment) ? segment : 'dashboard';
 }
 
 export const useAppStore = create<NavigationState>((set) => ({
-  page: readPageFromHash(),
+  page: readPageFromLocation(),
   toast: null,
   navigate: (page) => {
     if (typeof window !== 'undefined') {
-      const targetHash = `#/${page}`;
-      if (window.location.hash !== targetHash) {
-        window.location.hash = targetHash;
+      const targetPath = page === 'dashboard' ? '/' : `/${page}`;
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.pushState(null, '', targetPath);
       }
     }
     set({ page });

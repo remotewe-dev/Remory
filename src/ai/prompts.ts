@@ -37,7 +37,10 @@ Requirements:
 4. Create "blanks" covering 6 to 10 target word occurrences across the story. CRITICAL: Each blank's "answer" MUST match an EXACT substring inside the corresponding sentence's "en" text!
 5. For each sentence, provide a natural Chinese translation ("zh") and a concise Chinese grammar breakdown ("grammarNote") pointing out clauses, tense, collocations, or word forms.
 6. Create 6 "grammarDrills" testing word form ("word_form"), collocations ("collocation"), tense/voice ("tense"), or synonym nuances ("synonym") specifically anchored on these target words. Each drill must have exactly 4 distinct options and a clear Chinese explanation.
-7. Create 3 "writingPrompts" focusing on the hardest / [PRIORITY WEAK WORD] items: 1 "free_sentence" task and 2 "zh_to_en" translation tasks, each with clear Chinese instruction, grammarFocus, and a natural referenceAnswer.
+7. Create 3 "writingPrompts" focusing on the hardest / [PRIORITY WEAK WORD] items, covering ALL 3 modes:
+   - Task 1 ("en_to_zh"): provide an authentic English sentence in "sourceEn" containing 1-2 target words, "promptZh" asking to translate it into natural Chinese, and a polished Chinese "referenceAnswer".
+   - Task 2 ("zh_to_en"): a Chinese-to-English translation task with natural English "referenceAnswer".
+   - Task 3 ("free_sentence"): a free English sentence-making task with natural English "referenceAnswer".
 
 Return STRICT JSON with this exact shape:
 {
@@ -78,11 +81,28 @@ Return STRICT JSON with this exact shape:
   "writingPrompts": [
     {
       "id": 1,
-      "mode": "zh_to_en",
+      "mode": "en_to_zh",
       "targetWords": ["word1", "word2"],
-      "promptZh": "请翻译或造句的要求...",
+      "sourceEn": "An authentic English sentence using word1 and word2.",
+      "promptZh": "请将上面的英文句子准确、流畅地翻译成中文。",
+      "grammarFocus": "长难句结构或核心词义辨析",
+      "referenceAnswer": "自然流畅的中文参考译文。"
+    },
+    {
+      "id": 2,
+      "mode": "zh_to_en",
+      "targetWords": ["word3"],
+      "promptZh": "请将这句话翻译成英语：...",
       "grammarFocus": "定语从句 / 现在完成时等",
-      "referenceAnswer": "Natural native reference sentence."
+      "referenceAnswer": "Natural native English reference sentence."
+    },
+    {
+      "id": 3,
+      "mode": "free_sentence",
+      "targetWords": ["word4"],
+      "promptZh": "请用指定词汇自由造一个英文句子。",
+      "grammarFocus": "常用搭配",
+      "referenceAnswer": "Natural native English example sentence."
     }
   ]
 }`;
@@ -94,22 +114,46 @@ Return STRICT JSON with this exact shape:
 }
 
 export function buildWritingGradeMessages(params: {
-  mode: 'free_sentence' | 'zh_to_en';
+  mode: 'free_sentence' | 'zh_to_en' | 'en_to_zh';
   targetWords: string[];
+  sourceEn?: string;
   promptZh: string;
   grammarFocus: string;
   userText: string;
 }): ChatMessage[] {
-  const { mode, targetWords, promptZh, grammarFocus, userText } = params;
+  const { mode, targetWords, sourceEn, promptZh, grammarFocus, userText } = params;
+  const isEnToZh = mode === 'en_to_zh';
+
   return [
     {
       role: 'system',
       content:
-        'You are a friendly, sharp English writing tutor for Chinese learners. Return ONLY a strict valid JSON object without markdown fences.',
+        'You are a friendly, sharp English-Chinese bilingual tutor. Return ONLY a strict valid JSON object without markdown fences.',
     },
     {
       role: 'user',
-      content: `Evaluate the learner's English sentence.
+      content: isEnToZh
+        ? `Evaluate the learner's Chinese translation of the following English sentence.
+English source sentence: "${sourceEn || promptZh}"
+Key target words to verify accurate comprehension: ${targetWords.join(', ')}
+Grammar/structure focus: ${grammarFocus}
+Learner's Chinese translation: "${userText}"
+
+Return STRICT JSON:
+{
+  "score": 88,
+  "isCorrect": true,
+  "errors": [
+    {
+      "original": "不够准确或漏译的中文片段",
+      "correction": "更精准的中文译法",
+      "reasonZh": "清晰说明原句中对应英文词义或语法结构"
+    }
+  ],
+  "nativeUpgrade": "一句信达雅、最自然流畅的中文参考译文。",
+  "commentZh": "一句有针对性的中文总评（重点点评目标词义与句式理解是否到位）"
+}`
+        : `Evaluate the learner's English sentence.
 Task mode: ${mode === 'zh_to_en' ? 'Chinese-to-English translation' : 'Free sentence creation'}
 Prompt: ${promptZh}
 Required target words: ${targetWords.join(', ')}

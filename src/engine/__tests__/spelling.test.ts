@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { generateLemmaCandidates } from '../lemma';
 import {
   blankWordInSentence,
   buildSpellingQuestions,
@@ -70,5 +71,17 @@ describe('spelling question engine', () => {
       'correct',
       'correct',
     ]);
+  });
+});
+
+describe('English lemma candidate generator', () => {
+  it('derives base lemmas for past tense, gerunds, plurals, and adverbs', () => {
+    expect(generateLemmaCandidates('abandoned')).toContain('abandon');
+    expect(generateLemmaCandidates('decoded')).toContain('decode');
+    expect(generateLemmaCandidates('stopped')).toContain('stop');
+    expect(generateLemmaCandidates('mastering')).toContain('master');
+    expect(generateLemmaCandidates('stories')).toContain('story');
+    expect(generateLemmaCandidates('employees')).toContain('employee');
+    expect(generateLemmaCandidates('quickly')).toContain('quick');
   });
 });

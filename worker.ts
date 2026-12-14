@@ -1,7 +1,8 @@
 // Cloudflare Worker entry:
-// 1. /api/ai-proxy         -> stateless CORS proxy for LLM APIs with SSRF guard
+// 1. /api/ai-proxy          -> stateless CORS proxy for LLM APIs with SSRF guard
 // 2. /api/wordbook-download -> allowlisted open-source full exam wordbook downloader (multi-CDN)
-// 3. All other routes      -> static SPA assets in ./dist
+// 3. /api/dict-lookup       -> fast free English-Chinese word lookup with phonetics
+// 4. All other routes       -> static SPA assets in ./dist
 
 interface WorkerEnv {
   ASSETS: {
@@ -181,6 +182,108 @@ async function handleAiProxy(request: Request): Promise<Response> {
   }
 }
 
+async function handleDictLookup(request: Request): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+  const url = new URL(request.url);
+  const rawWord = (url.searchParams.get('word') || '').trim();
+  const word = rawWord.replace(/[^a-zA-Z'\-\s]/g, '').trim().slice(0, 60);
+  if (!word) {
+    return new Response(JSON.stringify({ error: 'Invalid word' }), {
+      status: 400,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    });
+  }
+
+  let zhExplain = '';
+  let matchedWord = word;
+  let phoneticUs = '';
+  let phoneticUk = '';
+  let enDef = '';
+
+  const youdaoPromise = fetch(
+    `https://dict.youdao.com/suggest?num=3&ver=3.0&doctype=json&cache=false&le=en&q=${encodeURIComponent(word)}`,
+    { headers: { 'User-Agent': 'Remory-Dict/1.0' } }
+  )
+    .then(async (r) => {
+      if (!r.ok) return;
+      const data = (await r.json()) as {
+        data?: { entries?: Array<{ entry?: string; explain?: string }> };
+      };
+      const entries = data.data?.entries ?? [];
+      const exact =
+        entries.find((e) => (e.entry || '').toLowerCase() === word.toLowerCase()) ?? entries[0];
+      if (exact?.explain) {
+        zhExplain = exact.explain.trim();
+        matchedWord = exact.entry || word;
+      }
+    })
+    .catch(() => {});
+
+  const freeDictPromise = fetch(
+    `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`
+  )
+    .then(async (r) => {
+      if (!r.ok) return;
+      const arr = (await r.json()) as Array<{
+        phonetic?: string;
+        phonetics?: Array<{ text?: string; audio?: string }>;
+        meanings?: Array<{ definitions?: Array<{ definition?: string }> }>;
+      }>;
+      const first = arr[0];
+      if (!first) return;
+      const phList = first.phonetics ?? [];
+      const us = phList.find((p) => p.text && p.audio?.includes('-us'))?.text;
+      const uk = phList.find((p) => p.text && p.audio?.includes('-uk'))?.text;
+      const fallbackPh = first.phonetic || phList.find((p) => p.text)?.text || '';
+      phoneticUs = us || fallbackPh;
+      phoneticUk = uk || fallbackPh;
+      enDef = first.meanings?.[0]?.definitions?.[0]?.definition || '';
+    })
+    .catch(() => {});
+
+  await Promise.all([youdaoPromise, freeDictPromise]);
+
+  // Fallback to MyMemory free EN->ZH translation if Youdao missed
+  if (!zhExplain) {
+    try {
+      const mmRes = await fetch(
+        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-CN`
+      );
+      if (mmRes.ok) {
+        const mm = (await mmRes.json()) as {
+          responseData?: { translatedText?: string };
+        };
+        const translated = (mm.responseData?.translatedText || '').trim();
+        if (translated && translated.toLowerCase() !== word.toLowerCase()) {
+          zhExplain = translated;
+        }
+      }
+    } catch {
+      // Ignore fallback error
+    }
+  }
+
+  return new Response(
+    JSON.stringify({
+      word: matchedWord,
+      explain: zhExplain,
+      phoneticUs,
+      phoneticUk,
+      enDef,
+    }),
+    {
+      status: 200,
+      headers: {
+        ...CORS_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=604800',
+      },
+    }
+  );
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
@@ -189,6 +292,9 @@ export default {
     }
     if (url.pathname === '/api/wordbook-download') {
       return handleWordbookDownload(request);
+    }
+    if (url.pathname === '/api/dict-lookup') {
+      return handleDictLookup(request);
     }
     return env.ASSETS.fetch(request);
   },

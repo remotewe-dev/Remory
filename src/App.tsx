@@ -10,6 +10,7 @@ import {
   Settings,
   Sun,
 } from 'lucide-react';
+import { WordLookupProvider } from './components/WordLookup';
 import { ensureBuiltinWordbookCatalog } from './db/seed';
 import { AutoPlayPage } from './pages/AutoPlayPage';
 import { ContextStudioPage } from './pages/ContextStudioPage';
@@ -19,7 +20,7 @@ import { SpellingPage } from './pages/SpellingPage';
 import { StudyPage } from './pages/StudyPage';
 import { WordbooksPage } from './pages/WordbooksPage';
 import {
-  readPageFromHash,
+  readPageFromLocation,
   useAppStore,
   useSettingsStore,
 } from './store/useSettingsStore';
@@ -50,12 +51,12 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const onHashChange = () => {
-      const next = readPageFromHash();
+    const onPopState = () => {
+      const next = readPageFromLocation();
       useAppStore.setState({ page: next });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   useEffect(() => {
@@ -121,7 +122,8 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7]">
+    <WordLookupProvider>
+      <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7]">
       {/* macOS Frosted Vibrancy Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-black/[0.06] bg-white/75 px-3.5 py-6 backdrop-blur-2xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#1C1C1E]/80 lg:flex">
         <button
@@ -257,7 +259,8 @@ export function App() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </WordLookupProvider>
   );
 }
 

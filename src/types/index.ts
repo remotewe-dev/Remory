@@ -154,8 +154,10 @@ export interface GrammarDrillItem {
 
 export interface WritingPromptItem {
   id: number;
-  mode: 'free_sentence' | 'zh_to_en';
+  mode: 'free_sentence' | 'zh_to_en' | 'en_to_zh';
   targetWords: string[];
+  /** English source sentence for en_to_zh tasks */
+  sourceEn?: string;
   promptZh: string;
   grammarFocus: string;
   referenceAnswer: string;

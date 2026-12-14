@@ -206,11 +206,14 @@ export function createDemoPracticeSession(): PracticeSession {
     writingPrompts: [
       {
         id: 1,
-        mode: 'zh_to_en',
-        targetWords: ['obstacle', 'consistent'],
-        promptZh: '把这句话翻译成英语：坚持不懈的练习能帮助你克服学习英语中的任何障碍。',
-        grammarFocus: '动名词或形容词短语作主语 + help sb (to) overcome',
-        referenceAnswer: 'Consistent practice can help you overcome any obstacle in learning English.',
+        mode: 'en_to_zh',
+        targetWords: ['anticipate', 'resolve'],
+        sourceEn:
+          'Although she did not anticipate such a complex obstacle, consistent reading helped her resolve the mystery efficiently.',
+        promptZh: '请将上面的英文句子准确、流畅地翻译成中文：',
+        grammarFocus: 'Although 让步状语从句 + anticipate / resolve 核心词义',
+        referenceAnswer:
+          '尽管她没有预料到会遇到如此复杂的障碍，但坚持不懈的阅读帮她高效地解开了谜团。',
       },
       {
         id: 2,

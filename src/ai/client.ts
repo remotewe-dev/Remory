@@ -261,6 +261,7 @@ export async function generateContextSession(params: {
           id: p.id ?? idx + 1,
           mode: p.mode || 'zh_to_en',
           targetWords: Array.isArray(p.targetWords) ? p.targetWords : [],
+          sourceEn: p.sourceEn,
           promptZh: p.promptZh || '',
           grammarFocus: p.grammarFocus || '',
           referenceAnswer: p.referenceAnswer || '',
@@ -279,6 +280,7 @@ export async function gradeUserWriting(params: {
   const messages = buildWritingGradeMessages({
     mode: prompt.mode,
     targetWords: prompt.targetWords,
+    sourceEn: prompt.sourceEn,
     promptZh: prompt.promptZh,
     grammarFocus: prompt.grammarFocus,
     userText,
@@ -326,6 +328,53 @@ export async function enrichWordBatch(
     maxTokens: 3200,
   });
   return Array.isArray(list) ? list : [];
+}
+
+export async function explainWordInContext(
+  config: AiConfig,
+  word: string,
+  contextSentence?: string
+): Promise<{
+  baseWord: string;
+  phoneticUs: string;
+  meaningZh: string;
+  contextNoteZh: string;
+}> {
+  const res = await callLlmForJson<{
+    baseWord?: string;
+    phoneticUs?: string;
+    meaningZh?: string;
+    contextNoteZh?: string;
+  }>(
+    config,
+    [
+      {
+        role: 'system',
+        content: 'You are a concise English-Chinese dictionary tutor. Return ONLY strict valid JSON.',
+      },
+      {
+        role: 'user',
+        content: `Explain the English word "${word}"${
+          contextSentence ? ` in this sentence: "${contextSentence}"` : ''
+        }.
+Return strict JSON:
+{
+  "baseWord": "dictionary base form",
+  "phoneticUs": "/IPA/",
+  "meaningZh": "词性 + 在本句中最贴切的简明中文释义",
+  "contextNoteZh": "一句话点出词形变化或固定搭配用法"
+}`,
+      },
+    ],
+    { temperature: 0.2, maxTokens: 220 }
+  );
+
+  return {
+    baseWord: res.baseWord || word,
+    phoneticUs: res.phoneticUs || '',
+    meaningZh: res.meaningZh || '',
+    contextNoteZh: res.contextNoteZh || '',
+  };
 }
 
 export async function enrichSingleWordMnemonic(

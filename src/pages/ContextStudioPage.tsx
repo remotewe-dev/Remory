@@ -29,6 +29,7 @@ import {
 import { generateContextSession, gradeUserWriting } from '../ai/client';
 import { createDemoPracticeSession } from '../ai/demoSession';
 import { getGenreMeta, STORY_GENRES } from '../ai/presets';
+import { ClickableText } from '../components/WordLookup';
 import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
 import {
@@ -36,7 +37,7 @@ import {
   markTodayContextCompleted,
   recordWeaknessFromDrills,
 } from '../db/studyActions';
-import { playSentenceAudio, playWordAudio, stopAllAudio } from '../engine/audio';
+import { playSentenceAudio, stopAllAudio } from '../engine/audio';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type {
   CefrLevel,
@@ -167,7 +168,6 @@ export function ContextStudioPage() {
   const [expandedGrammarIds, setExpandedGrammarIds] = useState<Set<number>>(new Set());
   const [playingSentenceId, setPlayingSentenceId] = useState<number | null>(null);
   const [isAutoReadingStory, setIsAutoReadingStory] = useState(false);
-  const [inspectedWord, setInspectedWord] = useState<WordItem | null>(null);
 
   // Writing state
   const [writingDrafts, setWritingDrafts] = useState<Record<number, string>>({});
@@ -216,7 +216,6 @@ export function ContextStudioPage() {
     stopAllAudio();
     setIsAutoReadingStory(false);
     setPlayingSentenceId(null);
-    setInspectedWord(null);
     setExpandedGrammarIds(new Set());
     setRevealedRefIds(new Set());
 
@@ -398,28 +397,6 @@ export function ContextStudioPage() {
     setPlayingSentenceId(null);
   };
 
-  const handleInspectHighlightedWord = async (rawWord: string) => {
-    const clean = rawWord.replace(/[^a-zA-Z-]/g, '').toLowerCase();
-    if (!clean) return;
-    void playWordAudio({
-      word: clean,
-      accent: settings.accent,
-      rate: settings.speechRate,
-      cloudTts: settings.cloudTts,
-    });
-
-    const exact = await db.words.where('wordKey').equals(clean).first();
-    if (exact) {
-      setInspectedWord(exact);
-      return;
-    }
-    // Try stem prefix match among today's/fallback words
-    const fuzzy = effectiveSourceWords.find(
-      (w) => clean.startsWith(w.wordKey.slice(0, Math.max(4, w.wordKey.length - 2)))
-    );
-    if (fuzzy) setInspectedWord(fuzzy);
-  };
-
   // Grammar drill handler
   const handleAnswerDrill = async (drillId: number, optionIdx: number) => {
     if (!activeSession) return;
@@ -448,7 +425,10 @@ export function ContextStudioPage() {
     if (!activeSession) return;
     const userText = (writingDrafts[prompt.id] ?? '').trim();
     if (!userText) {
-      showToast('请先输入你的英文句子再提交批改', 'error');
+      showToast(
+        prompt.mode === 'en_to_zh' ? '请先输入你的中文译文再提交批改' : '请先输入你的英文句子再提交批改',
+        'error'
+      );
       return;
     }
 
@@ -461,8 +441,18 @@ export function ContextStudioPage() {
           prompt,
           userText,
         });
+      } else if (prompt.mode === 'en_to_zh') {
+        const hasChinese = /[\u4e00-\u9fa5]{4,}/.test(userText);
+        feedback = {
+          score: hasChinese ? 85 : 60,
+          isCorrect: hasChinese,
+          errors: [],
+          nativeUpgrade: prompt.referenceAnswer,
+          commentZh: hasChinese
+            ? '已收到你的中文译文（当前为离线 Demo 模式），请对照下方参考译文核对目标词义与句式；配置大模型 Key 后可获得逐句精批。'
+            : '请尝试用完整的中文句子进行翻译。',
+        };
       } else {
-        // Offline / Demo fallback evaluation
         const lower = userText.toLowerCase();
         const missing = prompt.targetWords.filter(
           (w) => !lower.includes(w.toLowerCase().slice(0, Math.max(4, w.length - 1)))
@@ -483,7 +473,7 @@ export function ContextStudioPage() {
           nativeUpgrade: prompt.referenceAnswer,
           commentZh: usedAll
             ? '太棒了，你成功用上了全部目标词！对照下方的参考地道表达看看语序与搭配是否可以更自然。'
-            : `句子不错，但还漏掉了目标词（${missing.join(', ')}）。配好 API Key 后 AI 私教会给出更精细的逐词批改！`,
+            : `句子不错，但还漏掉了目标词（${missing.join(', ')}）。配好 API Key 后可获得更精细的逐词批改！`,
         };
       }
 
@@ -512,28 +502,13 @@ export function ContextStudioPage() {
       ].map((w) => w.toLowerCase())
     );
 
-    const tokens = sentence.en.split(/(\b[a-zA-Z'-]+\b)/g);
-    return tokens.map((tok, i) => {
-      const lower = tok.toLowerCase();
-      const matched =
-        targets.has(lower) ||
-        Array.from(targets).some(
-          (t) => t.length >= 4 && lower.startsWith(t.slice(0, t.length - 1)) && Math.abs(lower.length - t.length) <= 3
-        );
-      if (matched && /^[a-zA-Z]/.test(tok)) {
-        return (
-          <button
-            key={i}
-            type="button"
-            onClick={() => void handleInspectHighlightedWord(tok)}
-            className="mx-0.5 inline rounded-md bg-[#0071E3]/[0.09] px-1 py-0.5 font-medium text-[#0071E3] transition hover:bg-[#0071E3] hover:text-white dark:bg-[#0A84FF]/20 dark:text-[#409CFF] dark:hover:bg-[#0A84FF] dark:hover:text-white"
-          >
-            {tok}
-          </button>
-        );
-      }
-      return <span key={i}>{tok}</span>;
-    });
+    return (
+      <ClickableText
+        text={sentence.en}
+        contextSentence={sentence.en}
+        highlightWords={targets}
+      />
+    );
   };
 
   return (
@@ -792,7 +767,7 @@ export function ContextStudioPage() {
               }`}
             >
               <PenLine className="h-4 w-4" strokeWidth={1.75} />
-              <span>3. 造句批改 ({activeSession.writingPrompts.length})</span>
+              <span>3. 翻译与造句 ({activeSession.writingPrompts.length})</span>
             </button>
           </div>
 
@@ -856,8 +831,8 @@ export function ContextStudioPage() {
               {storyMode === 'cloze' && (
                 <div className="mt-5 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-slate-500">
-                      根据上下文语境填入今日单词，检验你是否真正会用它们：
+                    <span className="text-[#6E6E73] dark:text-[#98989D]">
+                      根据语境填入今日单词，点击句中任意英文单词可随时查释义与发音：
                     </span>
                     <div className="inline-flex rounded-lg border border-neutral-200/80 bg-paper-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900">
                       <button
@@ -896,7 +871,13 @@ export function ContextStudioPage() {
                         <p key={sentence.id} className="leading-9">
                           {parts.map((part, idx) => {
                             if (part.type === 'text') {
-                              return <span key={idx}>{part.text}</span>;
+                              return (
+                                <ClickableText
+                                  key={idx}
+                                  text={part.text}
+                                  contextSentence={sentence.en}
+                                />
+                              );
                             }
                             const blank = part.blank;
                             const val = clozeAnswers[blank.id] ?? '';
@@ -1114,32 +1095,6 @@ export function ContextStudioPage() {
                     </button>
                   </div>
 
-                  {/* Quick Popover for Tapped Highlighted Word */}
-                  {inspectedWord && (
-                    <div className="surface-subtle animate-fade-up flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
-                      <div>
-                        <span className="text-sm font-bold text-neutral-950 dark:text-white">
-                          {inspectedWord.word}
-                        </span>
-                        {inspectedWord.phoneticUs && (
-                          <span className="ml-2 font-mono text-neutral-400">
-                            {inspectedWord.phoneticUs}
-                          </span>
-                        )}
-                        <span className="ml-2 text-neutral-700 dark:text-neutral-200">
-                          {inspectedWord.meanings.map((m) => `${m.pos}${m.zh}`).join('；')}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setInspectedWord(null)}
-                        className="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
-                      >
-                        关闭
-                      </button>
-                    </div>
-                  )}
-
                   {/* Sentence Cards */}
                   <div className="space-y-3">
                     {activeSession.storyData.sentences.map((sentence) => {
@@ -1237,8 +1192,8 @@ export function ContextStudioPage() {
                       )}
                     </div>
 
-                    <p className="mt-3 font-serif text-base font-medium leading-relaxed text-slate-900 dark:text-slate-100">
-                      {drill.question}
+                    <p className="mt-3 font-serif text-base font-medium leading-relaxed text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      <ClickableText text={drill.question} contextSentence={drill.question} />
                     </p>
 
                     <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1327,7 +1282,11 @@ export function ContextStudioPage() {
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-paper-50 px-2 py-0.5 font-medium text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
                           <Languages className="h-3 w-3" />
-                          {prompt.mode === 'zh_to_en' ? '中译英' : '自由造句'}
+                          {prompt.mode === 'en_to_zh'
+                            ? '英译中'
+                            : prompt.mode === 'zh_to_en'
+                              ? '中译英'
+                              : '自由造句'}
                         </span>
                         {prompt.targetWords.map((tw) => (
                           <span
@@ -1347,13 +1306,44 @@ export function ContextStudioPage() {
                       {prompt.promptZh}
                     </p>
 
+                    {prompt.mode === 'en_to_zh' && prompt.sourceEn && (
+                      <div className="surface-subtle mt-3 flex items-start justify-between gap-3 p-3.5">
+                        <p className="font-serif text-[16px] leading-relaxed text-[#1D1D1F] dark:text-[#F5F5F7]">
+                          <ClickableText
+                            text={prompt.sourceEn}
+                            contextSentence={prompt.sourceEn}
+                            highlightWords={new Set(prompt.targetWords.map((w) => w.toLowerCase()))}
+                          />
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void playSentenceAudio({
+                              text: prompt.sourceEn!,
+                              accent: settings.accent,
+                              rate: settings.speechRate,
+                              cloudTts: settings.cloudTts,
+                            })
+                          }
+                          className="mt-0.5 shrink-0 rounded-full p-1.5 text-[#0071E3] transition hover:bg-black/[0.05] dark:text-[#0A84FF] dark:hover:bg-white/[0.08]"
+                          title="朗读原句"
+                        >
+                          <Volume2 className="h-4 w-4" strokeWidth={1.75} />
+                        </button>
+                      </div>
+                    )}
+
                     <textarea
                       rows={3}
                       value={writingDrafts[prompt.id] ?? ''}
                       onChange={(e) =>
                         setWritingDrafts((prev) => ({ ...prev, [prompt.id]: e.target.value }))
                       }
-                      placeholder="在这里用英文写出你的句子…"
+                      placeholder={
+                        prompt.mode === 'en_to_zh'
+                          ? '在这里输入流畅、准确的中文翻译…'
+                          : '在这里用英文写出你的句子…'
+                      }
                       className="input-field mt-3 font-sans text-sm"
                     />
 
@@ -1395,8 +1385,19 @@ export function ContextStudioPage() {
 
                     {refOpen && (
                       <div className="mt-3 rounded-xl bg-slate-100/80 p-3 text-xs text-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
-                        <span className="font-semibold">参考表达：</span>
-                        <span className="font-serif text-sm">{prompt.referenceAnswer}</span>
+                        <span className="font-semibold">
+                          {prompt.mode === 'en_to_zh' ? '参考译文：' : '参考表达：'}
+                        </span>
+                        <span className={prompt.mode === 'en_to_zh' ? 'text-sm' : 'font-serif text-sm'}>
+                          {prompt.mode === 'en_to_zh' ? (
+                            prompt.referenceAnswer
+                          ) : (
+                            <ClickableText
+                              text={prompt.referenceAnswer}
+                              contextSentence={prompt.referenceAnswer}
+                            />
+                          )}
+                        </span>
                       </div>
                     )}
 
@@ -1451,27 +1452,40 @@ export function ContextStudioPage() {
                         <div className="flex items-start justify-between gap-2 rounded-lg border border-neutral-200/80 bg-white p-3 dark:border-neutral-800 dark:bg-[#141416]">
                           <div>
                             <div className="text-[11px] font-medium text-neutral-400">
-                              地道表达参考
+                              {prompt.mode === 'en_to_zh' ? '信达雅参考译文' : '地道表达参考'}
                             </div>
-                            <p className="mt-0.5 font-serif text-sm text-neutral-900 dark:text-neutral-100">
-                              {feedback.nativeUpgrade}
+                            <p
+                              className={`mt-0.5 text-sm text-neutral-900 dark:text-neutral-100 ${
+                                prompt.mode === 'en_to_zh' ? '' : 'font-serif'
+                              }`}
+                            >
+                              {prompt.mode === 'en_to_zh' ? (
+                                feedback.nativeUpgrade
+                              ) : (
+                                <ClickableText
+                                  text={feedback.nativeUpgrade}
+                                  contextSentence={feedback.nativeUpgrade}
+                                />
+                              )}
                             </p>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void playSentenceAudio({
-                                text: feedback.nativeUpgrade,
-                                accent: settings.accent,
-                                rate: settings.speechRate,
-                                cloudTts: settings.cloudTts,
-                              })
-                            }
-                            className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
-                            title="朗读参考句"
-                          >
-                            <Volume2 className="h-4 w-4" strokeWidth={1.75} />
-                          </button>
+                          {prompt.mode !== 'en_to_zh' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void playSentenceAudio({
+                                  text: feedback.nativeUpgrade,
+                                  accent: settings.accent,
+                                  rate: settings.speechRate,
+                                  cloudTts: settings.cloudTts,
+                                })
+                              }
+                              className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
+                              title="朗读参考句"
+                            >
+                              <Volume2 className="h-4 w-4" strokeWidth={1.75} />
+                            </button>
+                          )}
                         </div>
                       </div>
                     )}

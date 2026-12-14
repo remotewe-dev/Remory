@@ -16,6 +16,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { enrichWordBatch } from '../ai/client';
+import { ClickableText } from '../components/WordLookup';
 import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
 import { getTodayWordsForContext, recordWeaknessFromDrills } from '../db/studyActions';
@@ -594,7 +595,10 @@ export function SpellingPage() {
               {currentQuestion.kind === 'sentence_cloze' && (
                 <div className="space-y-4">
                   <p className="font-serif text-lg leading-relaxed text-slate-900 dark:text-slate-100 sm:text-xl">
-                    <span>{currentQuestion.sentenceBefore}</span>
+                    <ClickableText
+                      text={currentQuestion.sentenceBefore ?? ''}
+                      contextSentence={`${currentQuestion.sentenceBefore ?? ''}${currentQuestion.answer}${currentQuestion.sentenceAfter ?? ''}`}
+                    />
                     <span
                       className={`mx-1.5 inline-block min-w-[110px] border-b-2 px-2 pb-0.5 text-center font-mono text-base font-bold ${
                         status === 'correct'
@@ -608,7 +612,10 @@ export function SpellingPage() {
                         ? currentQuestion.answer
                         : inputVal || `${currentQuestion.posHint} ${currentQuestion.zhHint}`}
                     </span>
-                    <span>{currentQuestion.sentenceAfter}</span>
+                    <ClickableText
+                      text={currentQuestion.sentenceAfter ?? ''}
+                      contextSentence={`${currentQuestion.sentenceBefore ?? ''}${currentQuestion.answer}${currentQuestion.sentenceAfter ?? ''}`}
+                    />
                   </p>
                   <div className="rounded-xl bg-paper-100/80 px-4 py-3 text-sm text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                     <div>{currentQuestion.sentenceZh}</div>
