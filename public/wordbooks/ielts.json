@@ -1,0 +1,374 @@
+[
+  {
+    "word": "alleviate",
+    "phoneticUs": "/əˈliːvieɪt/",
+    "phoneticUk": "/əˈliːvieɪt/",
+    "meanings": [{ "pos": "v.", "zh": "缓解；减轻", "en": "to make something bad such as pain or problems less severe" }],
+    "examples": [{ "en": "Investing in public transit can significantly alleviate urban traffic congestion.", "zh": "投资公共交通能显著缓解城市交通拥堵。" }],
+    "collocations": ["alleviate poverty", "alleviate stress", "alleviate symptoms"],
+    "mnemonic": "al-(使) + levi(轻，同 levitate 悬浮) + -ate → 让负担变轻 → 缓解"
+  },
+  {
+    "word": "ameliorate",
+    "phoneticUs": "/əˈmiːliəreɪt/",
+    "phoneticUk": "/əˈmiːliəreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "改善；改良；减轻", "en": "to make a bad or unpleasant situation better" }],
+    "examples": [{ "en": "Targeted scholarships were launched to ameliorate educational inequality.", "zh": "推出定向奖学金旨在改善教育不平等现象。" }],
+    "collocations": ["ameliorate conditions", "ameliorate the effects", "social amelioration"],
+    "mnemonic": "a-(使) + melior(更好) + -ate → 使现状变得更好 → 改善"
+  },
+  {
+    "word": "articulate",
+    "phoneticUs": "/ɑːrˈtɪkjuleɪt/",
+    "phoneticUk": "/ɑːˈtɪkjuleɪt/",
+    "meanings": [
+      { "pos": "v.", "zh": "清晰地表达；阐明", "en": "to express thoughts and feelings clearly in words" },
+      { "pos": "adj.", "zh": "善于表达的；口齿清晰的", "en": "able to express ideas clearly and effectively" }
+    ],
+    "examples": [{ "en": "IELTS candidates who articulate nuanced opinions consistently score higher.", "zh": "能清晰表达细腻观点的雅思考生通常得分更高。" }],
+    "collocations": ["clearly articulate", "articulate speaker", "articulate a vision"],
+    "mnemonic": "articul(关节/连接点) + -ate → 吐字像关节一样清晰分明 → 清晰表达"
+  },
+  {
+    "word": "biodiversity",
+    "phoneticUs": "/ˌbaɪoʊdaɪˈvɜːrsəti/",
+    "phoneticUk": "/ˌbaɪəʊdaɪˈvɜːsəti/",
+    "meanings": [{ "pos": "n.", "zh": "生物多样性", "en": "the number and types of plants and animals that exist in a particular area" }],
+    "examples": [{ "en": "Protecting coastal wetlands is vital for preserving marine biodiversity.", "zh": "保护沿海湿地对维护海洋生物多样性至关重要。" }],
+    "collocations": ["loss of biodiversity", "preserve biodiversity", "rich biodiversity"],
+    "mnemonic": "bio-(生命) + diversity(多样性) → 生物多样性"
+  },
+  {
+    "word": "bolster",
+    "phoneticUs": "/ˈboʊlstər/",
+    "phoneticUk": "/ˈbəʊlstə(r)/",
+    "meanings": [{ "pos": "v.", "zh": "支持；增强；巩固", "en": "to support or improve something or make it stronger" }],
+    "examples": [{ "en": "Citing concrete statistics will bolster your argument in Task 2 essays.", "zh": "引用具体统计数据能有力支撑大作文中的论点。" }],
+    "collocations": ["bolster confidence", "bolster an argument", "bolster the economy"],
+    "mnemonic": "原意「长条软枕/垫木」→ 垫在下面撑起来 → 支撑、巩固"
+  },
+  {
+    "word": "civic",
+    "phoneticUs": "/ˈsɪvɪk/",
+    "phoneticUk": "/ˈsɪvɪk/",
+    "meanings": [{ "pos": "adj.", "zh": "公民的；城市的；市政的", "en": "of a town or city or the people who live in it" }],
+    "examples": [{ "en": "Community volunteering strengthens civic responsibility among young adults.", "zh": "社区志愿服务增强了年轻人的公民责任感。" }],
+    "collocations": ["civic duty", "civic engagement", "civic pride"],
+    "mnemonic": "civ(公民/城市，同 city/civil) + -ic → 公民的、市政的"
+  },
+  {
+    "word": "cognitive",
+    "phoneticUs": "/ˈkɑːɡnətɪv/",
+    "phoneticUk": "/ˈkɒɡnətɪv/",
+    "meanings": [{ "pos": "adj.", "zh": "认知的；感知的", "en": "connected with thinking or conscious mental processes" }],
+    "examples": [{ "en": "Bilingualism is associated with stronger cognitive flexibility later in life.", "zh": "双语能力与晚年更强的认知灵活性密切相关。" }],
+    "collocations": ["cognitive load", "cognitive decline", "cognitive science"],
+    "mnemonic": "cogn(知道，同 recognize) + -itive → 大脑认知处理相关的 → 认知的"
+  },
+  {
+    "word": "commute",
+    "phoneticUs": "/kəˈmjuːt/",
+    "phoneticUk": "/kəˈmjuːt/",
+    "meanings": [
+      { "pos": "v.", "zh": "通勤；上下班往返", "en": "to make the same journey regularly between work and home" },
+      { "pos": "n.", "zh": "通勤路程", "en": "a regular journey between work and home" }
+    ],
+    "examples": [{ "en": "Audio auto-play turns a dull forty-minute commute into effortless listening.", "zh": "自动磨耳朵功能把枯燥的四十分钟通勤变成了轻松听力课。" }],
+    "collocations": ["daily commute", "commute to work", "long-distance commuter"],
+    "mnemonic": "com-(共同) + mute(交换位置) → 每天在家和公司之间往返交换位置 → 通勤"
+  },
+  {
+    "word": "curb",
+    "phoneticUs": "/kɜːrb/",
+    "phoneticUk": "/kɜːb/",
+    "meanings": [
+      { "pos": "v.", "zh": "遏制；抑制；控制", "en": "to control or limit something that is not wanted" },
+      { "pos": "n.", "zh": "路缘；控制措施", "en": "a restraint or edge of a sidewalk" }
+    ],
+    "examples": [{ "en": "Governments introduced green taxes to curb excessive carbon emissions.", "zh": "各国政府推出绿色税以遏制过度碳排放。" }],
+    "collocations": ["curb emissions", "curb inflation", "keep a curb on"],
+    "mnemonic": "原意「勒马的缰绳」→ 拉住缰绳不让冲出去 → 遏制、控制"
+  },
+  {
+    "word": "demographic",
+    "phoneticUs": "/ˌdeməˈɡræfɪk/",
+    "phoneticUk": "/ˌdeməˈɡræfɪk/",
+    "meanings": [
+      { "pos": "adj.", "zh": "人口统计的；人口结构的", "en": "relating to the structure of populations" },
+      { "pos": "n.", "zh": "特定人群；人口群体", "en": "a particular sector of a population" }
+    ],
+    "examples": [{ "en": "An aging population creates profound demographic shifts in healthcare demand.", "zh": "人口老龄化在医疗需求上带来了深刻的人口结构转变。" }],
+    "collocations": ["demographic shift", "target demographic", "demographic trends"],
+    "mnemonic": "demo-(人民) + graph(写/统计) + -ic → 统计人口结构的 → 人口统计的"
+  },
+  {
+    "word": "detrimental",
+    "phoneticUs": "/ˌdetrɪˈmentl/",
+    "phoneticUk": "/ˌdetrɪˈmentl/",
+    "meanings": [{ "pos": "adj.", "zh": "有害的；不利的", "en": "causing harm or damage" }],
+    "examples": [{ "en": "Chronic sleep deprivation is detrimental to both focus and memory.", "zh": "长期睡眠不足对专注力和记忆力都有害。" }],
+    "collocations": ["detrimental to", "detrimental effect", "environmentally detrimental"],
+    "mnemonic": "de-(向下) + tri(磨损) + -mental → 不断磨损消耗 → 有害的"
+  },
+  {
+    "word": "disparity",
+    "phoneticUs": "/dɪˈspærəti/",
+    "phoneticUk": "/dɪˈspærəti/",
+    "meanings": [{ "pos": "n.", "zh": "差距；悬殊；不平等", "en": "a lack of equality or similarity, especially in a way that is not fair" }],
+    "examples": [{ "en": "Broadband access helps narrow the digital disparity between urban and rural schools.", "zh": "宽带普及有助于缩小城乡学校之间的数字鸿沟。" }],
+    "collocations": ["income disparity", "growing disparity", "bridge the disparity"],
+    "mnemonic": "dis-(不) + par(平等，同 pair) + -ity → 不平等的状态 → 差距、悬殊"
+  },
+  {
+    "word": "dwindle",
+    "phoneticUs": "/ˈdwɪndl/",
+    "phoneticUk": "/ˈdwɪndl/",
+    "meanings": [{ "pos": "v.", "zh": "逐渐减少；缩小；衰落", "en": "to become smaller in size or amount, or fewer in number" }],
+    "examples": [{ "en": "Without new funding, local wildlife sanctuaries saw their reserves dwindle.", "zh": "缺乏新资金支持，当地野生动物保护区的储备不断缩减。" }],
+    "collocations": ["dwindle away", "dwindling resources", "steadily dwindle"],
+    "mnemonic": "联想 candle(蜡烛) 越烧越短 → dwindle 逐渐变少缩小"
+  },
+  {
+    "word": "empathy",
+    "phoneticUs": "/ˈempəθi/",
+    "phoneticUk": "/ˈempəθi/",
+    "meanings": [{ "pos": "n.", "zh": "同理心；共情能力", "en": "the ability to share someone else's feelings or experiences by imagining being in their situation" }],
+    "examples": [{ "en": "Reading literary fiction has been shown to cultivate empathy and perspective.", "zh": "研究表明阅读文学小说能够培养共情能力与多元视角。" }],
+    "collocations": ["show empathy", "lack of empathy", "empathy for"],
+    "mnemonic": "em-(进入) + pathy(感受) → 走进别人内心感同身受 → 共情"
+  },
+  {
+    "word": "exacerbate",
+    "phoneticUs": "/ɪɡˈzæsərbeɪt/",
+    "phoneticUk": "/ɪɡˈzæsəbeɪt/",
+    "meanings": [{ "pos": "v.", "zh": "使恶化；加剧", "en": "to make something that is already bad even worse" }],
+    "examples": [{ "en": "Extreme heatwaves exacerbate seasonal water shortages across the basin.", "zh": "极端热浪加剧了全流域的季节性缺水问题。" }],
+    "collocations": ["exacerbate the crisis", "exacerbate tensions", "further exacerbate"],
+    "mnemonic": "ex-(更加) + acerb(尖锐/苦涩) + -ate → 让伤口更苦更痛 → 加剧、使恶化"
+  },
+  {
+    "word": "feasible",
+    "phoneticUs": "/ˈfiːzəbl/",
+    "phoneticUk": "/ˈfiːzəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "可行的；行得通的", "en": "able to be made, done, or achieved" }],
+    "examples": [{ "en": "Deploying a serverless proxy is a financially feasible solution for solo developers.", "zh": "部署无服务器代理对独立开发者来说是经济上完全可行的方案。" }],
+    "collocations": ["economically feasible", "technically feasible", "feasibility study"],
+    "mnemonic": "feas(做，源自法语 faire) + -ible → 能够做出来的 → 可行的"
+  },
+  {
+    "word": "foster",
+    "phoneticUs": "/ˈfɔːstər/",
+    "phoneticUk": "/ˈfɒstə(r)/",
+    "meanings": [{ "pos": "v.", "zh": "培养；促进；助长；收养", "en": "to encourage the development or growth of ideas or feelings" }],
+    "examples": [{ "en": "Open classroom discussions foster curiosity and independent thinking.", "zh": "开放式课堂讨论能培养好奇心与独立思考能力。" }],
+    "collocations": ["foster innovation", "foster collaboration", "foster a sense of"],
+    "mnemonic": "与 food(食物) 同源 → 喂养培育 → 培养、促进"
+  },
+  {
+    "word": "holistic",
+    "phoneticUs": "/hoʊˈlɪstɪk/",
+    "phoneticUk": "/həʊˈlɪstɪk/",
+    "meanings": [{ "pos": "adj.", "zh": "整体的；全面的；系统性的", "en": "dealing with or treating the whole of something and not just a part" }],
+    "examples": [{ "en": "A holistic study routine combines vocabulary, grammar, listening, and writing.", "zh": "系统全面的学习流程把词汇、语法、听力和写作融为一体。" }],
+    "collocations": ["holistic approach", "holistic view", "holistic education"],
+    "mnemonic": "hol(全部，同 whole) + -istic → 从整体出发看待 → 整体的、全面的"
+  },
+  {
+    "word": "immerse",
+    "phoneticUs": "/ɪˈmɜːrs/",
+    "phoneticUk": "/ɪˈmɜːs/",
+    "meanings": [{ "pos": "v.", "zh": "沉浸于；使浸入", "en": "to become completely involved in something" }],
+    "examples": [{ "en": "She immersed herself in English documentaries for an hour every night.", "zh": "她每晚花一小时沉浸在英文纪录片中。" }],
+    "collocations": ["immerse oneself in", "language immersion", "immersive experience"],
+    "mnemonic": "im-(进入) + merse(沉没，同 emerge 反义) → 潜入进去 → 沉浸"
+  },
+  {
+    "word": "implication",
+    "phoneticUs": "/ˌɪmplɪˈkeɪʃn/",
+    "phoneticUk": "/ˌɪmplɪˈkeɪʃn/",
+    "meanings": [{ "pos": "n.", "zh": "潜在影响；含义；暗示", "en": "an occasion when you seem to suggest something without saying it directly; a possible future effect" }],
+    "examples": [{ "en": "Automation carries far-reaching implications for the future workforce.", "zh": "自动化对未来劳动力市场具有深远的潜在影响。" }],
+    "collocations": ["far-reaching implications", "practical implications", "by implication"],
+    "mnemonic": "im-(内) + plic(折叠) + -ation → 折在背后的深层影响/含义"
+  },
+  {
+    "word": "indispensable",
+    "phoneticUs": "/ˌɪndɪˈspensəbl/",
+    "phoneticUk": "/ˌɪndɪˈspensəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "不可或缺的；绝对必要的", "en": "something or someone so good or important that you could not manage without it" }],
+    "examples": [{ "en": "A good English-English dictionary remains an indispensable tool for advanced learners.", "zh": "一本好的英英词典对进阶学习者而言仍是不可或缺的工具。" }],
+    "collocations": ["indispensable part", "prove indispensable", "indispensable resource"],
+    "mnemonic": "in-(不) + dispense(省去/分配掉) + -able → 不能省去的 → 不可或缺的"
+  },
+  {
+    "word": "infrastructure",
+    "phoneticUs": "/ˈɪnfrəstrʌktʃər/",
+    "phoneticUk": "/ˈɪnfrəstrʌktʃə(r)/",
+    "meanings": [{ "pos": "n.", "zh": "基础设施；基础架构", "en": "the basic systems and services that a country or organization uses to work effectively" }],
+    "examples": [{ "en": "Reliable charging infrastructure is key to accelerating electric vehicle adoption.", "zh": "可靠的充电基础设施是加速电动汽车普及的关键。" }],
+    "collocations": ["public infrastructure", "digital infrastructure", "invest in infrastructure"],
+    "mnemonic": "infra-(在下面) + structure(结构) → 支撑在底层的结构 → 基础设施"
+  },
+  {
+    "word": "interdisciplinary",
+    "phoneticUs": "/ˌɪntərˈdɪsəplɪneri/",
+    "phoneticUk": "/ˌɪntəˈdɪsəplɪnəri/",
+    "meanings": [{ "pos": "adj.", "zh": "跨学科的", "en": "involving two or more different subjects or areas of knowledge" }],
+    "examples": [{ "en": "Solving climate challenges requires interdisciplinary cooperation across science and policy.", "zh": "解决气候挑战需要科学与政策之间的跨学科合作。" }],
+    "collocations": ["interdisciplinary research", "interdisciplinary team", "interdisciplinary approach"],
+    "mnemonic": "inter-(在……之间) + discipline(学科) + -ary → 跨越不同学科的"
+  },
+  {
+    "word": "lucrative",
+    "phoneticUs": "/ˈluːkrətɪv/",
+    "phoneticUk": "/ˈluːkrətɪv/",
+    "meanings": [{ "pos": "adj.", "zh": "利润丰厚的；赚钱的", "en": "producing a lot of money" }],
+    "examples": [{ "en": "Bilingual professionals often qualify for more lucrative international roles.", "zh": "双语专业人士往往更有资格胜任高薪的国际化岗位。" }],
+    "collocations": ["lucrative market", "lucrative career", "lucrative contract"],
+    "mnemonic": "lucr(利润) + -ative → 带来丰厚利润的"
+  },
+  {
+    "word": "meticulous",
+    "phoneticUs": "/məˈtɪkjələs/",
+    "phoneticUk": "/məˈtɪkjələs/",
+    "meanings": [{ "pos": "adj.", "zh": "一丝不苟的；极其细致的", "en": "very careful and with great attention to every detail" }],
+    "examples": [{ "en": "Her meticulous proofreading caught three subtle tense slips before submission.", "zh": "她一丝不苟的校对在提交前发现了三处细微的时态疏漏。" }],
+    "collocations": ["meticulous attention", "meticulous planning", "meticulously researched"],
+    "mnemonic": "metus(害怕出错) + -iculous → 怕出错所以极度细致 → 一丝不苟的"
+  },
+  {
+    "word": "mitigate",
+    "phoneticUs": "/ˈmɪtɪɡeɪt/",
+    "phoneticUk": "/ˈmɪtɪɡeɪt/",
+    "meanings": [{ "pos": "v.", "zh": "减轻；缓和（风险/伤害）", "en": "to make something less harmful, unpleasant, or bad" }],
+    "examples": [{ "en": "Setting a daily review cap helps mitigate burnout after a missed weekend.", "zh": "设置每日复习上限能有效减轻周末断签后的学习倦怠。" }],
+    "collocations": ["mitigate risk", "mitigate climate change", "mitigating factor"],
+    "mnemonic": "mit(温和/软化，同 mild) + -igate → 使严峻后果软化 → 减轻、缓和"
+  },
+  {
+    "word": "nostalgia",
+    "phoneticUs": "/nɑːˈstældʒə/",
+    "phoneticUk": "/nɒˈstældʒə/",
+    "meanings": [{ "pos": "n.", "zh": "怀旧；思乡之情", "en": "a feeling of pleasure and also slight sadness when you think about things that happened in the past" }],
+    "examples": [{ "en": "Old radio dramas often evoke a warm sense of nostalgia among listeners.", "zh": "老广播剧常常勾起听众温暖的怀旧情绪。" }],
+    "collocations": ["feel nostalgia", "evoke nostalgia", "wave of nostalgia"],
+    "mnemonic": "nost-(回家) + alg(痛) + -ia → 思念故乡旧日时光的微痛 → 怀旧"
+  },
+  {
+    "word": "obsolete",
+    "phoneticUs": "/ˌɑːbsəˈliːt/",
+    "phoneticUk": "/ˌɒbsəˈliːt/",
+    "meanings": [{ "pos": "adj.", "zh": "过时的；被淘汰的", "en": "not in use any more, having been replaced by something newer and better" }],
+    "examples": [{ "en": "Rapid software upgrades can make older hardware feel obsolete within years.", "zh": "快速的软件更新可能让旧硬件在几年内就显得过时淘汰。" }],
+    "collocations": ["become obsolete", "render obsolete", "planned obsolescence"],
+    "mnemonic": "ob-(远离) + sol(习惯) + -ete → 远离人们使用习惯 → 过时的"
+  },
+  {
+    "word": "pervasive",
+    "phoneticUs": "/pərˈveɪsɪv/",
+    "phoneticUk": "/pəˈveɪsɪv/",
+    "meanings": [{ "pos": "adj.", "zh": "无处不在的；弥漫的；普遍的", "en": "present or noticeable in every part of a thing or place" }],
+    "examples": [{ "en": "Short-video algorithms have had a pervasive influence on attention spans.", "zh": "短视频算法对人们的注意力时长产生了无处不在的影响。" }],
+    "collocations": ["pervasive influence", "pervasive issue", "increasingly pervasive"],
+    "mnemonic": "per-(穿透) + vas(走，同 invade) + -ive → 渗透走到每一个角落 → 无处不在的"
+  },
+  {
+    "word": "plausible",
+    "phoneticUs": "/ˈplɔːzəbl/",
+    "phoneticUk": "/ˈplɔːzəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "合情合理的；貌似可信的", "en": "seeming likely to be true, or able to be believed" }],
+    "examples": [{ "en": "The detective tested every plausible explanation for the missing key.", "zh": "侦探检验了关于钥匙失踪的每一个合理解释。" }],
+    "collocations": ["plausible explanation", "sound plausible", "highly plausible"],
+    "mnemonic": "plaus(鼓掌，同 applause) + -ible → 听起来让人想鼓掌认可 → 貌似合理的"
+  },
+  {
+    "word": "prevalent",
+    "phoneticUs": "/ˈprevələnt/",
+    "phoneticUk": "/ˈprevələnt/",
+    "meanings": [{ "pos": "adj.", "zh": "普遍存在的；盛行的", "en": "existing very commonly or happening often" }],
+    "examples": [{ "en": "Hybrid work arrangements have become prevalent across the tech sector.", "zh": "混合办公模式已在科技行业变得十分普遍。" }],
+    "collocations": ["widely prevalent", "prevalent trend", "high prevalence"],
+    "mnemonic": "pre-(在前) + val(强壮，同 value) + -ent → 占上风占据主流 → 盛行的、普遍的"
+  },
+  {
+    "word": "profound",
+    "phoneticUs": "/prəˈfaʊnd/",
+    "phoneticUk": "/prəˈfaʊnd/",
+    "meanings": [{ "pos": "adj.", "zh": "深刻的；深远的；渊博的", "en": "felt or experienced very strongly or in an extreme way" }],
+    "examples": [{ "en": "Mastering a second language has a profound effect on how you view the world.", "zh": "掌握一门外语对你观察世界的方式有着深远的影响。" }],
+    "collocations": ["profound impact", "profound insight", "profoundly grateful"],
+    "mnemonic": "pro-(向前/向下) + found(底部，同 foundation) → 直达最深底部 → 深刻的"
+  },
+  {
+    "word": "proliferate",
+    "phoneticUs": "/prəˈlɪfəreɪt/",
+    "phoneticUk": "/prəˈlɪfəreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "激增；迅速扩散；大量繁殖", "en": "to increase a lot and suddenly in number" }],
+    "examples": [{ "en": "AI study companions have proliferated rapidly over the past two years.", "zh": "过去两年里，AI 学习伴侣应用如雨后春笋般激增。" }],
+    "collocations": ["rapidly proliferate", "proliferation of", "proliferate across"],
+    "mnemonic": "proli-(后代) + fer(带来) + -ate → 生出大量后代 → 激增、扩散"
+  },
+  {
+    "word": "reconcile",
+    "phoneticUs": "/ˈrekənsaɪl/",
+    "phoneticUk": "/ˈrekənsaɪl/",
+    "meanings": [{ "pos": "v.", "zh": "调和；使一致；和解", "en": "to find a way in which two situations or beliefs that are opposed to each other can agree" }],
+    "examples": [{ "en": "It can be challenging to reconcile rapid economic growth with ecological conservation.", "zh": "兼顾经济高速增长与生态保护往往充满挑战。" }],
+    "collocations": ["reconcile differences", "reconcile A with B", "reconciliation"],
+    "mnemonic": "re-(再次) + concil(召集到一起) → 重新聚到一起化解分歧 → 调和、和解"
+  },
+  {
+    "word": "repercussion",
+    "phoneticUs": "/ˌriːpərˈkʌʃn/",
+    "phoneticUk": "/ˌriːpəˈkʌʃn/",
+    "meanings": [{ "pos": "n.", "zh": "反响；深远后果（常用复数）", "en": "the effect that an action, event, or decision has on something, especially a bad effect" }],
+    "examples": [{ "en": "Short-sighted urban planning often brings severe environmental repercussions.", "zh": "短视的城市规划往往会带来严峻的环境后果。" }],
+    "collocations": ["serious repercussions", "far-reaching repercussions", "political repercussions"],
+    "mnemonic": "re-(回) + percuss(敲击) + -ion → 敲下去反弹回来的余震 → 深远后果"
+  },
+  {
+    "word": "scarce",
+    "phoneticUs": "/skers/",
+    "phoneticUk": "/skeəs/",
+    "meanings": [{ "pos": "adj.", "zh": "稀缺的；匮乏的；罕见的", "en": "not easy to find or get" }],
+    "examples": [{ "en": "Uninterrupted quiet time has become a scarce resource in modern cities.", "zh": "在现代城市中，不受打扰的安静时间已成为稀缺资源。" }],
+    "collocations": ["scarce resource", "become scarce", "water scarcity"],
+    "mnemonic": "联想 scare(稀少到让人发慌) → 稀缺的、匮乏的"
+  },
+  {
+    "word": "sedentary",
+    "phoneticUs": "/ˈsednteri/",
+    "phoneticUk": "/ˈsedntri/",
+    "meanings": [{ "pos": "adj.", "zh": "久坐的；缺乏活动的", "en": "involving little exercise or physical activity" }],
+    "examples": [{ "en": "Taking brisk walks while listening to English helps offset a sedentary office job.", "zh": "边快走边听英语磨耳朵有助于抵消久坐办公的危害。" }],
+    "collocations": ["sedentary lifestyle", "sedentary work", "sedentary habits"],
+    "mnemonic": "sed(坐，同 sit/session) + -entary → 一直坐着不动的 → 久坐的"
+  },
+  {
+    "word": "tangible",
+    "phoneticUs": "/ˈtændʒəbl/",
+    "phoneticUk": "/ˈtændʒəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "切实的；有形的；可感知的", "en": "real and not imaginary; able to be shown, touched, or experienced" }],
+    "examples": [{ "en": "A growing green heatmap offers tangible proof of your daily consistency.", "zh": "不断延展的绿色打卡热力图为你每天的坚持提供了切实证明。" }],
+    "collocations": ["tangible results", "tangible benefits", "tangible evidence"],
+    "mnemonic": "tang(触摸，同 contact) + -ible → 摸得着看得见的 → 切实的、有形的"
+  },
+  {
+    "word": "ubiquitous",
+    "phoneticUs": "/juːˈbɪkwɪtəs/",
+    "phoneticUk": "/juːˈbɪkwɪtəs/",
+    "meanings": [{ "pos": "adj.", "zh": "无所不在的；十分普遍的", "en": "seeming to be everywhere" }],
+    "examples": [{ "en": "Smartphones have made instant audio dictionaries ubiquitous among students.", "zh": "智能手机让即时语音词典在学生中无处不在。" }],
+    "collocations": ["ubiquitous presence", "become ubiquitous", "ubiquitous technology"],
+    "mnemonic": "拉丁语 ubique(处处) + -ous → 处处皆有 → 无所不在的"
+  },
+  {
+    "word": "viable",
+    "phoneticUs": "/ˈvaɪəbl/",
+    "phoneticUk": "/ˈvaɪəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "切实可行的；能存活发展的", "en": "able to work as intended or able to succeed" }],
+    "examples": [{ "en": "Solar microgrids offer a viable alternative for remote mountain villages.", "zh": "太阳能微电网为偏远山村提供了切实可行的替代方案。" }],
+    "collocations": ["viable alternative", "economically viable", "viable option"],
+    "mnemonic": "vi(生命，同 vital) + -able → 有生命力活得下去的 → 切实可行的"
+  }
+]

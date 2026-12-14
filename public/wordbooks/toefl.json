@@ -1,0 +1,365 @@
+[
+  {
+    "word": "anomaly",
+    "phoneticUs": "/əˈnɑːməli/",
+    "phoneticUk": "/əˈnɒməli/",
+    "meanings": [{ "pos": "n.", "zh": "异常现象；反常事物", "en": "a person or thing that is different from what is usual, or not in agreement with something else" }],
+    "examples": [{ "en": "Astronomers spotted an intriguing thermal anomaly on the distant moon.", "zh": "天文学家在那颗遥远卫星上发现了一处引人入胜的热异常现象。" }],
+    "collocations": ["statistical anomaly", "detect an anomaly", "climate anomaly"],
+    "mnemonic": "an-(不) + omal(平坦/规则) + -y → 偏离常规规则 → 异常现象"
+  },
+  {
+    "word": "arid",
+    "phoneticUs": "/ˈærɪd/",
+    "phoneticUk": "/ˈærɪd/",
+    "meanings": [{ "pos": "adj.", "zh": "干旱的；枯燥无味的", "en": "very dry and without enough rain for plants" }],
+    "examples": [{ "en": "Desert cacti evolved thick stems to conserve water in arid climates.", "zh": "沙漠仙人掌演化出厚实的茎干以在干旱气候中储水。" }],
+    "collocations": ["arid region", "arid climate", "arid landscape"],
+    "mnemonic": "ar(干/烧烤) + -id → 烤得干巴巴的 → 干旱的"
+  },
+  {
+    "word": "artifact",
+    "phoneticUs": "/ˈɑːrtɪfækt/",
+    "phoneticUk": "/ˈɑːtɪfækt/",
+    "meanings": [{ "pos": "n.", "zh": "手工艺品；历史文物；人为产物", "en": "an object made by a human being, typically an item of cultural or historical interest" }],
+    "examples": [{ "en": "Archaeologists uncovered bronze artifacts dating back three thousand years.", "zh": "考古学家出土了距今三千年前的青铜文物。" }],
+    "collocations": ["ancient artifact", "cultural artifact", "historical artifacts"],
+    "mnemonic": "art(技艺) + fact(制造) → 用人工技艺制造出的器物 → 文物、手工艺品"
+  },
+  {
+    "word": "assimilate",
+    "phoneticUs": "/əˈsɪməleɪt/",
+    "phoneticUk": "/əˈsɪməleɪt/",
+    "meanings": [{ "pos": "v.", "zh": "吸收；同化；透彻理解", "en": "to take in and understand information fully; to become part of a group or society" }],
+    "examples": [{ "en": "Short study blocks make it easier to assimilate complex grammatical rules.", "zh": "短时专注块让大脑更容易吸收复杂的语法规则。" }],
+    "collocations": ["assimilate information", "cultural assimilation", "assimilate into"],
+    "mnemonic": "as-(使) + simil(相同，同 similar) + -ate → 吸收变成自己一样的部分 → 吸收、同化"
+  },
+  {
+    "word": "chronological",
+    "phoneticUs": "/ˌkrɑːnəˈlɑːdʒɪkl/",
+    "phoneticUk": "/ˌkrɒnəˈlɒdʒɪkl/",
+    "meanings": [{ "pos": "adj.", "zh": "按时间顺序排列的", "en": "following the order in which a series of events happened" }],
+    "examples": [{ "en": "The museum arranged the fossils in strict chronological order.", "zh": "博物馆严格按时间顺序陈列了这些化石。" }],
+    "collocations": ["chronological order", "chronological sequence", "chronology"],
+    "mnemonic": "chrono-(时间) + log(逻辑/记录) + -ical → 按时间脉络排布的"
+  },
+  {
+    "word": "corroborate",
+    "phoneticUs": "/kəˈrɑːbəreɪt/",
+    "phoneticUk": "/kəˈrɒbəreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "证实；确证；提供佐证", "en": "to add proof to an account, statement, idea, etc. with new information" }],
+    "examples": [{ "en": "Ice-core samples corroborate the theory of abrupt prehistoric cooling.", "zh": "冰芯样本证实了史前气温骤降的理论。" }],
+    "collocations": ["corroborate evidence", "corroborate a theory", "corroborating witness"],
+    "mnemonic": "cor-(共同) + robor(坚强，同 robust) + -ate → 用新证据让论点更坚实 → 证实"
+  },
+  {
+    "word": "culminate",
+    "phoneticUs": "/ˈkʌlmɪneɪt/",
+    "phoneticUk": "/ˈkʌlmɪneɪt/",
+    "meanings": [{ "pos": "v.", "zh": "达到顶峰；以……告终", "en": "if an event or series of events culminates in something, it ends with it after developing" }],
+    "examples": [{ "en": "Months of steady vocabulary building culminated in a top TOEFL score.", "zh": "数月稳步积累词汇最终以托福高分圆满收官。" }],
+    "collocations": ["culminate in", "culmination of", "culminate with"],
+    "mnemonic": "culmin(顶点) + -ate → 攀升到最高顶点 → 达到顶峰、告终"
+  },
+  {
+    "word": "decipher",
+    "phoneticUs": "/dɪˈsaɪfər/",
+    "phoneticUk": "/dɪˈsaɪfə(r)/",
+    "meanings": [{ "pos": "v.", "zh": "破译；辨认；解开（难题）", "en": "to discover the meaning of something written badly or in a difficult or hidden way" }],
+    "examples": [{ "en": "Understanding word roots helps you decipher unfamiliar academic terms on sight.", "zh": "掌握词根能帮你一眼破译陌生的学术术语。" }],
+    "collocations": ["decipher a code", "decipher handwriting", "decipher ancient scripts"],
+    "mnemonic": "de-(解开) + cipher(密码) → 解开密码 → 破译"
+  },
+  {
+    "word": "deplete",
+    "phoneticUs": "/dɪˈpliːt/",
+    "phoneticUk": "/dɪˈpliːt/",
+    "meanings": [{ "pos": "v.", "zh": "耗尽；使枯竭；大幅削减", "en": "to reduce something in size or amount, especially supplies of energy or money" }],
+    "examples": [{ "en": "Over-irrigation can rapidly deplete underground aquifers in dry valleys.", "zh": "过度灌溉会迅速耗尽干旱山谷中的地下蓄水层。" }],
+    "collocations": ["deplete resources", "ozone depletion", "severely depleted"],
+    "mnemonic": "de-(去掉) + plete(满，同 complete) → 把满的抽空 → 耗尽"
+  },
+  {
+    "word": "dormant",
+    "phoneticUs": "/ˈdɔːrmənt/",
+    "phoneticUk": "/ˈdɔːmənt/",
+    "meanings": [{ "pos": "adj.", "zh": "休眠的；蛰伏的；静止的", "en": "something that is dormant is not active or growing but has the ability to be active later" }],
+    "examples": [{ "en": "Reading vivid passages awakens dormant passive vocabulary in your mind.", "zh": "阅读生动的短文能唤醒脑海中休眠的消极词汇。" }],
+    "collocations": ["dormant volcano", "lie dormant", "awaken dormant skills"],
+    "mnemonic": "dorm(睡觉，同 dormitory 宿舍) + -ant → 正在沉睡的 → 休眠的"
+  },
+  {
+    "word": "ecosystem",
+    "phoneticUs": "/ˈiːkoʊsɪstəm/",
+    "phoneticUk": "/ˈiːkəʊsɪstəm/",
+    "meanings": [{ "pos": "n.", "zh": "生态系统", "en": "all the living things in an area and the way they affect each other and the environment" }],
+    "examples": [{ "en": "Coral reefs support one of the most intricate ecosystems on Earth.", "zh": "珊瑚礁支撑着地球上最精妙复杂的生态系统之一。" }],
+    "collocations": ["fragile ecosystem", "marine ecosystem", "digital ecosystem"],
+    "mnemonic": "eco-(生态/家园) + system(系统) → 生态系统"
+  },
+  {
+    "word": "ephemeral",
+    "phoneticUs": "/ɪˈfemərəl/",
+    "phoneticUk": "/ɪˈfemərəl/",
+    "meanings": [{ "pos": "adj.", "zh": "短暂的；转瞬即逝的", "en": "lasting for only a very short time" }],
+    "examples": [{ "en": "Without active recall, cramming creates only ephemeral memory traces.", "zh": "缺乏主动回忆，考前死记只会留下转瞬即逝的记忆痕迹。" }],
+    "collocations": ["ephemeral beauty", "ephemeral trend", "ephemeral nature"],
+    "mnemonic": "epi-(在……上) + hemera(一天) + -al → 朝生暮死只存在一天 → 短暂的"
+  },
+  {
+    "word": "equilibrium",
+    "phoneticUs": "/ˌiːkwɪˈlɪbriəm/",
+    "phoneticUk": "/ˌiːkwɪˈlɪbriəm/",
+    "meanings": [{ "pos": "n.", "zh": "平衡；均衡状态", "en": "a state of balance" }],
+    "examples": [{ "en": "Chemical reactions continue until the solution reaches thermal equilibrium.", "zh": "化学反应持续进行，直到溶液达到热平衡状态。" }],
+    "collocations": ["reach equilibrium", "ecological equilibrium", "maintain equilibrium"],
+    "mnemonic": "equi-(相等) + libr(天平，同 Libra 天秤座) + -ium → 天平两端持平 → 均衡"
+  },
+  {
+    "word": "erosion",
+    "phoneticUs": "/ɪˈroʊʒn/",
+    "phoneticUk": "/ɪˈrəʊʒn/",
+    "meanings": [{ "pos": "n.", "zh": "侵蚀；腐蚀；逐步削弱", "en": "the fact of soil, stone, etc. being gradually damaged and removed by waves, rain, or wind" }],
+    "examples": [{ "en": "Planting deep-rooted grasses is an effective defense against soil erosion.", "zh": "种植深根草本植物是防治水土流失的有效手段。" }],
+    "collocations": ["soil erosion", "coastal erosion", "erosion of trust"],
+    "mnemonic": "e-(出) + ros(啃咬，同 rodent 啮齿动物) + -ion → 被风雨一点点啃掉 → 侵蚀"
+  },
+  {
+    "word": "excavate",
+    "phoneticUs": "/ˈekskəveɪt/",
+    "phoneticUk": "/ˈekskəveɪt/",
+    "meanings": [{ "pos": "v.", "zh": "发掘；挖掘；开凿", "en": "to remove earth that is covering very old objects buried in the ground" }],
+    "examples": [{ "en": "Researchers spent three summers excavating the buried Roman amphitheater.", "zh": "研究人员花了三个夏天发掘这座被掩埋的古罗马圆形剧场。" }],
+    "collocations": ["excavate a site", "archaeological excavation", "carefully excavate"],
+    "mnemonic": "ex-(出) + cav(洞，同 cave) + -ate → 从地洞里挖出来 → 发掘"
+  },
+  {
+    "word": "expedite",
+    "phoneticUs": "/ˈekspədaɪt/",
+    "phoneticUk": "/ˈekspədaɪt/",
+    "meanings": [{ "pos": "v.", "zh": "加快；加速办理；促进", "en": "to make something happen more quickly" }],
+    "examples": [{ "en": "Preset API profiles expedite setup so learners can start practicing immediately.", "zh": "预设 API 方案加快了配置流程，让学习者可以立即开始练习。" }],
+    "collocations": ["expedite the process", "expedite delivery", "expedited review"],
+    "mnemonic": "ex-(出) + ped(脚，同 pedal) + -ite → 把脚从束缚里解脱出来快步跑 → 加速"
+  },
+  {
+    "word": "fluctuation",
+    "phoneticUs": "/ˌflʌktʃuˈeɪʃn/",
+    "phoneticUk": "/ˌflʌktʃuˈeɪʃn/",
+    "meanings": [{ "pos": "n.", "zh": "波动；起伏；变动", "en": "a change, or the process of changing, especially continuously between levels" }],
+    "examples": [{ "en": "Seasonal temperature fluctuations trigger migration across northern wetlands.", "zh": "季节性气温波动触发了北方湿地鸟类的迁徙。" }],
+    "collocations": ["temperature fluctuation", "market fluctuations", "wild fluctuation"],
+    "mnemonic": "fluct(波浪) + -uation → 波浪般的上下起伏 → 波动"
+  },
+  {
+    "word": "indigenous",
+    "phoneticUs": "/ɪnˈdɪdʒənəs/",
+    "phoneticUk": "/ɪnˈdɪdʒənəs/",
+    "meanings": [{ "pos": "adj.", "zh": "本土的；土著的；原产于某地的", "en": "naturally existing in a place or country rather than arriving from another place" }],
+    "examples": [{ "en": "Botanists cataloged dozens of indigenous medicinal plants in the highland valley.", "zh": "植物学家在高原山谷中编目了数十种本土药用植物。" }],
+    "collocations": ["indigenous species", "indigenous culture", "indigenous to"],
+    "mnemonic": "indi-(内部) + gen(出生) + -ous → 在本地土生土长的 → 本土的"
+  },
+  {
+    "word": "intricate",
+    "phoneticUs": "/ˈɪntrɪkət/",
+    "phoneticUk": "/ˈɪntrɪkət/",
+    "meanings": [{ "pos": "adj.", "zh": "错综复杂的；精巧细致的", "en": "having a lot of small parts or details that are arranged in a complicated way" }],
+    "examples": [{ "en": "AI grammar notes break down intricate compound sentences into clear chunks.", "zh": "AI 语法笔记把错综复杂的复合长难句拆解为清晰的意群。" }],
+    "collocations": ["intricate pattern", "intricate network", "intricate details"],
+    "mnemonic": "in-(进入) + tric(诡计/缠绕，同 trick) + -ate → 丝丝缕缕缠绕精巧 → 错综复杂的"
+  },
+  {
+    "word": "juxtapose",
+    "phoneticUs": "/ˌdʒʌkstəˈpoʊz/",
+    "phoneticUk": "/ˌdʒʌkstəˈpəʊz/",
+    "meanings": [{ "pos": "v.", "zh": "把……并列放置（以作对比）", "en": "to put things that are not similar next to each other" }],
+    "examples": [{ "en": "The bilingual view juxtaposes each English sentence beside its Chinese translation.", "zh": "双语视图将每句英文与其中文译文并列呈现以便对照。" }],
+    "collocations": ["juxtapose A with B", "striking juxtaposition", "visual juxtaposition"],
+    "mnemonic": "juxta-(紧挨着) + pose(放置) → 紧挨着并排放一起对比 → 并列"
+  },
+  {
+    "word": "lucid",
+    "phoneticUs": "/ˈluːsɪd/",
+    "phoneticUk": "/ˈluːsɪd/",
+    "meanings": [{ "pos": "adj.", "zh": "清晰易懂的；头脑清醒的；透亮的", "en": "clearly expressed and easy to understand, or thinking or speaking clearly" }],
+    "examples": [{ "en": "A lucid grammar explanation saves far more time than memorizing dry jargon.", "zh": "清晰易懂的语法解析比死背枯燥术语省时得多。" }],
+    "collocations": ["lucid explanation", "lucid style", "lucid dream"],
+    "mnemonic": "luc(光，同 translucent 透光的) + -id → 像阳光照透一样明晰 → 清晰的"
+  },
+  {
+    "word": "magnitude",
+    "phoneticUs": "/ˈmæɡnɪtuːd/",
+    "phoneticUk": "/ˈmæɡnɪtjuːd/",
+    "meanings": [{ "pos": "n.", "zh": "巨大；规模；重要性；震级", "en": "the large size or importance of something" }],
+    "examples": [{ "en": "Seismographs accurately measured the magnitude of the offshore tremor.", "zh": "地震仪准确测量了此次近海震动的震级。" }],
+    "collocations": ["order of magnitude", "sheer magnitude", "earthquake magnitude"],
+    "mnemonic": "magn(大，同 magnify 放大) + -itude → 庞大的程度 → 规模、震级"
+  },
+  {
+    "word": "metamorphosis",
+    "phoneticUs": "/ˌmetəˈmɔːrfəsɪs/",
+    "phoneticUk": "/ˌmetəˈmɔːfəsɪs/",
+    "meanings": [{ "pos": "n.", "zh": "蜕变；变形；彻底变化", "en": "a complete change of form, structure, or character" }],
+    "examples": [{ "en": "Caterpillars undergo a dramatic metamorphosis before emerging as butterflies.", "zh": "毛毛虫在破茧成蝶之前会经历戏剧性的蜕变。" }],
+    "collocations": ["undergo metamorphosis", "complete metamorphosis", "remarkable metamorphosis"],
+    "mnemonic": "meta-(改变) + morph(形态) + -osis → 形态发生彻底改变 → 蜕变"
+  },
+  {
+    "word": "negligible",
+    "phoneticUs": "/ˈneɡlɪdʒəbl/",
+    "phoneticUk": "/ˈneɡlɪdʒəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "微不足道的；可忽略不计的", "en": "too slight or small in amount to be of importance" }],
+    "examples": [{ "en": "The storage footprint of 5,000 text flashcards in IndexedDB is negligible.", "zh": "五千张纯文本单词卡在 IndexedDB 中的存储占用微不足道。" }],
+    "collocations": ["negligible effect", "negligible cost", "almost negligible"],
+    "mnemonic": "neg-(不) + lig(挑选，同 neglect 忽视) + -ible → 小到可以忽略 → 微不足道的"
+  },
+  {
+    "word": "nocturnal",
+    "phoneticUs": "/nɑːkˈtɜːrnl/",
+    "phoneticUk": "/nɒkˈtɜːnl/",
+    "meanings": [{ "pos": "adj.", "zh": "夜行的；夜间活动的", "en": "being active or happening at night rather than during the day" }],
+    "examples": [{ "en": "Owls possess specialized feathers that enable silent nocturnal flight.", "zh": "猫头鹰长有特殊羽毛，使其能够在夜间无声飞行。" }],
+    "collocations": ["nocturnal animal", "nocturnal habits", "nocturnal predator"],
+    "mnemonic": "noct(夜晚，同 nocturne 夜曲) + -urnal → 夜间活动的"
+  },
+  {
+    "word": "paradigm",
+    "phoneticUs": "/ˈpærədaɪm/",
+    "phoneticUk": "/ˈpærədaɪm/",
+    "meanings": [{ "pos": "n.", "zh": "范式；典范；思维模式", "en": "a model of something, or a very clear and typical example of something" }],
+    "examples": [{ "en": "AI-generated contextual stories represent a new paradigm in vocabulary apps.", "zh": "AI 生成语境短文代表了背词软件的一种全新范式。" }],
+    "collocations": ["paradigm shift", "dominant paradigm", "new paradigm"],
+    "mnemonic": "para-(在旁) + digm(展示) → 摆在旁边供效仿的标杆模型 → 范式"
+  },
+  {
+    "word": "perpetuate",
+    "phoneticUs": "/pərˈpetʃueɪt/",
+    "phoneticUk": "/pəˈpetʃueɪt/",
+    "meanings": [{ "pos": "v.", "zh": "使永存；使持续不断", "en": "to cause something to continue" }],
+    "examples": [{ "en": "Memorizing isolated word lists tends to perpetuate the fear of speaking English.", "zh": "孤立背单词表往往会让开口说英语的畏惧心理一直延续。" }],
+    "collocations": ["perpetuate a myth", "perpetuate inequality", "self-perpetuating"],
+    "mnemonic": "per-(始终) + pet(寻求/前进) + -uate → 永远持续下去 → 使延续"
+  },
+  {
+    "word": "phenomenon",
+    "phoneticUs": "/fəˈnɑːmɪnən/",
+    "phoneticUk": "/fəˈnɒmɪnən/",
+    "meanings": [{ "pos": "n.", "zh": "现象；奇迹；非凡的人或物（复数 phenomena）", "en": "something that exists and can be seen, felt, tasted, etc., especially something unusual" }],
+    "examples": [{ "en": "The spacing effect is one of the best-documented phenomena in psychology.", "zh": "间隔效应是心理学中证据最充分的现象之一。" }],
+    "collocations": ["natural phenomenon", "cultural phenomenon", "explain a phenomenon"],
+    "mnemonic": "phen(显现) + -omenon → 显现出来的奇特事物 → 现象"
+  },
+  {
+    "word": "photosynthesis",
+    "phoneticUs": "/ˌfoʊtoʊˈsɪnθəsɪs/",
+    "phoneticUk": "/ˌfəʊtəʊˈsɪnθəsɪs/",
+    "meanings": [{ "pos": "n.", "zh": "光合作用", "en": "the process by which a plant uses the energy from sunlight to produce its own food" }],
+    "examples": [{ "en": "Marine phytoplankton generate half of Earth's oxygen through photosynthesis.", "zh": "海洋浮游植物通过光合作用产生了地球一半的氧气。" }],
+    "collocations": ["process of photosynthesis", "rate of photosynthesis", "photosynthetic"],
+    "mnemonic": "photo-(光) + syn-(合成) + thesis(放置) → 利用光合成养分 → 光合作用"
+  },
+  {
+    "word": "precipitate",
+    "phoneticUs": "/prɪˈsɪpɪteɪt/",
+    "phoneticUk": "/prɪˈsɪpɪteɪt/",
+    "meanings": [
+      { "pos": "v.", "zh": "促成；引发（突变）；使沉淀", "en": "to make something happen suddenly or sooner than expected" },
+      { "pos": "n.", "zh": "沉淀物", "en": "a solid substance separated from a liquid" }
+    ],
+    "examples": [{ "en": "A sudden volcanic eruption precipitated years of cooler global summers.", "zh": "一次突发火山喷发引发了数年全球夏季降温。" }],
+    "collocations": ["precipitate a crisis", "annual precipitation", "precipitate change"],
+    "mnemonic": "pre-(在前) + cipit(头，同 capital) + -ate → 一头扎下去突然发生 → 骤然引发；降水"
+  },
+  {
+    "word": "rudimentary",
+    "phoneticUs": "/ˌruːdɪˈmentri/",
+    "phoneticUk": "/ˌruːdɪˈmentri/",
+    "meanings": [{ "pos": "adj.", "zh": "初步的；基本的；未充分发展的", "en": "only basic, and not deep or detailed" }],
+    "examples": [{ "en": "Even a rudimentary grasp of sentence clauses makes reading far smoother.", "zh": "哪怕对句子从句只有初步掌握，阅读也会顺畅许多。" }],
+    "collocations": ["rudimentary knowledge", "rudimentary tools", "rudimentary stage"],
+    "mnemonic": "rud(粗糙/原始，同 rude) + -imentary → 还停留在最基础粗糙阶段 → 初步的"
+  },
+  {
+    "word": "sediment",
+    "phoneticUs": "/ˈsedɪmənt/",
+    "phoneticUk": "/ˈsedɪmənt/",
+    "meanings": [{ "pos": "n.", "zh": "沉积物；沉淀物", "en": "a soft substance that is like a wet powder and consists of very small pieces of solid material at the bottom of a liquid" }],
+    "examples": [{ "en": "River deltas gradually expand as layers of fine sediment accumulate.", "zh": "随着一层层细密沉积物不断淤积，河口三角洲逐渐扩大。" }],
+    "collocations": ["sedimentary rock", "river sediment", "deposit sediment"],
+    "mnemonic": "sed(坐/落底) + -iment → 沉坐到水底的物质 → 沉积物"
+  },
+  {
+    "word": "simulate",
+    "phoneticUs": "/ˈsɪmjuleɪt/",
+    "phoneticUk": "/ˈsɪmjuleɪt/",
+    "meanings": [{ "pos": "v.", "zh": "模拟；仿真；模仿", "en": "to do or make something that looks real but is not real" }],
+    "examples": [{ "en": "AI role-play dialogues simulate real-world job interviews and travel scenes.", "zh": "AI 角色扮演对话能逼真模拟求职面试和旅行场景。" }],
+    "collocations": ["computer simulation", "simulate conditions", "simulate real-life"],
+    "mnemonic": "simul(相似，同 similar) + -ate → 做得跟真的一样 → 模拟"
+  },
+  {
+    "word": "sporadic",
+    "phoneticUs": "/spəˈrædɪk/",
+    "phoneticUk": "/spəˈrædɪk/",
+    "meanings": [{ "pos": "adj.", "zh": "零星的；偶发的；断断续续的", "en": "happening sometimes; not regular or continuous" }],
+    "examples": [{ "en": "Sporadic cramming yields far weaker results than fifteen minutes every day.", "zh": "断断续续的突击学习，效果远不如每天坚持十五分钟。" }],
+    "collocations": ["sporadic rainfall", "sporadic efforts", "occur sporadically"],
+    "mnemonic": "spor(种子/播撒，同 spore 孢子) + -adic → 像散落的种子东一颗西一颗 → 零星的"
+  },
+  {
+    "word": "stratified",
+    "phoneticUs": "/ˈstrætɪfaɪd/",
+    "phoneticUk": "/ˈstrætɪfaɪd/",
+    "meanings": [{ "pos": "adj.", "zh": "分层的；阶层分化的", "en": "arranged in layers or different social classes" }],
+    "examples": [{ "en": "Geologists read Earth's climate history inside stratified canyon walls.", "zh": "地质学家在层层叠叠的峡谷岩壁中读懂了地球的气候史。" }],
+    "collocations": ["stratified rock", "socially stratified", "stratified sampling"],
+    "mnemonic": "strat(铺层，同 street) + -ified → 一层一层叠起来的 → 分层的"
+  },
+  {
+    "word": "symbiotic",
+    "phoneticUs": "/ˌsɪmbaɪˈɑːtɪk/",
+    "phoneticUk": "/ˌsɪmbaɪˈɒtɪk/",
+    "meanings": [{ "pos": "adj.", "zh": "共生的；互利共赢的", "en": "involving two types of animal or plant in which each provides the conditions necessary for the other to continue to exist" }],
+    "examples": [{ "en": "Clownfish and sea anemones maintain a classic symbiotic relationship.", "zh": "小丑鱼和海葵之间维持着经典的共生关系。" }],
+    "collocations": ["symbiotic relationship", "symbiosis", "mutually symbiotic"],
+    "mnemonic": "sym-(共同) + bio(生命) + -tic → 共同生存、互利共生"
+  },
+  {
+    "word": "synthesize",
+    "phoneticUs": "/ˈsɪnθəsaɪz/",
+    "phoneticUk": "/ˈsɪnθəsaɪz/",
+    "meanings": [{ "pos": "v.", "zh": "综合；合成", "en": "to produce a substance chemically, or to combine different ideas into a connected whole" }],
+    "examples": [{ "en": "The Context Studio synthesizes your daily words into one cohesive narrative.", "zh": "语境工坊把你当天背的单词综合成一篇结构紧凑的短文。" }],
+    "collocations": ["synthesize information", "speech synthesis", "synthetic material"],
+    "mnemonic": "syn-(一起) + thes(放置) + -ize → 把零散元素合成整体 → 综合、合成"
+  },
+  {
+    "word": "tenacious",
+    "phoneticUs": "/təˈneɪʃəs/",
+    "phoneticUk": "/təˈneɪʃəs/",
+    "meanings": [{ "pos": "adj.", "zh": "顽强的；坚韧不拔的；紧握不放的", "en": "holding tightly onto something, or keeping an opinion in a determined way" }],
+    "examples": [{ "en": "Tenacious learners keep their review streak alive even during hectic weeks.", "zh": "坚韧的学习者即使在忙碌的周次也能保住连续复习打卡。" }],
+    "collocations": ["tenacious spirit", "tenacious memory", "tenacity"],
+    "mnemonic": "ten(握住，同 retain) + -acious → 紧紧抓牢不松手 → 坚韧不拔的"
+  },
+  {
+    "word": "trajectory",
+    "phoneticUs": "/trəˈdʒektəri/",
+    "phoneticUk": "/trəˈdʒektəri/",
+    "meanings": [{ "pos": "n.", "zh": "轨迹；发展轨道", "en": "the curved path that an object follows after it has been thrown or shot into the air; a path of progress" }],
+    "examples": [{ "en": "Your retention chart reveals an upward learning trajectory over thirty days.", "zh": "你的记忆留存图表展现出三十天里稳步上升的学习轨迹。" }],
+    "collocations": ["upward trajectory", "career trajectory", "flight trajectory"],
+    "mnemonic": "tra-(跨越) + ject(投掷) + -ory → 抛出去划过的弧线 → 轨迹"
+  },
+  {
+    "word": "unprecedented",
+    "phoneticUs": "/ʌnˈpresɪdentɪd/",
+    "phoneticUk": "/ʌnˈpresɪdentɪd/",
+    "meanings": [{ "pos": "adj.", "zh": "前所未有的；史无前例的", "en": "never having happened or existed in the past" }],
+    "examples": [{ "en": "Large language models offer unprecedented personalization for self-learners.", "zh": "大语言模型为自学者带来了前所未有的个性化体验。" }],
+    "collocations": ["unprecedented scale", "unprecedented speed", "at an unprecedented rate"],
+    "mnemonic": "un-(无) + precedent(先例) + -ed → 没有任何先例的 → 前所未有的"
+  }
+]

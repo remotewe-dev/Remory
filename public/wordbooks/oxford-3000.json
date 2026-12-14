@@ -1,0 +1,389 @@
+[
+  {
+    "word": "adapt",
+    "phoneticUs": "/əˈdæpt/",
+    "phoneticUk": "/əˈdæpt/",
+    "meanings": [{ "pos": "v.", "zh": "适应；改编", "en": "to change your behavior to deal with a new situation" }],
+    "examples": [{ "en": "Remote teams must adapt quickly to changing client priorities.", "zh": "远程团队必须迅速适应不断变化的客户优先级。" }],
+    "collocations": ["adapt to", "adapt a novel", "highly adaptable"],
+    "mnemonic": "ad-(去) + apt(适合) → 去变得适合 → 适应"
+  },
+  {
+    "word": "agenda",
+    "phoneticUs": "/əˈdʒendə/",
+    "phoneticUk": "/əˈdʒendə/",
+    "meanings": [{ "pos": "n.", "zh": "议程；日程表", "en": "a list of items to be discussed at a formal meeting" }],
+    "examples": [{ "en": "Improving onboarding speed is first on today's meeting agenda.", "zh": "提升入职引导效率是今天会议议程的第一项。" }],
+    "collocations": ["on the agenda", "hidden agenda", "set the agenda"],
+    "mnemonic": "ag-(做) + -enda(需要做的事) → 需要讨论去做的清单 → 议程"
+  },
+  {
+    "word": "allocate",
+    "phoneticUs": "/ˈæləkeɪt/",
+    "phoneticUk": "/ˈæləkeɪt/",
+    "meanings": [{ "pos": "v.", "zh": "分配；拨出", "en": "to distribute resources or duties for a particular purpose" }],
+    "examples": [{ "en": "We should allocate thirty minutes every morning to reading English.", "zh": "我们应该每天早上分配三十分钟来阅读英语。" }],
+    "collocations": ["allocate resources", "allocate time to", "budget allocation"],
+    "mnemonic": "al-(去) + loc(地方) + -ate → 放到各自的地方 → 分配"
+  },
+  {
+    "word": "anticipate",
+    "phoneticUs": "/ænˈtɪsɪpeɪt/",
+    "phoneticUk": "/ænˈtɪsɪpeɪt/",
+    "meanings": [{ "pos": "v.", "zh": "预期；预料；期盼", "en": "to imagine or expect that something will happen" }],
+    "examples": [{ "en": "Traffic was much lighter than we had anticipated.", "zh": "交通比我们预料的顺畅得多。" }],
+    "collocations": ["anticipate problems", "eagerly anticipate", "beyond anticipation"],
+    "mnemonic": "anti-(提前) + cip(拿取) + -ate → 提前拿到心里 → 预料"
+  },
+  {
+    "word": "approach",
+    "phoneticUs": "/əˈproʊtʃ/",
+    "phoneticUk": "/əˈprəʊtʃ/",
+    "meanings": [
+      { "pos": "n.", "zh": "方法；途径", "en": "a way of considering or doing something" },
+      { "pos": "v.", "zh": "接近；着手处理", "en": "to come near or nearer to" }
+    ],
+    "examples": [{ "en": "Learning words in stories is a practical approach to long-term memory.", "zh": "在故事中学单词是实现长期记忆的实用方法。" }],
+    "collocations": ["take an approach", "practical approach", "approach a deadline"],
+    "mnemonic": "ap-(向) + proach(接近) → 走近并处理 → 接近；方法"
+  },
+  {
+    "word": "assess",
+    "phoneticUs": "/əˈses/",
+    "phoneticUk": "/əˈses/",
+    "meanings": [{ "pos": "v.", "zh": "评估；评定", "en": "to judge or decide the amount, value, quality, or importance of something" }],
+    "examples": [{ "en": "Short daily quizzes help assess which words need extra review.", "zh": "每日小测有助于评估哪些单词需要额外复习。" }],
+    "collocations": ["assess the impact", "risk assessment", "accurately assess"],
+    "mnemonic": "as-(在旁) + sess(坐) → 坐在旁边观察打分 → 评估"
+  },
+  {
+    "word": "assume",
+    "phoneticUs": "/əˈsuːm/",
+    "phoneticUk": "/əˈsjuːm/",
+    "meanings": [{ "pos": "v.", "zh": "假定；假设；承担", "en": "to accept something to be true without question or proof" }],
+    "examples": [{ "en": "Never assume that everyone read the email before the call.", "zh": "千万别想当然认为大家在开电话会前都看过邮件了。" }],
+    "collocations": ["assume responsibility", "make an assumption", "safely assume"],
+    "mnemonic": "as-(向) + sume(拿) → 提前拿来当前提 → 假设；承担"
+  },
+  {
+    "word": "balance",
+    "phoneticUs": "/ˈbæləns/",
+    "phoneticUk": "/ˈbæləns/",
+    "meanings": [
+      { "pos": "n.", "zh": "平衡；余额", "en": "a state where things are of equal weight or force" },
+      { "pos": "v.", "zh": "权衡；使平衡", "en": "to give equal importance to different things" }
+    ],
+    "examples": [{ "en": "It takes discipline to balance a full-time job with language study.", "zh": "兼顾全职工作和语言学习需要自律。" }],
+    "collocations": ["strike a balance", "work-life balance", "bank balance"],
+    "mnemonic": "bi-(二) + lanc(盘子) → 天平两边托盘持平 → 平衡"
+  },
+  {
+    "word": "boost",
+    "phoneticUs": "/buːst/",
+    "phoneticUk": "/buːst/",
+    "meanings": [
+      { "pos": "v.", "zh": "提高；促进；增强", "en": "to improve or increase something" },
+      { "pos": "n.", "zh": "推动；提振", "en": "an increase or improvement" }
+    ],
+    "examples": [{ "en": "Speaking sentences aloud can noticeably boost your confidence.", "zh": "大声朗读句子能显著提升你的自信心。" }],
+    "collocations": ["boost confidence", "boost productivity", "give a boost to"],
+    "mnemonic": "联想 rocket boost（火箭助推）→ 向上猛推 → 促进、提升"
+  },
+  {
+    "word": "clarify",
+    "phoneticUs": "/ˈklærəfaɪ/",
+    "phoneticUk": "/ˈklærəfaɪ/",
+    "meanings": [{ "pos": "v.", "zh": "澄清；阐明", "en": "to make something clearer or easier to understand" }],
+    "examples": [{ "en": "Could you clarify the difference between these two idioms?", "zh": "你能澄清一下这两个习语之间的区别吗？" }],
+    "collocations": ["clarify a point", "seek clarification", "clarify instructions"],
+    "mnemonic": "clar(清晰，同 clear) + -ify(使动) → 使之清晰 → 澄清"
+  },
+  {
+    "word": "collaborate",
+    "phoneticUs": "/kəˈlæbəreɪt/",
+    "phoneticUk": "/kəˈlæbəreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "合作；协作", "en": "to work with someone else for a special purpose" }],
+    "examples": [{ "en": "Designers and engineers collaborate closely on every feature release.", "zh": "设计师和工程师在每次功能发布中紧密协作。" }],
+    "collocations": ["collaborate with", "close collaboration", "collaborate on a project"],
+    "mnemonic": "col-(共同) + labor(劳动) + -ate → 共同劳动 → 合作"
+  },
+  {
+    "word": "commit",
+    "phoneticUs": "/kəˈmɪt/",
+    "phoneticUk": "/kəˈmɪt/",
+    "meanings": [{ "pos": "v.", "zh": "承诺；投入；犯（错/罪）", "en": "to promise or give your loyalty, time, or money to a principle or plan" }],
+    "examples": [{ "en": "Even if you only commit fifteen minutes a day, progress adds up.", "zh": "哪怕你每天只投入十五分钟，进步也会不断累积。" }],
+    "collocations": ["commit to", "commit to memory", "make a commitment"],
+    "mnemonic": "com-(共同) + mit(送出) → 把自己交托出去 → 投入、承诺"
+  },
+  {
+    "word": "concise",
+    "phoneticUs": "/kənˈsaɪs/",
+    "phoneticUk": "/kənˈsaɪs/",
+    "meanings": [{ "pos": "adj.", "zh": "简明扼要的；精炼的", "en": "short and clear, expressing what needs to be said without unnecessary words" }],
+    "examples": [{ "en": "Keep your summary concise so busy readers grasp the core message.", "zh": "让你的总结保持简明扼要，方便忙碌的读者抓住核心信息。" }],
+    "collocations": ["concise summary", "clear and concise", "concise explanation"],
+    "mnemonic": "con-(全部) + cise(切) → 把多余废话全切掉 → 简明的"
+  },
+  {
+    "word": "consistent",
+    "phoneticUs": "/kənˈsɪstənt/",
+    "phoneticUk": "/kənˈsɪstənt/",
+    "meanings": [{ "pos": "adj.", "zh": "始终如一的；坚持不懈的；一致的", "en": "always behaving or happening in a similar, especially positive, way" }],
+    "examples": [{ "en": "Consistent daily practice beats occasional weekend cramming.", "zh": "每天坚持练习远胜于偶尔在周末突击死记硬背。" }],
+    "collocations": ["consistent effort", "be consistent with", "stay consistent"],
+    "mnemonic": "con-(共同) + sist(站立) + -ent → 始终站在同一条线上 → 一致的、坚持的"
+  },
+  {
+    "word": "context",
+    "phoneticUs": "/ˈkɑːntekst/",
+    "phoneticUk": "/ˈkɒntekst/",
+    "meanings": [{ "pos": "n.", "zh": "上下文；语境；背景", "en": "the situation within which something exists or happens" }],
+    "examples": [{ "en": "You can often guess an unfamiliar word from its surrounding context.", "zh": "你通常可以根据周围的上下文猜出生词的意思。" }],
+    "collocations": ["in context", "out of context", "cultural context"],
+    "mnemonic": "con-(一起) + text(编织/文本) → 编织在一起的文字 → 语境、上下文"
+  },
+  {
+    "word": "crucial",
+    "phoneticUs": "/ˈkruːʃl/",
+    "phoneticUk": "/ˈkruːʃl/",
+    "meanings": [{ "pos": "adj.", "zh": "至关重要的；关键的", "en": "extremely important or necessary" }],
+    "examples": [{ "en": "Timely review plays a crucial role in beating the forgetting curve.", "zh": "及时复习在战胜遗忘曲线中起着至关重要的作用。" }],
+    "collocations": ["play a crucial role", "crucial factor", "at a crucial moment"],
+    "mnemonic": "cruc(十字路口) + -ial → 站在决定走向的十字路口 → 至关重要的"
+  },
+  {
+    "word": "deadline",
+    "phoneticUs": "/ˈdedlaɪn/",
+    "phoneticUk": "/ˈdedlaɪn/",
+    "meanings": [{ "pos": "n.", "zh": "截止日期；最后期限", "en": "a time or day by which something must be done" }],
+    "examples": [{ "en": "We finished testing the prototype two days ahead of the deadline.", "zh": "我们在截止日期前两天完成了原型测试。" }],
+    "collocations": ["meet a deadline", "tight deadline", "ahead of the deadline"],
+    "mnemonic": "dead(死) + line(线) → 不能越过的红线 → 截止期限"
+  },
+  {
+    "word": "efficient",
+    "phoneticUs": "/ɪˈfɪʃnt/",
+    "phoneticUk": "/ɪˈfɪʃnt/",
+    "meanings": [{ "pos": "adj.", "zh": "高效的；效率高的", "en": "working or operating quickly and effectively in an organized way" }],
+    "examples": [{ "en": "Spaced repetition is an efficient way to retain thousands of words.", "zh": "间隔重复是记住数千个单词的高效方法。" }],
+    "collocations": ["time-efficient", "highly efficient", "energy efficient"],
+    "mnemonic": "ef-(出) + fic(做) + -ient → 做事能出成果 → 高效的"
+  },
+  {
+    "word": "emphasize",
+    "phoneticUs": "/ˈemfəsaɪz/",
+    "phoneticUk": "/ˈemfəsaɪz/",
+    "meanings": [{ "pos": "v.", "zh": "强调；着重指出", "en": "to show that something is very important or worth giving attention to" }],
+    "examples": [{ "en": "The coach emphasized listening carefully before answering.", "zh": "教练强调回答前要仔细倾听。" }],
+    "collocations": ["strongly emphasize", "place emphasis on", "emphasize the importance"],
+    "mnemonic": "em-(使) + phas(显现) + -ize → 让某点突出显现 → 强调"
+  },
+  {
+    "word": "engage",
+    "phoneticUs": "/ɪnˈɡeɪdʒ/",
+    "phoneticUk": "/ɪnˈɡeɪdʒ/",
+    "meanings": [{ "pos": "v.", "zh": "吸引；参与；从事", "en": "to interest someone in something and keep them thinking about it" }],
+    "examples": [{ "en": "Interactive quizzes engage learners far better than passive word lists.", "zh": "互动测验比枯燥的单词表更能吸引学习者投入。" }],
+    "collocations": ["engage in", "engage with", "engaging story"],
+    "mnemonic": "en-(进入) + gage(契约/约定) → 进入其中深度参与 → 参与、吸引"
+  },
+  {
+    "word": "essential",
+    "phoneticUs": "/ɪˈsenʃl/",
+    "phoneticUk": "/ɪˈsenʃl/",
+    "meanings": [
+      { "pos": "adj.", "zh": "必不可少的；本质的", "en": "necessary or needed" },
+      { "pos": "n.", "zh": "必需品；要素", "en": "something that is basic and necessary" }
+    ],
+    "examples": [{ "en": "Good sleep is essential for consolidating newly learned vocabulary.", "zh": "良好的睡眠对巩固新学词汇至关重要。" }],
+    "collocations": ["essential for", "the essentials", "absolutely essential"],
+    "mnemonic": "ess(存在) + -ential → 构成存在核心的 → 必不可少的"
+  },
+  {
+    "word": "evaluate",
+    "phoneticUs": "/ɪˈvæljueɪt/",
+    "phoneticUk": "/ɪˈvæljueɪt/",
+    "meanings": [{ "pos": "v.", "zh": "评价；评估", "en": "to judge or calculate the quality, importance, amount, or value of something" }],
+    "examples": [{ "en": "AI feedback helps evaluate whether a sentence sounds natural.", "zh": "AI 反馈有助于评估一个句子听起来是否自然地道。" }],
+    "collocations": ["evaluate performance", "carefully evaluate", "self-evaluation"],
+    "mnemonic": "e-(出) + valu(价值) + -ate → 算出其价值 → 评估"
+  },
+  {
+    "word": "feedback",
+    "phoneticUs": "/ˈfiːdbæk/",
+    "phoneticUk": "/ˈfiːdbæk/",
+    "meanings": [{ "pos": "n.", "zh": "反馈；意见", "en": "information or statements of opinion about something that tell you if it is successful" }],
+    "examples": [{ "en": "Instant grammar feedback turns every mistake into a learning moment.", "zh": "即时语法反馈把每一次错误都转化为学习契机。" }],
+    "collocations": ["constructive feedback", "give feedback", "instant feedback"],
+    "mnemonic": "feed(喂给) + back(回) → 把结果信息送回来 → 反馈"
+  },
+  {
+    "word": "flexible",
+    "phoneticUs": "/ˈfleksəbl/",
+    "phoneticUk": "/ˈfleksəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "灵活的；有弹性的", "en": "able to change or be changed easily according to the situation" }],
+    "examples": [{ "en": "A flexible schedule lets you review words during a short commute.", "zh": "灵活的计划让你能在短暂通勤途中复习单词。" }],
+    "collocations": ["flexible schedule", "stay flexible", "flexibility"],
+    "mnemonic": "flex(弯曲) + -ible(可……的) → 可弯折不变形 → 灵活的"
+  },
+  {
+    "word": "fluent",
+    "phoneticUs": "/ˈfluːənt/",
+    "phoneticUk": "/ˈfluːənt/",
+    "meanings": [{ "pos": "adj.", "zh": "流利的；流畅的", "en": "able to speak or write a language easily and accurately" }],
+    "examples": [{ "en": "She became fluent in English by shadowing podcasts every evening.", "zh": "她通过每晚跟读播客练就了一口流利的英语。" }],
+    "collocations": ["fluent in English", "speak fluently", "build fluency"],
+    "mnemonic": "flu(流动，同 flow) + -ent → 像水流一样顺畅 → 流利的"
+  },
+  {
+    "word": "focus",
+    "phoneticUs": "/ˈfoʊkəs/",
+    "phoneticUk": "/ˈfəʊkəs/",
+    "meanings": [
+      { "pos": "v.", "zh": "集中（注意力）；聚焦", "en": "to give your full attention to something" },
+      { "pos": "n.", "zh": "焦点；重点", "en": "the main or central point of something" }
+    ],
+    "examples": [{ "en": "Try to focus on twenty core words instead of skimming two hundred.", "zh": "试着专注掌握二十个核心词，而不是走马观花刷两百个。" }],
+    "collocations": ["focus on", "stay focused", "main focus"],
+    "mnemonic": "词源拉丁语「炉灶/焦点」，光和热汇聚之处 → 聚焦"
+  },
+  {
+    "word": "generate",
+    "phoneticUs": "/ˈdʒenəreɪt/",
+    "phoneticUk": "/ˈdʒenəreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "生成；产生", "en": "to cause something to exist or produce something" }],
+    "examples": [{ "en": "The app can generate a short mystery story from today's vocabulary.", "zh": "这款应用可以用今天的词汇生成一篇悬疑微小说。" }],
+    "collocations": ["generate ideas", "generate revenue", "auto-generate"],
+    "mnemonic": "gener(产生，同 gene 基因) + -ate → 产生、生成"
+  },
+  {
+    "word": "gradual",
+    "phoneticUs": "/ˈɡrædʒuəl/",
+    "phoneticUk": "/ˈɡrædʒuəl/",
+    "meanings": [{ "pos": "adj.", "zh": "逐渐的；渐进的", "en": "happening or changing slowly over a long period of time" }],
+    "examples": [{ "en": "Language mastery is a gradual process, not an overnight miracle.", "zh": "掌握一门语言是渐进的过程，而不是一夜之间的奇迹。" }],
+    "collocations": ["gradual improvement", "gradual change", "gradually increase"],
+    "mnemonic": "grad(步/级，同 grade) + -ual → 一步一步走 → 逐渐的"
+  },
+  {
+    "word": "habit",
+    "phoneticUs": "/ˈhæbɪt/",
+    "phoneticUk": "/ˈhæbɪt/",
+    "meanings": [{ "pos": "n.", "zh": "习惯；习性", "en": "something that you do often and regularly, sometimes without knowing" }],
+    "examples": [{ "en": "Linking study to your morning coffee makes the habit stick.", "zh": "把学习和晨间咖啡绑定在一起，更容易养成稳固习惯。" }],
+    "collocations": ["build a habit", "break a habit", "daily habit"],
+    "mnemonic": "hab(拥有/保持) + -it → 长期保持的行为 → 习惯"
+  },
+  {
+    "word": "highlight",
+    "phoneticUs": "/ˈhaɪlaɪt/",
+    "phoneticUk": "/ˈhaɪlaɪt/",
+    "meanings": [
+      { "pos": "v.", "zh": "突出显示；强调", "en": "to attract attention to or emphasize something important" },
+      { "pos": "n.", "zh": "亮点；最精彩的部分", "en": "the best or most exciting part of an event" }
+    ],
+    "examples": [{ "en": "Each target word is highlighted inside the reading passage.", "zh": "每个目标单词都会在阅读短文中被高亮标出。" }],
+    "collocations": ["highlight key points", "career highlight", "visual highlight"],
+    "mnemonic": "high(高) + light(亮) → 打上高光 → 突出显示；亮点"
+  },
+  {
+    "word": "impact",
+    "phoneticUs": "/ˈɪmpækt/",
+    "phoneticUk": "/ˈɪmpækt/",
+    "meanings": [
+      { "pos": "n.", "zh": "影响；冲击力", "en": "a powerful effect that something has on a situation or person" },
+      { "pos": "v.", "zh": "对……产生影响", "en": "to have an influence on something" }
+    ],
+    "examples": [{ "en": "Active recall has a huge positive impact on long-term retention.", "zh": "主动回忆对长期记忆留存有着巨大的积极影响。" }],
+    "collocations": ["have an impact on", "lasting impact", "environmental impact"],
+    "mnemonic": "im-(进入) + pact(压紧/撞击) → 撞击进来留下印记 → 影响"
+  },
+  {
+    "word": "maintain",
+    "phoneticUs": "/meɪnˈteɪn/",
+    "phoneticUk": "/meɪnˈteɪn/",
+    "meanings": [{ "pos": "v.", "zh": "维持；保持；维护", "en": "to continue to have or keep in existence" }],
+    "examples": [{ "en": "A short streak calendar motivates learners to maintain their momentum.", "zh": "连续打卡日历能激励学习者保持学习势头。" }],
+    "collocations": ["maintain momentum", "maintain a balance", "system maintenance"],
+    "mnemonic": "main(手，同 manual) + tain(拿住) → 用手一直拿住 → 维持、保持"
+  },
+  {
+    "word": "negotiate",
+    "phoneticUs": "/nɪˈɡoʊʃieɪt/",
+    "phoneticUk": "/nɪˈɡəʊʃieɪt/",
+    "meanings": [{ "pos": "v.", "zh": "谈判；协商；顺利通过", "en": "to have formal discussions with someone in order to reach an agreement" }],
+    "examples": [{ "en": "They spent two hours negotiating the delivery timeline with the vendor.", "zh": "他们花了两小时和供应商协商交付时间表。" }],
+    "collocations": ["negotiate a deal", "negotiate terms", "under negotiation"],
+    "mnemonic": "neg-(不) + oti(悠闲) + -ate → 不清闲地忙于商谈 → 谈判、协商"
+  },
+  {
+    "word": "objective",
+    "phoneticUs": "/əbˈdʒektɪv/",
+    "phoneticUk": "/əbˈdʒektɪv/",
+    "meanings": [
+      { "pos": "n.", "zh": "目标；目的", "en": "something that you plan to do or achieve" },
+      { "pos": "adj.", "zh": "客观的", "en": "based on real facts and not influenced by personal beliefs" }
+    ],
+    "examples": [{ "en": "Our main objective is to turn passive words into active vocabulary.", "zh": "我们的主要目标是把消极认知词转化为积极表达词。" }],
+    "collocations": ["achieve an objective", "stay objective", "clear objective"],
+    "mnemonic": "object(对象/目标) + -ive → 瞄准对象本身、不掺私情 → 目标；客观的"
+  },
+  {
+    "word": "obstacle",
+    "phoneticUs": "/ˈɑːbstəkl/",
+    "phoneticUk": "/ˈɒbstəkl/",
+    "meanings": [{ "pos": "n.", "zh": "障碍；阻碍", "en": "something that blocks you so that movement or progress is prevented" }],
+    "examples": [{ "en": "Boredom is often the biggest obstacle to self-directed study.", "zh": "枯燥往往是自主学习最大的障碍。" }],
+    "collocations": ["overcome an obstacle", "major obstacle", "remove obstacles"],
+    "mnemonic": "ob-(对着) + sta(站) + -cle → 挡在面前站着的东西 → 障碍"
+  },
+  {
+    "word": "priority",
+    "phoneticUs": "/praɪˈɔːrəti/",
+    "phoneticUk": "/praɪˈɒrəti/",
+    "meanings": [{ "pos": "n.", "zh": "优先事项；重点", "en": "something that is very important and must be dealt with before other things" }],
+    "examples": [{ "en": "Weak words automatically receive top priority in your review queue.", "zh": "薄弱词会在你的复习队列中自动获得最高优先级。" }],
+    "collocations": ["top priority", "set priorities", "give priority to"],
+    "mnemonic": "prior(先前的) + -ity → 排在最前面的事 → 优先事项"
+  },
+  {
+    "word": "reliable",
+    "phoneticUs": "/rɪˈlaɪəbl/",
+    "phoneticUk": "/rɪˈlaɪəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "可靠的；可信赖的", "en": "able to be trusted or believed because it works well" }],
+    "examples": [{ "en": "Exporting a calendar file provides a reliable daily study reminder.", "zh": "导出日历文件能提供非常可靠的每日学习提醒。" }],
+    "collocations": ["reliable source", "highly reliable", "rely on"],
+    "mnemonic": "rely(依靠) + -able(能……的) → 可以依靠的 → 可靠的"
+  },
+  {
+    "word": "resolve",
+    "phoneticUs": "/rɪˈzɑːlv/",
+    "phoneticUk": "/rɪˈzɒlv/",
+    "meanings": [
+      { "pos": "v.", "zh": "解决；下决心", "en": "to solve or end a problem or difficulty" },
+      { "pos": "n.", "zh": "决心；毅力", "en": "strong determination" }
+    ],
+    "examples": [{ "en": "A tiny proxy function resolved all browser cross-origin errors.", "zh": "一个轻量代理函数解决了所有浏览器跨域错误。" }],
+    "collocations": ["resolve an issue", "resolve conflicts", "firm resolve"],
+    "mnemonic": "re-(彻底) + solve(解开) → 彻底解开难题 → 解决；决心"
+  },
+  {
+    "word": "strategy",
+    "phoneticUs": "/ˈstrætədʒi/",
+    "phoneticUk": "/ˈstrætədʒi/",
+    "meanings": [{ "pos": "n.", "zh": "策略；战略", "en": "a detailed plan for achieving success in situations such as study or business" }],
+    "examples": [{ "en": "Grouping ten words into one vivid story is a smart memory strategy.", "zh": "把十个词编成一个生动的故事是聪明的记忆策略。" }],
+    "collocations": ["effective strategy", "long-term strategy", "develop a strategy"],
+    "mnemonic": "源自希腊语「将军用兵之道」→ 战略、策略"
+  },
+  {
+    "word": "versatile",
+    "phoneticUs": "/ˈvɜːrsətl/",
+    "phoneticUk": "/ˈvɜːsətaɪl/",
+    "meanings": [{ "pos": "adj.", "zh": "多才多艺的；多用途的", "en": "able to change easily from one activity to another or be used for many purposes" }],
+    "examples": [{ "en": "This versatile verb appears in both casual speech and formal essays.", "zh": "这个多用途动词在日常口语和正式文章中都会出现。" }],
+    "collocations": ["versatile tool", "versatile expression", "highly versatile"],
+    "mnemonic": "vers(转) + -atile → 能灵活转向各种用途 → 多才多艺的、多用途的"
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "oxford-3000",
+    "name": "日常高频核心词",
+    "subtitle": "职场、新闻与日常生活最常用的高频核心词汇（精选版，支持一键扩充）",
+    "category": "daily",
+    "cefrLevel": "B1",
+    "wordCount": 40,
+    "file": "/wordbooks/oxford-3000.json"
+  },
+  {
+    "id": "cet4",
+    "name": "大学英语四级核心（CET-4）",
+    "subtitle": "四级真题高频核心词汇、词根助记与地道例句",
+    "category": "exam",
+    "cefrLevel": "B1",
+    "wordCount": 40,
+    "file": "/wordbooks/cet4.json"
+  },
+  {
+    "id": "cet6",
+    "name": "大学英语六级核心（CET-6）",
+    "subtitle": "六级阅读与写作高频进阶词汇精讲",
+    "category": "exam",
+    "cefrLevel": "B2",
+    "wordCount": 40,
+    "file": "/wordbooks/cet6.json"
+  },
+  {
+    "id": "ielts",
+    "name": "雅思高分核心（IELTS）",
+    "subtitle": "雅思 7+ 学术写作与口语高频话题词汇",
+    "category": "exam",
+    "cefrLevel": "B2",
+    "wordCount": 40,
+    "file": "/wordbooks/ielts.json"
+  },
+  {
+    "id": "toefl",
+    "name": "托福学术核心（TOEFL）",
+    "subtitle": "托福阅读与听力常考自然科学及人文学术词汇",
+    "category": "exam",
+    "cefrLevel": "C1",
+    "wordCount": 40,
+    "file": "/wordbooks/toefl.json"
+  }
+]

@@ -1,0 +1,380 @@
+[
+  {
+    "word": "abandon",
+    "phoneticUs": "/əˈbændən/",
+    "phoneticUk": "/əˈbændən/",
+    "meanings": [{ "pos": "v.", "zh": "放弃；抛弃；遗弃", "en": "to leave a place, thing, or person, usually forever" }],
+    "examples": [{ "en": "Do not abandon your study plan just because you missed a single day.", "zh": "别因为漏了一天就放弃整个学习计划。" }],
+    "collocations": ["abandon a plan", "abandon hope", "with reckless abandon"],
+    "mnemonic": "a-(去) + bandon(控制/禁令) → 放开控制 → 放弃、抛弃"
+  },
+  {
+    "word": "abundant",
+    "phoneticUs": "/əˈbʌndənt/",
+    "phoneticUk": "/əˈbʌndənt/",
+    "meanings": [{ "pos": "adj.", "zh": "丰富的；充裕的", "en": "more than enough; plentiful" }],
+    "examples": [{ "en": "The coastal region enjoys abundant sunshine throughout the year.", "zh": "这个沿海地区全年阳光充沛。" }],
+    "collocations": ["abundant resources", "in abundance", "abundant evidence"],
+    "mnemonic": "ab-(加强) + und(波浪) + -ant → 如波涛般源源不断 → 丰富的"
+  },
+  {
+    "word": "accelerate",
+    "phoneticUs": "/əkˈseləreɪt/",
+    "phoneticUk": "/əkˈseləreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "加速；促进", "en": "to happen or make something happen sooner or faster" }],
+    "examples": [{ "en": "Reading authentic articles can accelerate your vocabulary growth.", "zh": "阅读地道文章可以加速你的词汇量增长。" }],
+    "collocations": ["accelerate growth", "accelerate the pace", "rapid acceleration"],
+    "mnemonic": "ac-(加强) + celer(快) + -ate → 使变快 → 加速"
+  },
+  {
+    "word": "accomplish",
+    "phoneticUs": "/əˈkɑːmplɪʃ/",
+    "phoneticUk": "/əˈkʌmplɪʃ/",
+    "meanings": [{ "pos": "v.", "zh": "完成；实现；达到", "en": "to finish something successfully or to achieve something" }],
+    "examples": [{ "en": "She felt proud to accomplish her thirty-day reading streak.", "zh": "她为自己完成了三十天连续阅读打卡感到自豪。" }],
+    "collocations": ["accomplish a goal", "sense of accomplishment", "mission accomplished"],
+    "mnemonic": "ac-(去) + compl(满，同 complete) + -ish → 做到圆满 → 完成"
+  },
+  {
+    "word": "accumulate",
+    "phoneticUs": "/əˈkjuːmjəleɪt/",
+    "phoneticUk": "/əˈkjuːmjəleɪt/",
+    "meanings": [{ "pos": "v.", "zh": "积累；积聚", "en": "to collect a large number of things over a long period of time" }],
+    "examples": [{ "en": "Small daily efforts accumulate into remarkable fluency over a year.", "zh": "每天微小的努力在一年后会积累成令人惊叹的流利度。" }],
+    "collocations": ["accumulate experience", "accumulate wealth", "gradual accumulation"],
+    "mnemonic": "ac-(向) + cumul(堆) + -ate → 不断堆高 → 积累"
+  },
+  {
+    "word": "accurate",
+    "phoneticUs": "/ˈækjərət/",
+    "phoneticUk": "/ˈækjərət/",
+    "meanings": [{ "pos": "adj.", "zh": "精确的；准确的", "en": "correct, exact, and without any mistakes" }],
+    "examples": [{ "en": "Clear examples help you develop an accurate sense of word usage.", "zh": "清晰的例句有助于培养对词语用法的准确语感。" }],
+    "collocations": ["accurate data", "highly accurate", "improve accuracy"],
+    "mnemonic": "ac-(加强) + cur(关心，同 care) + -ate → 十分用心核对 → 精确的"
+  },
+  {
+    "word": "acknowledge",
+    "phoneticUs": "/əkˈnɑːlɪdʒ/",
+    "phoneticUk": "/əkˈnɒlɪdʒ/",
+    "meanings": [{ "pos": "v.", "zh": "承认；致谢；确认收到", "en": "to accept, admit, or recognize something, or the truth of something" }],
+    "examples": [{ "en": "He was honest enough to acknowledge his weak points in grammar.", "zh": "他很坦诚，承认自己在语法上的薄弱环节。" }],
+    "collocations": ["acknowledge a mistake", "widely acknowledged", "acknowledge receipt"],
+    "mnemonic": "ac- + knowledge(知道) → 公开表示知道并认可 → 承认；致谢"
+  },
+  {
+    "word": "acquire",
+    "phoneticUs": "/əˈkwaɪər/",
+    "phoneticUk": "/əˈkwaɪə(r)/",
+    "meanings": [{ "pos": "v.", "zh": "获得；习得；收购", "en": "to get or obtain something, especially by learning or effort" }],
+    "examples": [{ "en": "Children acquire their first language naturally through rich context.", "zh": "儿童通过在丰富语境中浸泡自然习得母语。" }],
+    "collocations": ["acquire knowledge", "acquire a skill", "language acquisition"],
+    "mnemonic": "ac-(去) + quire(寻求) → 寻求到手 → 获得、习得"
+  },
+  {
+    "word": "adequate",
+    "phoneticUs": "/ˈædɪkwət/",
+    "phoneticUk": "/ˈædɪkwət/",
+    "meanings": [{ "pos": "adj.", "zh": "足够的；适当的；胜任的", "en": "enough or satisfactory for a particular purpose" }],
+    "examples": [{ "en": "Make sure you get adequate rest before the morning exam.", "zh": "确保在上午考试前得到充足的休息。" }],
+    "collocations": ["adequate preparation", "adequate supply", "more than adequate"],
+    "mnemonic": "ad-(去) + equ(相等) + -ate → 刚好能匹配需求 → 足够的"
+  },
+  {
+    "word": "adjust",
+    "phoneticUs": "/əˈdʒʌst/",
+    "phoneticUk": "/əˈdʒʌst/",
+    "meanings": [{ "pos": "v.", "zh": "调整；调节；适应", "en": "to change something slightly, especially to make it more correct or effective" }],
+    "examples": [{ "en": "You can adjust your daily word target whenever work gets busy.", "zh": "工作忙的时候，你可以随时调整每日背词目标。" }],
+    "collocations": ["adjust to", "make adjustments", "adjust the pace"],
+    "mnemonic": "ad-(使) + just(正好/合适) → 调到正好合适 → 调整"
+  },
+  {
+    "word": "advocate",
+    "phoneticUs": "/ˈædvəkeɪt/",
+    "phoneticUk": "/ˈædvəkeɪt/",
+    "meanings": [
+      { "pos": "v.", "zh": "提倡；主张；拥护", "en": "to publicly support or suggest an idea, development, or way of doing something" },
+      { "pos": "n.", "zh": "倡导者；拥护者", "en": "someone who publicly supports a cause" }
+    ],
+    "examples": [{ "en": "Many linguists advocate learning collocations rather than isolated words.", "zh": "许多语言学家提倡学习词语搭配，而不是孤立地背单词。" }],
+    "collocations": ["strongly advocate", "advocate for", "passionate advocate"],
+    "mnemonic": "ad-(向) + voc(声音) + -ate → 站出来大声呼吁支持 → 提倡"
+  },
+  {
+    "word": "alter",
+    "phoneticUs": "/ˈɔːltər/",
+    "phoneticUk": "/ˈɔːltə(r)/",
+    "meanings": [{ "pos": "v.", "zh": "改变；修改；改动", "en": "to change something, usually slightly, or to cause characteristics to change" }],
+    "examples": [{ "en": "A single prefix can completely alter the meaning of an English word.", "zh": "仅仅一个前缀就能彻底改变一个英语单词的意思。" }],
+    "collocations": ["alter the plan", "fundamentally alter", "make alterations"],
+    "mnemonic": "alter 词根本身即「另一个」→ 变成另一个样子 → 改变"
+  },
+  {
+    "word": "ambitious",
+    "phoneticUs": "/æmˈbɪʃəs/",
+    "phoneticUk": "/æmˈbɪʃəs/",
+    "meanings": [{ "pos": "adj.", "zh": "有雄心的；野心勃勃的；宏大的", "en": "having a strong wish to be successful, powerful, or rich" }],
+    "examples": [{ "en": "Starting with an overly ambitious goal often leads to burnout.", "zh": "一开始定下过于宏大的目标往往容易半途而废。" }],
+    "collocations": ["ambitious goal", "ambitious project", "full of ambition"],
+    "mnemonic": "amb-(四周) + it(走) + -ious → 四处奔走竞选拉票 → 有雄心的"
+  },
+  {
+    "word": "analyze",
+    "phoneticUs": "/ˈænəlaɪz/",
+    "phoneticUk": "/ˈænəlaɪz/",
+    "meanings": [{ "pos": "v.", "zh": "分析；剖析", "en": "to study or examine something in detail in order to discover more about it" }],
+    "examples": [{ "en": "Let's analyze the sentence structure to see why the past participle is used.", "zh": "我们来分析一下句子结构，看看为什么这里用了过去分词。" }],
+    "collocations": ["analyze data", "in-depth analysis", "carefully analyze"],
+    "mnemonic": "ana-(分开) + lyze(松开/解开) → 拆开细看 → 分析"
+  },
+  {
+    "word": "apparent",
+    "phoneticUs": "/əˈpærənt/",
+    "phoneticUk": "/əˈpærənt/",
+    "meanings": [{ "pos": "adj.", "zh": "显而易见的；表面上的", "en": "able to be seen or understood clearly" }],
+    "examples": [{ "en": "After two weeks of practice, her improvement became apparent to everyone.", "zh": "练习两周后，她的进步对每个人来说都显而易见。" }],
+    "collocations": ["become apparent", "for no apparent reason", "apparently"],
+    "mnemonic": "ap- + par(出现，同 appear) + -ent → 清楚呈现出来的 → 明显的"
+  },
+  {
+    "word": "appreciate",
+    "phoneticUs": "/əˈpriːʃieɪt/",
+    "phoneticUk": "/əˈpriːʃieɪt/",
+    "meanings": [{ "pos": "v.", "zh": "感激；欣赏；理解；升值", "en": "to recognize how good someone or something is and to value them" }],
+    "examples": [{ "en": "I truly appreciate your detailed explanation of this grammar rule.", "zh": "我非常感谢你对这条语法规则的详细讲解。" }],
+    "collocations": ["greatly appreciate", "appreciate art", "show appreciation"],
+    "mnemonic": "ap-(去) + preci(价值，同 price) + -ate → 看出它的价值 → 欣赏、感激"
+  },
+  {
+    "word": "arise",
+    "phoneticUs": "/əˈraɪz/",
+    "phoneticUk": "/əˈraɪz/",
+    "meanings": [{ "pos": "v.", "zh": "出现；产生；起身", "en": "to happen or start to exist" }],
+    "examples": [{ "en": "Confusion often arises when two English words share a similar spelling.", "zh": "当两个英语单词拼写相近时，常常会产生混淆。" }],
+    "collocations": ["arise from", "problems arise", "opportunities arise"],
+    "mnemonic": "a-(向上) + rise(升起) → 冒出来 → 产生、出现"
+  },
+  {
+    "word": "assign",
+    "phoneticUs": "/əˈsaɪn/",
+    "phoneticUk": "/əˈsaɪn/",
+    "meanings": [{ "pos": "v.", "zh": "分配；指派；布置（任务）", "en": "to give a particular job or piece of work to someone" }],
+    "examples": [{ "en": "The algorithm automatically assigns each word its ideal next review date.", "zh": "算法会自动为每个单词分配最理想的下次复习日期。" }],
+    "collocations": ["assign a task", "reading assignment", "be assigned to"],
+    "mnemonic": "as-(去) + sign(标记) → 做记号分派下去 → 分配、指派"
+  },
+  {
+    "word": "associate",
+    "phoneticUs": "/əˈsoʊʃieɪt/",
+    "phoneticUk": "/əˈsəʊʃieɪt/",
+    "meanings": [
+      { "pos": "v.", "zh": "联想；把……联系起来", "en": "to connect someone or something in your mind with someone or something else" },
+      { "pos": "n.", "zh": "同事；伙伴", "en": "a person you work with" }
+    ],
+    "examples": [{ "en": "Try to associate new adjectives with vivid personal memories.", "zh": "试着把新学的形容词和生动的个人记忆联系起来。" }],
+    "collocations": ["associate with", "close association", "business associate"],
+    "mnemonic": "as-(去) + soci(伙伴，同 social) + -ate → 结成伙伴连起来 → 联想、联系"
+  },
+  {
+    "word": "attribute",
+    "phoneticUs": "/əˈtrɪbjuːt/",
+    "phoneticUk": "/əˈtrɪbjuːt/",
+    "meanings": [
+      { "pos": "v.", "zh": "把……归因于", "en": "to say or think that something is the result of a particular thing" },
+      { "pos": "n.", "zh": "属性；特质", "en": "a quality or characteristic that someone or something has" }
+    ],
+    "examples": [{ "en": "He attributes his high CET-4 score to reading English stories every night.", "zh": "他把自己的四级高分归功于每晚阅读英语短文。" }],
+    "collocations": ["attribute A to B", "key attribute", "positive attributes"],
+    "mnemonic": "at-(给) + tribute(贡品/赋予) → 归功于、赋予的特质"
+  },
+  {
+    "word": "barrier",
+    "phoneticUs": "/ˈbæriər/",
+    "phoneticUk": "/ˈbæriə(r)/",
+    "meanings": [{ "pos": "n.", "zh": "障碍；隔阂；屏障", "en": "something that prevents people from doing what they want to do" }],
+    "examples": [{ "en": "Podcasts and AI tutors are lowering the language barrier worldwide.", "zh": "播客和 AI 导师正在全球范围内降低语言壁垒。" }],
+    "collocations": ["language barrier", "break down barriers", "trade barrier"],
+    "mnemonic": "bar(横木/栏杆) + -ier → 拦路的栏杆 → 障碍、隔阂"
+  },
+  {
+    "word": "beneficial",
+    "phoneticUs": "/ˌbenɪˈfɪʃl/",
+    "phoneticUk": "/ˌbenɪˈfɪʃl/",
+    "meanings": [{ "pos": "adj.", "zh": "有益的；有利的", "en": "helpful, useful, or good" }],
+    "examples": [{ "en": "Writing your own sentences is highly beneficial for grammar accuracy.", "zh": "自己动手造句对提高语法准确率大有裨益。" }],
+    "collocations": ["beneficial to", "mutually beneficial", "health benefits"],
+    "mnemonic": "bene-(好) + fic(做) + -ial → 带来好处的 → 有益的"
+  },
+  {
+    "word": "capable",
+    "phoneticUs": "/ˈkeɪpəbl/",
+    "phoneticUk": "/ˈkeɪpəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "有能力的；能干的", "en": "able to do things effectively and skillfully" }],
+    "examples": [{ "en": "With steady practice, anyone is capable of reading English novels.", "zh": "只要稳步练习，每个人都有能力阅读英文原版小说。" }],
+    "collocations": ["be capable of", "highly capable", "capability"],
+    "mnemonic": "cap(抓/容纳) + -able → 能拿得下的 → 有能力的"
+  },
+  {
+    "word": "capacity",
+    "phoneticUs": "/kəˈpæsəti/",
+    "phoneticUk": "/kəˈpæsəti/",
+    "meanings": [{ "pos": "n.", "zh": "容量；能力；身份", "en": "the total amount that can be contained or produced; someone's ability" }],
+    "examples": [{ "en": "Working memory has limited capacity, so chunking information works best.", "zh": "工作记忆容量有限，因此将信息分块记忆效果最好。" }],
+    "collocations": ["full capacity", "learning capacity", "in the capacity of"],
+    "mnemonic": "cap(容纳) + -acity → 能容纳多少 → 容量、能力"
+  },
+  {
+    "word": "cease",
+    "phoneticUs": "/siːs/",
+    "phoneticUk": "/siːs/",
+    "meanings": [{ "pos": "v.", "zh": "停止；终止", "en": "to stop something" }],
+    "examples": [{ "en": "The rain finally ceased just as we stepped out of the library.", "zh": "就在我们走出图书馆时，雨终于停了。" }],
+    "collocations": ["cease to exist", "without cease", "ceasefire"],
+    "mnemonic": "读音似「死」/ 词根 cede(退让离开) → 退下去停住 → 停止"
+  },
+  {
+    "word": "circumstance",
+    "phoneticUs": "/ˈsɜːrkəmstæns/",
+    "phoneticUk": "/ˈsɜːkəmstəns/",
+    "meanings": [{ "pos": "n.", "zh": "情况；环境；境遇", "en": "a fact or event that makes a situation the way it is" }],
+    "examples": [{ "en": "Under no circumstances should you give up on practicing speaking.", "zh": "在任何情况下你都不应该放弃练习口语。" }],
+    "collocations": ["under the circumstances", "under no circumstances", "financial circumstances"],
+    "mnemonic": "circum-(周围) + stance(站立) → 站在周围的一切条件 → 环境、情况"
+  },
+  {
+    "word": "collapse",
+    "phoneticUs": "/kəˈlæps/",
+    "phoneticUk": "/kəˈlæps/",
+    "meanings": [
+      { "pos": "v.", "zh": "倒塌；崩溃；瓦解", "en": "to fall down suddenly because of pressure or having no strength" },
+      { "pos": "n.", "zh": "坍塌；崩溃", "en": "a sudden failure" }
+    ],
+    "examples": [{ "en": "Without regular review, crammed exam memory can collapse within days.", "zh": "如果没有定期复习，考前突击的记忆可能在几天内就彻底崩溃。" }],
+    "collocations": ["sudden collapse", "economic collapse", "collapse under pressure"],
+    "mnemonic": "col-(一起) + lapse(滑落) → 一起滑塌下去 → 倒塌、崩溃"
+  },
+  {
+    "word": "comprehensive",
+    "phoneticUs": "/ˌkɑːmprɪˈhensɪv/",
+    "phoneticUk": "/ˌkɒmprɪˈhensɪv/",
+    "meanings": [{ "pos": "adj.", "zh": "全面的；综合的；详尽的", "en": "complete and including everything that is necessary" }],
+    "examples": [{ "en": "The report offers a comprehensive overview of modern memory research.", "zh": "这份报告提供了现代记忆研究的全面综述。" }],
+    "collocations": ["comprehensive guide", "comprehensive review", "reading comprehension"],
+    "mnemonic": "com-(全部) + prehens(抓住) + -ive → 把所有要点全抓住 → 全面的"
+  },
+  {
+    "word": "concentrate",
+    "phoneticUs": "/ˈkɑːnsntreɪt/",
+    "phoneticUk": "/ˈkɒnsntreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "集中注意力；浓缩", "en": "to direct your attention or your efforts towards a particular activity" }],
+    "examples": [{ "en": "Turning off phone notifications helps you concentrate during study sessions.", "zh": "关闭手机通知能帮你在学习时段集中注意力。" }],
+    "collocations": ["concentrate on", "lose concentration", "high concentration"],
+    "mnemonic": "con-(共同) + centr(中心) + -ate → 全部聚到一个中心 → 集中注意力"
+  },
+  {
+    "word": "confirm",
+    "phoneticUs": "/kənˈfɜːrm/",
+    "phoneticUk": "/kənˈfɜːm/",
+    "meanings": [{ "pos": "v.", "zh": "证实；确认", "en": "to make an arrangement or meeting certain, often by phone or writing" }],
+    "examples": [{ "en": "Click the test button to confirm your API key is working properly.", "zh": "点击测试按钮以确认你的 API Key 正常工作。" }],
+    "collocations": ["confirm a booking", "official confirmation", "confirm suspicions"],
+    "mnemonic": "con-(加强) + firm(坚定/稳固) → 使之稳固无疑 → 确认、证实"
+  },
+  {
+    "word": "consequence",
+    "phoneticUs": "/ˈkɑːnsɪkwəns/",
+    "phoneticUk": "/ˈkɒnsɪkwəns/",
+    "meanings": [{ "pos": "n.", "zh": "结果；后果；重要性", "en": "a result of a particular action or situation, often one that is bad" }],
+    "examples": [{ "en": "Skipping review days has a direct consequence: overdue cards pile up.", "zh": "跳过复习日有一个直接后果：待复习卡片会越积越多。" }],
+    "collocations": ["as a consequence", "face the consequences", "unintended consequence"],
+    "mnemonic": "con-(一起) + sequ(跟随) + -ence → 紧随其后发生的事 → 后果"
+  },
+  {
+    "word": "constitute",
+    "phoneticUs": "/ˈkɑːnstɪtuːt/",
+    "phoneticUk": "/ˈkɒnstɪtjuːt/",
+    "meanings": [{ "pos": "v.", "zh": "构成；组成；被视为", "en": "to be or be considered as something; to form or make something" }],
+    "examples": [{ "en": "The top 3,000 words constitute over eighty percent of everyday English.", "zh": "最常用的三千个词构成了日常英语百分之八十以上的内容。" }],
+    "collocations": ["constitute a threat", "constitute the majority", "constitution"],
+    "mnemonic": "con-(一起) + stit(建立) + -ute → 共同建立组成 → 构成"
+  },
+  {
+    "word": "consume",
+    "phoneticUs": "/kənˈsuːm/",
+    "phoneticUk": "/kənˈsjuːm/",
+    "meanings": [{ "pos": "v.", "zh": "消耗；消费；吃喝", "en": "to use fuel, energy, or time, especially in large amounts" }],
+    "examples": [{ "en": "Passive scrolling consumes hours without building real language skill.", "zh": "被动刷手机消耗了数小时，却没有建立真正的语言能力。" }],
+    "collocations": ["time-consuming", "consume energy", "consumer habits"],
+    "mnemonic": "con-(彻底) + sume(拿走) → 全拿走用光 → 消耗、消费"
+  },
+  {
+    "word": "contrast",
+    "phoneticUs": "/ˈkɑːntræst/",
+    "phoneticUk": "/ˈkɒntrɑːst/",
+    "meanings": [
+      { "pos": "n.", "zh": "对比；差异", "en": "an obvious difference between two or more things" },
+      { "pos": "v.", "zh": "形成对比", "en": "to compare two people or things in order to show the differences" }
+    ],
+    "examples": [{ "en": "In contrast to rote memorization, story cloze exercises feel like a game.", "zh": "与死记硬背相比，故事挖空练习感觉更像玩游戏。" }],
+    "collocations": ["in contrast to", "sharp contrast", "by contrast"],
+    "mnemonic": "contra-(相对) + st(站) → 面对面站着比一比 → 对比"
+  },
+  {
+    "word": "convince",
+    "phoneticUs": "/kənˈvɪns/",
+    "phoneticUk": "/kənˈvɪns/",
+    "meanings": [{ "pos": "v.", "zh": "使确信；说服", "en": "to persuade someone or make someone certain" }],
+    "examples": [{ "en": "One week of FSRS scheduling convinced me to switch from paper flashcards.", "zh": "体验了一周 FSRS 算法后，我彻底决定放弃纸质单词卡了。" }],
+    "collocations": ["convince sb of", "be convinced that", "convincing argument"],
+    "mnemonic": "con-(彻底) + vince(征服，同 victory) → 彻底用道理征服 → 说服"
+  },
+  {
+    "word": "decline",
+    "phoneticUs": "/dɪˈklaɪn/",
+    "phoneticUk": "/dɪˈklaɪn/",
+    "meanings": [
+      { "pos": "v.", "zh": "下降；衰退；婉拒", "en": "to gradually become less, worse, or lower; to politely refuse" },
+      { "pos": "n.", "zh": "下降；衰落", "en": "a gradual decrease" }
+    ],
+    "examples": [{ "en": "Memory retention declines rapidly if a new word is never revisited.", "zh": "如果一个新词从未复习，记忆留存率会迅速下降。" }],
+    "collocations": ["on the decline", "sharp decline", "politely decline"],
+    "mnemonic": "de-(向下) + cline(倾斜) → 向下倾斜 → 下降；低头婉拒"
+  },
+  {
+    "word": "demonstrate",
+    "phoneticUs": "/ˈdemənstreɪt/",
+    "phoneticUk": "/ˈdemənstreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "证明；演示；展示", "en": "to show or make something clear" }],
+    "examples": [{ "en": "Using a new word correctly in a sentence demonstrates true mastery.", "zh": "在句子中正确运用新词才能证明真正掌握了它。" }],
+    "collocations": ["clearly demonstrate", "demonstrate how to", "live demonstration"],
+    "mnemonic": "de-(加强) + monstr(展示) + -ate → 清楚展示出来 → 证明、演示"
+  },
+  {
+    "word": "derive",
+    "phoneticUs": "/dɪˈraɪv/",
+    "phoneticUk": "/dɪˈraɪv/",
+    "meanings": [{ "pos": "v.", "zh": "源于；获得；推导", "en": "to get something from something else" }],
+    "examples": [{ "en": "Many academic English words derive from Latin or Greek roots.", "zh": "许多学术英语词汇都源自拉丁语或希腊语词根。" }],
+    "collocations": ["derive from", "derive pleasure from", "word derivation"],
+    "mnemonic": "de-(向下) + riv(河流，同 river) + -e → 从源头顺流而下 → 源于"
+  },
+  {
+    "word": "distinguish",
+    "phoneticUs": "/dɪˈstɪŋɡwɪʃ/",
+    "phoneticUk": "/dɪˈstɪŋɡwɪʃ/",
+    "meanings": [{ "pos": "v.", "zh": "区分；辨别；使杰出", "en": "to notice or understand the difference between two things" }],
+    "examples": [{ "en": "Contextual drills help learners distinguish easily confused synonyms.", "zh": "语境练习能帮学习者区分容易混淆的近义词。" }],
+    "collocations": ["distinguish A from B", "distinguish between", "distinguished scholar"],
+    "mnemonic": "dis-(分开) + stingu(刺/标记) + -ish → 扎上不同记号分开 → 区分"
+  },
+  {
+    "word": "emerge",
+    "phoneticUs": "/ɪˈmɜːrdʒ/",
+    "phoneticUk": "/ɪˈmɜːdʒ/",
+    "meanings": [{ "pos": "v.", "zh": "浮现；出现；显露", "en": "to appear by coming out of something or out from behind something" }],
+    "examples": [{ "en": "Clear grammar patterns begin to emerge after reading dozens of stories.", "zh": "读完几十篇短文后，清晰的语法规律就会开始浮现。" }],
+    "collocations": ["emerge from", "emerging technology", "emerge as a leader"],
+    "mnemonic": "e-(出) + merge(沉没) → 从水下浮出水面 → 浮现、出现"
+  }
+]

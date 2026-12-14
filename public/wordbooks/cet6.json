@@ -1,0 +1,374 @@
+[
+  {
+    "word": "ambiguous",
+    "phoneticUs": "/æmˈbɪɡjuəs/",
+    "phoneticUk": "/æmˈbɪɡjuəs/",
+    "meanings": [{ "pos": "adj.", "zh": "模棱两可的；含糊不清的", "en": "having or expressing more than one possible meaning" }],
+    "examples": [{ "en": "The contract contained an ambiguous clause that confused both parties.", "zh": "合同中有一条模棱两可的条款，让双方都很困惑。" }],
+    "collocations": ["ambiguous wording", "remain ambiguous", "moral ambiguity"],
+    "mnemonic": "ambi-(两边) + ag(走) + -uous → 往两边走不确定去哪 → 模棱两可的"
+  },
+  {
+    "word": "anonymous",
+    "phoneticUs": "/əˈnɑːnɪməs/",
+    "phoneticUk": "/əˈnɒnɪməs/",
+    "meanings": [{ "pos": "adj.", "zh": "匿名的；不知名的", "en": "made or done by someone whose name is not known or not made public" }],
+    "examples": [{ "en": "The detective received an anonymous tip late on Friday night.", "zh": "侦探在周五深夜收到了一条匿名线索。" }],
+    "collocations": ["anonymous donor", "remain anonymous", "anonymous survey"],
+    "mnemonic": "an-(无) + onym(名字) + -ous → 没有名字的 → 匿名的"
+  },
+  {
+    "word": "arbitrary",
+    "phoneticUs": "/ˈɑːrbɪtreri/",
+    "phoneticUk": "/ˈɑːbɪtrəri/",
+    "meanings": [{ "pos": "adj.", "zh": "任意的；武断的；随意的", "en": "based on chance rather than being planned or based on reason" }],
+    "examples": [{ "en": "Unlike arbitrary fixed intervals, FSRS adapts to your personal memory.", "zh": "与武断固定的间隔不同，FSRS 会自适应你的个人记忆规律。" }],
+    "collocations": ["arbitrary decision", "seem arbitrary", "arbitrary rule"],
+    "mnemonic": "arbitr(裁决者) + -ary → 凭个人拍板裁决 → 武断的、任意的"
+  },
+  {
+    "word": "authentic",
+    "phoneticUs": "/ɔːˈθentɪk/",
+    "phoneticUk": "/ɔːˈθentɪk/",
+    "meanings": [{ "pos": "adj.", "zh": "真实的；地道的；正宗的", "en": "real, true, or what people say it is" }],
+    "examples": [{ "en": "Listening to authentic dialogues trains your ear for natural rhythm.", "zh": "听地道对话能训练耳朵适应自然的语言节奏。" }],
+    "collocations": ["authentic English", "authentic experience", "verify authenticity"],
+    "mnemonic": "auto-(自己) + hent(做) + -ic → 亲手所作非冒牌 → 真实的、地道的"
+  },
+  {
+    "word": "catalyst",
+    "phoneticUs": "/ˈkætəlɪst/",
+    "phoneticUk": "/ˈkætəlɪst/",
+    "meanings": [{ "pos": "n.", "zh": "催化剂；促成因素", "en": "an event or person that causes great change" }],
+    "examples": [{ "en": "Generative AI has acted as a powerful catalyst for personalized education.", "zh": "生成式 AI 已成为个性化教育的强大催化剂。" }],
+    "collocations": ["act as a catalyst", "catalyst for change", "economic catalyst"],
+    "mnemonic": "cata-(向下) + lys(分解) → 加速化学分解反应的物质 → 催化剂"
+  },
+  {
+    "word": "coherent",
+    "phoneticUs": "/koʊˈhɪrənt/",
+    "phoneticUk": "/kəʊˈhɪərənt/",
+    "meanings": [{ "pos": "adj.", "zh": "连贯的；条理清晰的", "en": "clear and carefully considered, and each part connects in a natural way" }],
+    "examples": [{ "en": "Ten well-chosen words can weave together into a coherent mini-story.", "zh": "十个精选单词可以编织成一篇条理连贯的微小说。" }],
+    "collocations": ["coherent argument", "coherent narrative", "lack coherence"],
+    "mnemonic": "co-(共同) + her(粘附) + -ent → 紧密粘连成整体 → 连贯的"
+  },
+  {
+    "word": "compelling",
+    "phoneticUs": "/kəmˈpelɪŋ/",
+    "phoneticUk": "/kəmˈpelɪŋ/",
+    "meanings": [{ "pos": "adj.", "zh": "引人入胜的；令人信服的", "en": "so interesting or convincing that it holds your attention completely" }],
+    "examples": [{ "en": "A compelling plot makes you forget that you are actually reviewing vocabulary.", "zh": "引人入胜的情节会让你忘记自己其实正在复习单词。" }],
+    "collocations": ["compelling reason", "compelling story", "compelling evidence"],
+    "mnemonic": "com-(共同) + pel(推) + -ing → 推着你不得不看下去 → 引人入胜的"
+  },
+  {
+    "word": "complement",
+    "phoneticUs": "/ˈkɑːmplɪment/",
+    "phoneticUk": "/ˈkɒmplɪment/",
+    "meanings": [
+      { "pos": "v.", "zh": "补充；与……相得益彰", "en": "to make something else seem better or more attractive when combining with it" },
+      { "pos": "n.", "zh": "补充物；补语", "en": "something that completes or improves something else" }
+    ],
+    "examples": [{ "en": "Grammar drills complement story reading by sharpening exact word forms.", "zh": "语法微测通过打磨准确词形，与短文阅读相得益彰。" }],
+    "collocations": ["complement each other", "perfect complement", "complementary skills"],
+    "mnemonic": "com- + ple(满，同 complete) + -ment → 补全使之圆满 → 补充（注意区分 compliment 赞美）"
+  },
+  {
+    "word": "consolidate",
+    "phoneticUs": "/kənˈsɑːlɪdeɪt/",
+    "phoneticUk": "/kənˈsɒlɪdeɪt/",
+    "meanings": [{ "pos": "v.", "zh": "巩固；加强；合并", "en": "to become, or cause something to become, stronger and more certain" }],
+    "examples": [{ "en": "Writing three original sentences helps consolidate fragile short-term memory.", "zh": "写三个原创句子有助于巩固脆弱的短期记忆。" }],
+    "collocations": ["consolidate memory", "consolidate power", "memory consolidation"],
+    "mnemonic": "con-(共同) + solid(坚固的) + -ate → 变得坚固扎实 → 巩固"
+  },
+  {
+    "word": "contradict",
+    "phoneticUs": "/ˌkɑːntrəˈdɪkt/",
+    "phoneticUk": "/ˌkɒntrəˈdɪkt/",
+    "meanings": [{ "pos": "v.", "zh": "与……矛盾；反驳", "en": "to say the opposite of what someone else has said; to be so different as to deny" }],
+    "examples": [{ "en": "The witness's second statement seemed to contradict his earlier report.", "zh": "证人的第二份陈述似乎与他早先的报告相矛盾。" }],
+    "collocations": ["directly contradict", "self-contradiction", "contradictory evidence"],
+    "mnemonic": "contra-(相反) + dict(说) → 说反话 → 反驳、矛盾"
+  },
+  {
+    "word": "controversial",
+    "phoneticUs": "/ˌkɑːntrəˈvɜːrʃl/",
+    "phoneticUk": "/ˌkɒntrəˈvɜːʃl/",
+    "meanings": [{ "pos": "adj.", "zh": "有争议的；引起争论的", "en": "causing disagreement or discussion" }],
+    "examples": [{ "en": "The new remote-work policy sparked a controversial debate online.", "zh": "新的远程办公政策在网上引发了激烈争议。" }],
+    "collocations": ["highly controversial", "controversial topic", "spark controversy"],
+    "mnemonic": "contro-(相对) + vers(转) + -ial → 双方观点针锋相对 → 有争议的"
+  },
+  {
+    "word": "criterion",
+    "phoneticUs": "/kraɪˈtɪriən/",
+    "phoneticUk": "/kraɪˈtɪəriən/",
+    "meanings": [{ "pos": "n.", "zh": "标准；准则（复数 criteria）", "en": "a standard by which you judge, decide about, or deal with something" }],
+    "examples": [{ "en": "Natural phrasing is an important criterion when evaluating English writing.", "zh": "表达自然是评价英语写作的重要标准。" }],
+    "collocations": ["meet the criteria", "main criterion", "selection criteria"],
+    "mnemonic": "crit(判断，同 critic) + -erion → 用来判断的标尺 → 标准"
+  },
+  {
+    "word": "deliberate",
+    "phoneticUs": "/dɪˈlɪbərət/",
+    "phoneticUk": "/dɪˈlɪbərət/",
+    "meanings": [
+      { "pos": "adj.", "zh": "故意的；深思熟虑的", "en": "intentional or planned; slow and careful" },
+      { "pos": "v.", "zh": "仔细考虑；商议", "en": "to think or talk seriously and carefully about something" }
+    ],
+    "examples": [{ "en": "Deliberate practice targets your weakest areas instead of easy habits.", "zh": "刻意练习瞄准你最薄弱的环节，而不是重复舒适区。" }],
+    "collocations": ["deliberate practice", "deliberate attempt", "deliberately"],
+    "mnemonic": "de-(完全) + liber(称重) + -ate → 仔细权衡后再做 → 深思熟虑的、故意的"
+  },
+  {
+    "word": "deteriorate",
+    "phoneticUs": "/dɪˈtɪriəreɪt/",
+    "phoneticUk": "/dɪˈtɪəriəreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "恶化；退化；变坏", "en": "to become worse" }],
+    "examples": [{ "en": "Without active use, speaking fluency can deteriorate over several months.", "zh": "如果缺乏主动使用，口语流利度会在几个月内退化。" }],
+    "collocations": ["rapidly deteriorate", "deteriorating condition", "sharp deterioration"],
+    "mnemonic": "deterior(更差的) + -ate → 变得更差 → 恶化、退化"
+  },
+  {
+    "word": "diminish",
+    "phoneticUs": "/dɪˈmɪnɪʃ/",
+    "phoneticUk": "/dɪˈmɪnɪʃ/",
+    "meanings": [{ "pos": "v.", "zh": "减少；减弱；贬低", "en": "to reduce or be reduced in size or importance" }],
+    "examples": [{ "en": "Don't let a busy week diminish your enthusiasm for learning.", "zh": "别让忙碌的一周削弱你的学习热情。" }],
+    "collocations": ["diminishing returns", "gradually diminish", "diminish the impact"],
+    "mnemonic": "di-(向下) + min(小，同 mini) + -ish → 变得更小 → 减弱、减少"
+  },
+  {
+    "word": "discrepancy",
+    "phoneticUs": "/dɪˈskrepənsi/",
+    "phoneticUk": "/dɪˈskrepənsi/",
+    "meanings": [{ "pos": "n.", "zh": "差异；不一致；出入", "en": "a difference between two things that should be the same" }],
+    "examples": [{ "en": "Auditors noticed a small discrepancy between the two financial reports.", "zh": "审计员注意到两份财务报告之间有一处微小出入。" }],
+    "collocations": ["glaring discrepancy", "explain the discrepancy", "discrepancy between"],
+    "mnemonic": "dis-(分开) + crep(发出响声) + -ancy → 发出不和谐的杂音 → 差异、不一致"
+  },
+  {
+    "word": "elaborate",
+    "phoneticUs": "/ɪˈlæbəreɪt/",
+    "phoneticUk": "/ɪˈlæbəreɪt/",
+    "meanings": [
+      { "pos": "v.", "zh": "详述；详细说明", "en": "to add more information to or explain something that you have said" },
+      { "pos": "adj.", "zh": "精心制作的；详尽复杂的", "en": "containing a lot of careful detail or many detailed parts" }
+    ],
+    "examples": [{ "en": "Could you elaborate on why this tense fits the sentence better?", "zh": "你能详细说明为什么这个时态更适合这个句子吗？" }],
+    "collocations": ["elaborate on", "elaborate plan", "elaborate details"],
+    "mnemonic": "e-(出) + labor(劳动) + -ate → 花大量功夫精雕细琢 → 详述；精心的"
+  },
+  {
+    "word": "empirical",
+    "phoneticUs": "/ɪmˈpɪrɪkl/",
+    "phoneticUk": "/ɪmˈpɪrɪkl/",
+    "meanings": [{ "pos": "adj.", "zh": "实证的；经验主义的", "en": "based on what is experienced or seen rather than on theory" }],
+    "examples": [{ "en": "FSRS parameters were trained on massive empirical memory datasets.", "zh": "FSRS 参数是在海量实证记忆数据集上训练出来的。" }],
+    "collocations": ["empirical evidence", "empirical study", "empirical data"],
+    "mnemonic": "em-(在……中) + pir(试验，同 experience) + -ical → 来自实际实验检验的 → 实证的"
+  },
+  {
+    "word": "enhance",
+    "phoneticUs": "/ɪnˈhæns/",
+    "phoneticUk": "/ɪnˈhɑːns/",
+    "meanings": [{ "pos": "v.", "zh": "提高；增强；改善", "en": "to improve the quality, amount, or strength of something" }],
+    "examples": [{ "en": "Combining audio pronunciation with visuals enhances memory recall.", "zh": "将语音朗读与视觉线索结合能够增强记忆提取效果。" }],
+    "collocations": ["enhance efficiency", "enhance user experience", "greatly enhance"],
+    "mnemonic": "en-(使) + hance(高) → 使之提升到更高水平 → 增强、提高"
+  },
+  {
+    "word": "equivalent",
+    "phoneticUs": "/ɪˈkwɪvələnt/",
+    "phoneticUk": "/ɪˈkwɪvələnt/",
+    "meanings": [
+      { "pos": "adj.", "zh": "等价的；相当的", "en": "having the same amount, value, purpose, or qualities" },
+      { "pos": "n.", "zh": "对应物；等值词", "en": "something that has the same value or meaning" }
+    ],
+    "examples": [{ "en": "Some Chinese idioms have no direct one-word equivalent in English.", "zh": "有些中文成语在英语中没有直接对应的单个词。" }],
+    "collocations": ["be equivalent to", "rough equivalent", "functional equivalent"],
+    "mnemonic": "equi-(相等) + val(价值) + -ent → 价值相等的 → 等价的、对应物"
+  },
+  {
+    "word": "explicit",
+    "phoneticUs": "/ɪkˈsplɪsɪt/",
+    "phoneticUk": "/ɪkˈsplɪsɪt/",
+    "meanings": [{ "pos": "adj.", "zh": "明确的；直截了当的；清晰的", "en": "clear and exact" }],
+    "examples": [{ "en": "The prompt gives explicit rules so the AI always outputs valid JSON.", "zh": "提示词给出了明确规则，让 AI 始终输出合法的 JSON。" }],
+    "collocations": ["explicit instructions", "be explicit about", "explicitly state"],
+    "mnemonic": "ex-(向外) + plic(折叠) + -it → 全部摊开不藏着掖着 → 明确的"
+  },
+  {
+    "word": "fluctuate",
+    "phoneticUs": "/ˈflʌktʃueɪt/",
+    "phoneticUk": "/ˈflʌktʃueɪt/",
+    "meanings": [{ "pos": "v.", "zh": "波动；起伏不定", "en": "to change, especially continuously and between one level or thing and another" }],
+    "examples": [{ "en": "Energy levels fluctuate during the week, so a review-only mode helps.", "zh": "一周中精力会起伏波动，所以「仅复习模式」非常实用。" }],
+    "collocations": ["fluctuate widely", "price fluctuations", "fluctuate between"],
+    "mnemonic": "fluct(波浪) + -uate → 像波浪一样上下起伏 → 波动"
+  },
+  {
+    "word": "hypothesis",
+    "phoneticUs": "/haɪˈpɑːθəsɪs/",
+    "phoneticUk": "/haɪˈpɒθəsɪs/",
+    "meanings": [{ "pos": "n.", "zh": "假设；假说", "en": "an idea or explanation for something that is based on known facts but has not yet been proved" }],
+    "examples": [{ "en": "Scientists designed a controlled experiment to test their memory hypothesis.", "zh": "科学家设计了对照实验来检验他们的记忆假说。" }],
+    "collocations": ["test a hypothesis", "working hypothesis", "support a hypothesis"],
+    "mnemonic": "hypo-(在下面) + thesis(论点) → 垫在研究下面的初步假设 → 假说"
+  },
+  {
+    "word": "implement",
+    "phoneticUs": "/ˈɪmplɪment/",
+    "phoneticUk": "/ˈɪmplɪment/",
+    "meanings": [{ "pos": "v.", "zh": "实施；执行；实现", "en": "to start using a plan or system" }],
+    "examples": [{ "en": "We implemented offline caching so you can study on the subway.", "zh": "我们实现了离线缓存，让你在地铁上也能背单词。" }],
+    "collocations": ["implement a plan", "fully implement", "implementation details"],
+    "mnemonic": "im-(进入) + ple(填满) + -ment → 把蓝图填满落地 → 实施、实现"
+  },
+  {
+    "word": "implicit",
+    "phoneticUs": "/ɪmˈplɪsɪt/",
+    "phoneticUk": "/ɪmˈplɪsɪt/",
+    "meanings": [{ "pos": "adj.", "zh": "含蓄的；隐含的；不言而喻的", "en": "suggested but not communicated directly" }],
+    "examples": [{ "en": "Extensive reading builds implicit grammar intuition over time.", "zh": "大量阅读会随时间推移培养出潜移默化的隐性语法直觉。" }],
+    "collocations": ["implicit meaning", "implicit trust", "implicitly assume"],
+    "mnemonic": "im-(向内) + plic(折叠) + -it → 折在里面没明说 → 隐含的（反义 explicit）"
+  },
+  {
+    "word": "incentive",
+    "phoneticUs": "/ɪnˈsentɪv/",
+    "phoneticUk": "/ɪnˈsentɪv/",
+    "meanings": [{ "pos": "n.", "zh": "激励；动机；奖励", "en": "something that encourages a person to do something" }],
+    "examples": [{ "en": "Unlocking a fun mini-story provides a great incentive to finish daily words.", "zh": "解锁一篇有趣微小说为背完当天单词提供了极好的激励。" }],
+    "collocations": ["strong incentive", "financial incentive", "provide an incentive"],
+    "mnemonic": "in-(进入) + cent(唱，同 chant) + -ive → 敲锣打鼓为你助威 → 激励"
+  },
+  {
+    "word": "inevitable",
+    "phoneticUs": "/ɪnˈevɪtəbl/",
+    "phoneticUk": "/ɪnˈevɪtəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "不可避免的；必然的", "en": "certain to happen and unable to be avoided or prevented" }],
+    "examples": [{ "en": "Forgetting some words is inevitable; smart scheduling turns forgetting into strength.", "zh": "遗忘部分单词是不可避免的；聪明调度能化遗忘为巩固契机。" }],
+    "collocations": ["almost inevitable", "inevitable consequence", "inevitably"],
+    "mnemonic": "in-(不) + e-(出) + vit(避开) + -able → 避不开的 → 不可避免的"
+  },
+  {
+    "word": "inherent",
+    "phoneticUs": "/ɪnˈhɪrənt/",
+    "phoneticUk": "/ɪnˈhɪərənt/",
+    "meanings": [{ "pos": "adj.", "zh": "固有的；内在的；天生的", "en": "existing as a natural or basic part of something" }],
+    "examples": [{ "en": "Every learning tool has inherent trade-offs between speed and depth.", "zh": "每种学习工具在速度和深度之间都有其固有的权衡。" }],
+    "collocations": ["inherent risk", "inherent advantage", "be inherent in"],
+    "mnemonic": "in-(在里面) + her(粘附) + -ent → 天生粘在里面的 → 固有的"
+  },
+  {
+    "word": "innovative",
+    "phoneticUs": "/ˈɪnəveɪtɪv/",
+    "phoneticUk": "/ˈɪnəvətɪv/",
+    "meanings": [{ "pos": "adj.", "zh": "创新的；富有创意的", "en": "using new methods or ideas" }],
+    "examples": [{ "en": "Mixing spaced repetition with blind-box storytelling is an innovative twist.", "zh": "将间隔重复与盲盒微小说结合是一个富有创意的巧思。" }],
+    "collocations": ["innovative approach", "innovative design", "drive innovation"],
+    "mnemonic": "in-(进入) + nov(新，同 novel) + -ative → 引入新点子 → 创新的"
+  },
+  {
+    "word": "integrate",
+    "phoneticUs": "/ˈɪntɪɡreɪt/",
+    "phoneticUk": "/ˈɪntɪɡreɪt/",
+    "meanings": [{ "pos": "v.", "zh": "整合；融合；融入", "en": "to combine two or more things in order to become more effective" }],
+    "examples": [{ "en": "The platform integrates listening, reading, grammar, and writing seamlessly.", "zh": "该平台将听力、阅读、语法和写作无缝整合在一起。" }],
+    "collocations": ["integrate into", "seamlessly integrate", "system integration"],
+    "mnemonic": "integr(完整，同 integer 整数) + -ate → 融合成一个整体 → 整合"
+  },
+  {
+    "word": "intuitive",
+    "phoneticUs": "/ɪnˈtuːɪtɪv/",
+    "phoneticUk": "/ɪnˈtjuːɪtɪv/",
+    "meanings": [{ "pos": "adj.", "zh": "直觉的；直观易用的", "en": "based on feelings rather than facts; easy to understand and use" }],
+    "examples": [{ "en": "An intuitive mobile interface lets you start reviewing in one tap.", "zh": "直观易用的移动端界面让你轻点一下就能开始复习。" }],
+    "collocations": ["intuitive interface", "intuitive understanding", "trust your intuition"],
+    "mnemonic": "in-(向内) + tuit(看) + -ive → 一眼看进去就懂 → 直观的、直觉的"
+  },
+  {
+    "word": "legitimate",
+    "phoneticUs": "/lɪˈdʒɪtɪmət/",
+    "phoneticUk": "/lɪˈdʒɪtɪmət/",
+    "meanings": [{ "pos": "adj.", "zh": "合理的；正当的；合法的", "en": "allowed by law; reasonable and acceptable" }],
+    "examples": [{ "en": "Privacy is a legitimate concern whenever you enter an API key online.", "zh": "每当你在网上输入 API Key 时，隐私都是完全合理的关切。" }],
+    "collocations": ["legitimate concern", "legitimate reason", "legitimate business"],
+    "mnemonic": "leg(法律，同 legal) + -itimate → 符合法理的 → 合法的、合理的"
+  },
+  {
+    "word": "nuance",
+    "phoneticUs": "/ˈnuːɑːns/",
+    "phoneticUk": "/ˈnjuːɑːns/",
+    "meanings": [{ "pos": "n.", "zh": "细微差别；微妙之处", "en": "a very slight difference in appearance, meaning, sound, etc." }],
+    "examples": [{ "en": "Comparing synonyms in real dialogues reveals every subtle nuance.", "zh": "在真实对话中对比近义词能揭示每一处微妙差别。" }],
+    "collocations": ["subtle nuance", "capture the nuance", "nuanced view"],
+    "mnemonic": "源自法语「云朵光影的细微明暗变化」→ 细微差别"
+  },
+  {
+    "word": "paradox",
+    "phoneticUs": "/ˈpærədɑːks/",
+    "phoneticUk": "/ˈpærədɒks/",
+    "meanings": [{ "pos": "n.", "zh": "悖论；自相矛盾的现象", "en": "a situation or statement that seems impossible or difficult to understand because it contains two opposite facts" }],
+    "examples": [{ "en": "It is a strange paradox that testing yourself slightly before you forget boosts memory most.", "zh": "快要忘记时再考自己反而记得最牢，这是一个奇妙的记忆悖论。" }],
+    "collocations": ["apparent paradox", "time paradox", "paradoxical effect"],
+    "mnemonic": "para-(旁边/背离) + dox(观点) → 违背常识观点的现象 → 悖论"
+  },
+  {
+    "word": "persistent",
+    "phoneticUs": "/pərˈsɪstənt/",
+    "phoneticUk": "/pəˈsɪstənt/",
+    "meanings": [{ "pos": "adj.", "zh": "坚持不懈的；持续存在的", "en": "lasting for a long time or difficult to get rid of; continuing firmly" }],
+    "examples": [{ "en": "Persistent review turns even the most stubborn leech words into old friends.", "zh": "坚持不懈的复习会把最顽固的难词变成老朋友。" }],
+    "collocations": ["persistent effort", "persistent problem", "local persistence"],
+    "mnemonic": "per-(始终) + sist(站立) + -ent → 始终站立不退 → 坚持不懈的、持久的"
+  },
+  {
+    "word": "pragmatic",
+    "phoneticUs": "/præɡˈmætɪk/",
+    "phoneticUk": "/præɡˈmætɪk/",
+    "meanings": [{ "pos": "adj.", "zh": "务实的；实用主义的", "en": "solving problems in a sensible way that suits the conditions that really exist" }],
+    "examples": [{ "en": "Storing data in IndexedDB with JSON export is a pragmatic zero-cost design.", "zh": "用 IndexedDB 存储配合 JSON 备份是务实的零成本方案。" }],
+    "collocations": ["pragmatic approach", "pragmatic solution", "stay pragmatic"],
+    "mnemonic": "pragma(实事/行动) + -tic → 注重实际行动与效果 → 务实的"
+  },
+  {
+    "word": "redundant",
+    "phoneticUs": "/rɪˈdʌndənt/",
+    "phoneticUk": "/rɪˈdʌndənt/",
+    "meanings": [{ "pos": "adj.", "zh": "多余的；冗余的", "en": "not or no longer needed or useful" }],
+    "examples": [{ "en": "Sharing word progress across books eliminates redundant memorization.", "zh": "跨词书共享记忆进度消除了重复背诵的冗余。" }],
+    "collocations": ["make redundant", "redundant words", "eliminate redundancy"],
+    "mnemonic": "red-(回/再) + und(波浪) + -ant → 浪花溢出来多余了 → 冗余的"
+  },
+  {
+    "word": "resilient",
+    "phoneticUs": "/rɪˈzɪliənt/",
+    "phoneticUk": "/rɪˈzɪliənt/",
+    "meanings": [{ "pos": "adj.", "zh": "有韧性的；能迅速恢复的", "en": "able to be happy, successful, etc. again after something difficult or bad has happened" }],
+    "examples": [{ "en": "Resilient learners treat every grammar mistake as useful feedback.", "zh": "有韧性的学习者会把每一次语法错误都当成有用反馈。" }],
+    "collocations": ["resilient mindset", "build resilience", "economically resilient"],
+    "mnemonic": "re-(回) + sil(跳) + -ient → 压下去能弹回来 → 有韧性的"
+  },
+  {
+    "word": "scrutinize",
+    "phoneticUs": "/ˈskruːtənaɪz/",
+    "phoneticUk": "/ˈskruːtənaɪz/",
+    "meanings": [{ "pos": "v.", "zh": "仔细审查；细查", "en": "to examine something very carefully in order to discover information" }],
+    "examples": [{ "en": "The editor scrutinized every sentence for tense consistency.", "zh": "编辑逐句仔细审查了时态一致性。" }],
+    "collocations": ["closely scrutinize", "under scrutiny", "public scrutiny"],
+    "mnemonic": "scrut(搜寻/细查) + -inize → 拿放大镜逐字细查 → 仔细审查"
+  },
+  {
+    "word": "sustainable",
+    "phoneticUs": "/səˈsteɪnəbl/",
+    "phoneticUk": "/səˈsteɪnəbl/",
+    "meanings": [{ "pos": "adj.", "zh": "可持续的；能长期维持的", "en": "able to continue over a period of time" }],
+    "examples": [{ "en": "Twenty new words a day is a sustainable pace for most working adults.", "zh": "每天二十个新词对大多数上班族来说是可持续的节奏。" }],
+    "collocations": ["sustainable pace", "sustainable development", "long-term sustainability"],
+    "mnemonic": "sus-(向下托住) + tain(拿住) + -able → 能稳稳托住一直延续 → 可持续的"
+  }
+]

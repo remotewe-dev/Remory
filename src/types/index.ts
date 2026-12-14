@@ -1,0 +1,245 @@
+export type AppPage =
+  | 'dashboard'
+  | 'study'
+  | 'autoplay'
+  | 'context'
+  | 'wordbooks'
+  | 'settings';
+
+export type FsrsState = 0 | 1 | 2 | 3; // 0: New, 1: Learning, 2: Review, 3: Relearning
+export type FsrsRating = 1 | 2 | 3 | 4; // 1: Again, 2: Hard, 3: Good, 4: Easy
+
+export interface FsrsCard {
+  due: number; // Unix timestamp in ms
+  stability: number;
+  difficulty: number;
+  elapsedDays: number;
+  scheduledDays: number;
+  reps: number;
+  lapses: number;
+  state: FsrsState;
+  lastReview?: number;
+}
+
+export type WordbookCategory = 'daily' | 'exam' | 'custom' | 'ai';
+export type CefrLevel = 'A2' | 'B1' | 'B2' | 'C1';
+
+export interface WordMeaning {
+  pos: string;
+  zh: string;
+  en?: string;
+}
+
+export interface WordExample {
+  en: string;
+  zh: string;
+}
+
+export interface Wordbook {
+  id: string;
+  name: string;
+  subtitle: string;
+  category: WordbookCategory;
+  cefrLevel: CefrLevel;
+  totalWords: number;
+  isBuiltin: boolean;
+  sourceFile?: string;
+  createdAt: number;
+}
+
+export interface WordItem {
+  id: string;
+  wordbookId: string;
+  wordKey: string;
+  word: string;
+  phoneticUs?: string;
+  phoneticUk?: string;
+  meanings: WordMeaning[];
+  examples: WordExample[];
+  collocations?: string[];
+  mnemonic?: string;
+  frequencyRank?: number;
+}
+
+export interface RawWordSeedItem {
+  word: string;
+  phoneticUs?: string;
+  phoneticUk?: string;
+  meanings: WordMeaning[];
+  examples: WordExample[];
+  collocations?: string[];
+  mnemonic?: string;
+}
+
+export interface WordbookManifestEntry {
+  id: string;
+  name: string;
+  subtitle: string;
+  category: WordbookCategory;
+  cefrLevel: CefrLevel;
+  wordCount: number;
+  file: string;
+}
+
+export interface UserWordProgress {
+  wordKey: string;
+  fsrsCard: FsrsCard;
+  weakScore: number;
+  isLeech: boolean;
+  lastReviewedAt?: number;
+  firstLearnedDate?: string;
+}
+
+export interface DailyLog {
+  date: string; // YYYY-MM-DD
+  newLearnedWords: string[];
+  reviewedWords: string[];
+  weakWords: string[];
+  completedContextStudio: boolean;
+  studySeconds: number;
+  quizTotal: number;
+  quizCorrect: number;
+}
+
+export interface AudioCacheItem {
+  key: string;
+  blob: Blob;
+  updatedAt: number;
+}
+
+export type StoryGenre =
+  | 'mystery'
+  | 'scifi'
+  | 'workplace'
+  | 'tech'
+  | 'humor'
+  | 'cinema';
+
+export interface StorySentence {
+  id: number;
+  en: string;
+  zh: string;
+  targetWordsUsed: string[];
+  grammarNote: string;
+}
+
+export interface ClozeBlank {
+  id: number;
+  sentenceId: number;
+  answer: string;
+  baseWord: string;
+  posHint: string;
+  zhHint: string;
+}
+
+export interface StoryData {
+  title: string;
+  titleZh: string;
+  genre: StoryGenre;
+  cefrLevel: CefrLevel;
+  sentences: StorySentence[];
+  blanks: ClozeBlank[];
+}
+
+export interface GrammarDrillItem {
+  id: number;
+  type: 'word_form' | 'collocation' | 'tense' | 'synonym';
+  targetWord: string;
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanationZh: string;
+}
+
+export interface WritingPromptItem {
+  id: number;
+  mode: 'free_sentence' | 'zh_to_en';
+  targetWords: string[];
+  promptZh: string;
+  grammarFocus: string;
+  referenceAnswer: string;
+}
+
+export interface WritingFeedbackError {
+  original: string;
+  correction: string;
+  reasonZh: string;
+}
+
+export interface WritingFeedback {
+  score: number;
+  isCorrect: boolean;
+  errors: WritingFeedbackError[];
+  nativeUpgrade: string;
+  commentZh: string;
+}
+
+export interface PracticeSession {
+  id: string;
+  date: string;
+  targetWords: string[];
+  weakWords: string[];
+  genre: StoryGenre;
+  cefrLevel: CefrLevel;
+  isDemo?: boolean;
+  storyData: StoryData;
+  grammarDrills: GrammarDrillItem[];
+  writingPrompts: WritingPromptItem[];
+  clozeCompleted?: boolean;
+  clozeScore?: number;
+  grammarAnswers?: Record<number, number>;
+  writingSubmissions?: Record<
+    number,
+    {
+      userText: string;
+      feedback?: WritingFeedback;
+    }
+  >;
+  createdAt: number;
+}
+
+export type StudyMode = 'scientific' | 'fast';
+export type Accent = 'us' | 'uk';
+export type ThemeMode = 'light' | 'dark' | 'system';
+export type AiProviderId =
+  | 'deepseek'
+  | 'qwen'
+  | 'gemini'
+  | 'siliconflow'
+  | 'openrouter'
+  | 'openai'
+  | 'custom';
+
+export interface AiConfig {
+  providerId: AiProviderId;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  useProxy: boolean;
+  temperature: number;
+}
+
+export interface CloudTtsConfig {
+  enabled: boolean;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  voice: string;
+}
+
+export interface AppSettings {
+  activeWordbookId: string;
+  dailyNewWords: number;
+  dailyReviewCap: number;
+  reviewOnlyMode: boolean;
+  studyMode: StudyMode;
+  blindListenFirst: boolean;
+  autoPlayPronunciation: boolean;
+  accent: Accent;
+  speechRate: number;
+  theme: ThemeMode;
+  reminderTime: string;
+  browserNotifications: boolean;
+  ai: AiConfig;
+  cloudTts: CloudTtsConfig;
+}

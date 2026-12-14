@@ -1,0 +1,137 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { AppPage, AppSettings } from '../types';
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  activeWordbookId: 'oxford-3000',
+  dailyNewWords: 15,
+  dailyReviewCap: 80,
+  reviewOnlyMode: false,
+  studyMode: 'scientific',
+  blindListenFirst: false,
+  autoPlayPronunciation: true,
+  accent: 'us',
+  speechRate: 1.0,
+  theme: 'system',
+  reminderTime: '20:30',
+  browserNotifications: false,
+  ai: {
+    providerId: 'deepseek',
+    baseUrl: 'https://api.deepseek.com/v1',
+    apiKey: '',
+    model: 'deepseek-chat',
+    useProxy: true,
+    temperature: 0.7,
+  },
+  cloudTts: {
+    enabled: false,
+    baseUrl: 'https://api.openai.com/v1',
+    apiKey: '',
+    model: 'tts-1',
+    voice: 'alloy',
+  },
+};
+
+interface SettingsState {
+  settings: AppSettings;
+  updateSettings: (patch: Partial<AppSettings>) => void;
+  updateAiConfig: (patch: Partial<AppSettings['ai']>) => void;
+  updateCloudTts: (patch: Partial<AppSettings['cloudTts']>) => void;
+  mergeImportedSettings: (
+    safeSettings: Partial<Omit<AppSettings, 'ai' | 'cloudTts'>> & {
+      ai?: Partial<Omit<AppSettings['ai'], 'apiKey'>>;
+      cloudTts?: Partial<Omit<AppSettings['cloudTts'], 'apiKey'>>;
+    }
+  ) => void;
+}
+
+export const useSettingsStore = create<SettingsState>()(
+  persist(
+    (set) => ({
+      settings: DEFAULT_SETTINGS,
+      updateSettings: (patch) =>
+        set((state) => ({
+          settings: { ...state.settings, ...patch },
+        })),
+      updateAiConfig: (patch) =>
+        set((state) => ({
+          settings: {
+            ...state.settings,
+            ai: { ...state.settings.ai, ...patch },
+          },
+        })),
+      updateCloudTts: (patch) =>
+        set((state) => ({
+          settings: {
+            ...state.settings,
+            cloudTts: { ...state.settings.cloudTts, ...patch },
+          },
+        })),
+      mergeImportedSettings: (safe) =>
+        set((state) => ({
+          settings: {
+            ...state.settings,
+            ...safe,
+            ai: {
+              ...state.settings.ai,
+              ...(safe.ai ?? {}),
+              apiKey: state.settings.ai.apiKey,
+            },
+            cloudTts: {
+              ...state.settings.cloudTts,
+              ...(safe.cloudTts ?? {}),
+              apiKey: state.settings.cloudTts.apiKey,
+            },
+          },
+        })),
+    }),
+    {
+      name: 'lexiflow-settings-v1',
+    }
+  )
+);
+
+interface NavigationState {
+  page: AppPage;
+  toast: { id: number; message: string; tone: 'info' | 'success' | 'error' } | null;
+  navigate: (page: AppPage) => void;
+  showToast: (message: string, tone?: 'info' | 'success' | 'error') => void;
+  clearToast: () => void;
+}
+
+const VALID_PAGES = new Set<AppPage>([
+  'dashboard',
+  'study',
+  'autoplay',
+  'context',
+  'wordbooks',
+  'settings',
+]);
+
+export function readPageFromHash(): AppPage {
+  if (typeof window === 'undefined') return 'dashboard';
+  const raw = window.location.hash.replace(/^#\/?/, '') as AppPage;
+  return VALID_PAGES.has(raw) ? raw : 'dashboard';
+}
+
+export const useAppStore = create<NavigationState>((set) => ({
+  page: readPageFromHash(),
+  toast: null,
+  navigate: (page) => {
+    if (typeof window !== 'undefined') {
+      const targetHash = `#/${page}`;
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+    }
+    set({ page });
+  },
+  showToast: (message, tone = 'info') => {
+    const id = Date.now();
+    set({ toast: { id, message, tone } });
+    setTimeout(() => {
+      set((state) => (state.toast?.id === id ? { toast: null } : state));
+    }, 3200);
+  },
+  clearToast: () => set({ toast: null }),
+}));

@@ -1,0 +1,1437 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BookOpenCheck,
+  Check,
+  CheckCircle2,
+  Dices,
+  Eye,
+  EyeOff,
+  FileText,
+  History,
+  Languages,
+  Lightbulb,
+  Loader2,
+  Pause,
+  PenLine,
+  Play,
+  Send,
+  Settings,
+  Sparkles,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
+import { generateContextSession, gradeUserWriting } from '../ai/client';
+import { createDemoPracticeSession } from '../ai/demoSession';
+import { getGenreMeta, STORY_GENRES } from '../ai/presets';
+import { db } from '../db/schema';
+import { ensureWordbookLoaded } from '../db/seed';
+import {
+  getTodayWordsForContext,
+  markTodayContextCompleted,
+  recordWeaknessFromDrills,
+} from '../db/studyActions';
+import { playSentenceAudio, playWordAudio, stopAllAudio } from '../engine/audio';
+import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
+import type {
+  CefrLevel,
+  ClozeBlank,
+  PracticeSession,
+  StoryGenre,
+  StorySentence,
+  WordItem,
+  WritingFeedback,
+  WritingPromptItem,
+} from '../types';
+
+type StudioTab = 'story' | 'grammar' | 'writing';
+type StoryViewMode = 'cloze' | 'reading';
+type ClozeInputMode = 'chips' | 'typing';
+
+const DRILL_TYPE_LABEL: Record<string, string> = {
+  word_form: '词性变形',
+  collocation: '固定搭配',
+  tense: '时态语态',
+  synonym: '近义辨析',
+};
+
+function chunkWords<T>(arr: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) {
+    chunks.push(arr.slice(i, i + size));
+  }
+  return chunks;
+}
+
+function splitSentenceForBlanks(
+  sentence: StorySentence,
+  blanks: ClozeBlank[]
+): Array<{ type: 'text'; text: string } | { type: 'blank'; blank: ClozeBlank }> {
+  const sentenceBlanks = blanks.filter((b) => b.sentenceId === sentence.id);
+  if (sentenceBlanks.length === 0) {
+    return [{ type: 'text', text: sentence.en }];
+  }
+
+  type FoundSpan = { start: number; end: number; blank: ClozeBlank };
+  const spans: FoundSpan[] = [];
+  const lower = sentence.en.toLowerCase();
+
+  for (const blank of sentenceBlanks) {
+    const needle = blank.answer.trim().toLowerCase();
+    if (!needle) continue;
+    let searchFrom = 0;
+    let matchedIdx = -1;
+    while (searchFrom < lower.length) {
+      const idx = lower.indexOf(needle, searchFrom);
+      if (idx === -1) break;
+      const before = idx > 0 ? lower[idx - 1] : ' ';
+      const after = idx + needle.length < lower.length ? lower[idx + needle.length] : ' ';
+      const overlaps = spans.some((s) => !(idx + needle.length <= s.start || idx >= s.end));
+      if (!overlaps && !/[a-z]/.test(before) && !/[a-z]/.test(after)) {
+        matchedIdx = idx;
+        break;
+      }
+      searchFrom = idx + 1;
+    }
+    if (matchedIdx !== -1) {
+      spans.push({ start: matchedIdx, end: matchedIdx + needle.length, blank });
+    }
+  }
+
+  if (spans.length === 0) {
+    return [{ type: 'text', text: sentence.en }];
+  }
+
+  spans.sort((a, b) => a.start - b.start);
+  const parts: Array<{ type: 'text'; text: string } | { type: 'blank'; blank: ClozeBlank }> = [];
+  let cursor = 0;
+  for (const span of spans) {
+    if (span.start > cursor) {
+      parts.push({ type: 'text', text: sentence.en.slice(cursor, span.start) });
+    }
+    parts.push({ type: 'blank', blank: span.blank });
+    cursor = span.end;
+  }
+  if (cursor < sentence.en.length) {
+    parts.push({ type: 'text', text: sentence.en.slice(cursor) });
+  }
+  return parts;
+}
+
+export function ContextStudioPage() {
+  const { settings } = useSettingsStore();
+  const { navigate, showToast } = useAppStore();
+
+  const [todayWords, setTodayWords] = useState<WordItem[]>([]);
+  const [fallbackWords, setFallbackWords] = useState<WordItem[]>([]);
+  const [weakWordKeys, setWeakWordKeys] = useState<string[]>([]);
+  const [selectedBatchIdx, setSelectedBatchIdx] = useState(0);
+  const [selectedGenre, setSelectedGenre] = useState<StoryGenre>('mystery');
+  const [cefrLevel, setCefrLevel] = useState<CefrLevel>('B1');
+
+  const [sessions, setSessions] = useState<PracticeSession[]>([]);
+  const [activeSession, setActiveSession] = useState<PracticeSession | null>(null);
+  const [generating, setGenerating] = useState(false);
+
+  // Workspace UI state
+  const [tab, setTab] = useState<StudioTab>('story');
+  const [storyMode, setStoryMode] = useState<StoryViewMode>('cloze');
+  const [clozeInputMode, setClozeInputMode] = useState<ClozeInputMode>('chips');
+  const [clozeAnswers, setClozeAnswers] = useState<Record<number, string>>({});
+  const [activeBlankId, setActiveBlankId] = useState<number | null>(null);
+  const [clozeChecked, setClozeChecked] = useState(false);
+
+  // Reading aids
+  const [showTranslation, setShowTranslation] = useState(true);
+  const [expandedGrammarIds, setExpandedGrammarIds] = useState<Set<number>>(new Set());
+  const [playingSentenceId, setPlayingSentenceId] = useState<number | null>(null);
+  const [isAutoReadingStory, setIsAutoReadingStory] = useState(false);
+  const [inspectedWord, setInspectedWord] = useState<WordItem | null>(null);
+
+  // Writing state
+  const [writingDrafts, setWritingDrafts] = useState<Record<number, string>>({});
+  const [gradingPromptId, setGradingPromptId] = useState<number | null>(null);
+  const [revealedRefIds, setRevealedRefIds] = useState<Set<number>>(new Set());
+
+  const storyAudioTokenRef = useRef(0);
+
+  // Load today's words & saved sessions
+  useEffect(() => {
+    let mounted = true;
+    const init = async () => {
+      await ensureWordbookLoaded(settings.activeWordbookId);
+      const book = await db.wordbooks.get(settings.activeWordbookId);
+      const { todayWords: tWords, weakWordKeys: wKeys } = await getTodayWordsForContext(
+        settings.activeWordbookId
+      );
+      const bookSample = await db.words
+        .where('wordbookId')
+        .equals(settings.activeWordbookId)
+        .limit(12)
+        .toArray();
+      const saved = await db.practiceSessions.orderBy('createdAt').reverse().limit(12).toArray();
+
+      if (!mounted) return;
+      setTodayWords(tWords);
+      setFallbackWords(bookSample);
+      setWeakWordKeys(wKeys);
+      if (book?.cefrLevel) setCefrLevel(book.cefrLevel);
+      setSessions(saved);
+      if (saved.length > 0) {
+        setActiveSession(saved[0]);
+      }
+    };
+    void init();
+    return () => {
+      mounted = false;
+      storyAudioTokenRef.current += 1;
+      stopAllAudio();
+    };
+  }, [settings.activeWordbookId]);
+
+  // Reset per-session local draft state whenever activeSession switches
+  useEffect(() => {
+    storyAudioTokenRef.current += 1;
+    stopAllAudio();
+    setIsAutoReadingStory(false);
+    setPlayingSentenceId(null);
+    setInspectedWord(null);
+    setExpandedGrammarIds(new Set());
+    setRevealedRefIds(new Set());
+
+    if (!activeSession) return;
+    setClozeAnswers({});
+    setClozeChecked(Boolean(activeSession.clozeCompleted));
+    setStoryMode(activeSession.clozeCompleted ? 'reading' : 'cloze');
+    setActiveBlankId(activeSession.storyData.blanks[0]?.id ?? null);
+
+    const drafts: Record<number, string> = {};
+    if (activeSession.writingSubmissions) {
+      for (const [k, v] of Object.entries(activeSession.writingSubmissions)) {
+        drafts[Number(k)] = v.userText;
+      }
+    }
+    setWritingDrafts(drafts);
+  }, [activeSession?.id]);
+
+  const effectiveSourceWords = todayWords.length > 0 ? todayWords : fallbackWords;
+  const wordBatches = useMemo(
+    () => chunkWords(effectiveSourceWords, 10),
+    [effectiveSourceWords]
+  );
+  const activeBatchWords = wordBatches[selectedBatchIdx] ?? wordBatches[0] ?? [];
+
+  const shuffledWordBank = useMemo(() => {
+    if (!activeSession) return [];
+    const answers = activeSession.storyData.blanks.map((b) => ({
+      blankId: b.id,
+      word: b.answer,
+      baseWord: b.baseWord,
+      posHint: b.posHint,
+    }));
+    // Deterministic stable shuffle by word length + char code so it doesn't jump while typing
+    return [...answers].sort((a, b) => a.word.localeCompare(b.word));
+  }, [activeSession]);
+
+  const handleRollBlindBox = () => {
+    const others = STORY_GENRES.filter((g) => g.id !== selectedGenre);
+    const picked = others[Math.floor(Math.random() * others.length)] ?? STORY_GENRES[0];
+    setSelectedGenre(picked.id);
+    showToast(`盲盒抽中题材：${picked.emoji} ${picked.label}`, 'info');
+  };
+
+  const handleLoadDemo = async () => {
+    const demo = createDemoPracticeSession();
+    await db.practiceSessions.put(demo);
+    setSessions((prev) => [demo, ...prev.filter((s) => s.id !== demo.id)].slice(0, 12));
+    setActiveSession(demo);
+    setTab('story');
+    showToast('已加载内置 Demo 语境短文与语法练习，无需 API Key 即可体验！', 'success');
+  };
+
+  const handleGenerateSession = async () => {
+    if (!settings.ai.apiKey.trim()) {
+      showToast('请先在「设置」中配置大模型 API Key，或先点击右侧「体验 Demo」', 'error');
+      return;
+    }
+    if (activeBatchWords.length === 0) {
+      showToast('暂无可用单词，请先到词库或背词页加载词单', 'error');
+      return;
+    }
+
+    setGenerating(true);
+    try {
+      const session = await generateContextSession({
+        config: settings.ai,
+        words: activeBatchWords,
+        weakWordKeys,
+        genre: selectedGenre,
+        cefrLevel,
+      });
+      await db.practiceSessions.put(session);
+      setSessions((prev) => [session, ...prev].slice(0, 12));
+      setActiveSession(session);
+      setTab('story');
+      showToast('AI 语境短文、语法微测与造句题已生成完毕！', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : '生成失败，请检查模型配置', 'error');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const updateActiveSession = async (patch: Partial<PracticeSession>) => {
+    if (!activeSession) return;
+    const updated: PracticeSession = { ...activeSession, ...patch };
+    setActiveSession(updated);
+    setSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    await db.practiceSessions.put(updated);
+  };
+
+  // Cloze handlers
+  const handlePickChip = (wordText: string) => {
+    if (!activeSession || clozeChecked) return;
+    const blanks = activeSession.storyData.blanks;
+    let targetId = activeBlankId;
+    if (targetId === null || (clozeAnswers[targetId] && clozeAnswers[targetId].trim() !== '')) {
+      const firstEmpty = blanks.find((b) => !clozeAnswers[b.id]?.trim());
+      targetId = firstEmpty?.id ?? targetId ?? blanks[0]?.id ?? null;
+    }
+    if (targetId === null) return;
+
+    const nextAnswers = { ...clozeAnswers, [targetId]: wordText };
+    setClozeAnswers(nextAnswers);
+
+    const nextEmpty = blanks.find((b) => !nextAnswers[b.id]?.trim());
+    setActiveBlankId(nextEmpty?.id ?? null);
+  };
+
+  const handleSubmitCloze = async () => {
+    if (!activeSession) return;
+    const blanks = activeSession.storyData.blanks;
+    let correct = 0;
+    const wrongBaseWords: string[] = [];
+
+    for (const b of blanks) {
+      const userVal = (clozeAnswers[b.id] ?? '').trim().toLowerCase();
+      if (userVal === b.answer.trim().toLowerCase()) {
+        correct += 1;
+      } else {
+        wrongBaseWords.push(b.baseWord);
+      }
+    }
+
+    const score = blanks.length > 0 ? Math.round((correct / blanks.length) * 100) : 100;
+    setClozeChecked(true);
+    await updateActiveSession({ clozeCompleted: true, clozeScore: score });
+    await markTodayContextCompleted({
+      quizCorrect: correct,
+      quizTotal: blanks.length,
+      studySeconds: 90,
+    });
+    if (wrongBaseWords.length > 0) {
+      await recordWeaknessFromDrills(wrongBaseWords);
+    }
+    showToast(`完形填空得分 ${score} 分（${correct}/${blanks.length}）`, 'success');
+  };
+
+  // Story full-passage sequential TTS playback
+  const handleToggleReadStory = async () => {
+    if (!activeSession) return;
+    if (isAutoReadingStory) {
+      storyAudioTokenRef.current += 1;
+      stopAllAudio();
+      setIsAutoReadingStory(false);
+      setPlayingSentenceId(null);
+      return;
+    }
+
+    const token = ++storyAudioTokenRef.current;
+    setIsAutoReadingStory(true);
+    for (const s of activeSession.storyData.sentences) {
+      if (storyAudioTokenRef.current !== token) break;
+      setPlayingSentenceId(s.id);
+      await playSentenceAudio({
+        text: s.en,
+        accent: settings.accent,
+        rate: settings.speechRate,
+        cloudTts: settings.cloudTts,
+      });
+    }
+    if (storyAudioTokenRef.current === token) {
+      setIsAutoReadingStory(false);
+      setPlayingSentenceId(null);
+    }
+  };
+
+  const handleReadSingleSentence = async (sentence: StorySentence) => {
+    storyAudioTokenRef.current += 1;
+    setIsAutoReadingStory(false);
+    setPlayingSentenceId(sentence.id);
+    await playSentenceAudio({
+      text: sentence.en,
+      accent: settings.accent,
+      rate: settings.speechRate,
+      cloudTts: settings.cloudTts,
+    });
+    setPlayingSentenceId(null);
+  };
+
+  const handleInspectHighlightedWord = async (rawWord: string) => {
+    const clean = rawWord.replace(/[^a-zA-Z-]/g, '').toLowerCase();
+    if (!clean) return;
+    void playWordAudio({
+      word: clean,
+      accent: settings.accent,
+      rate: settings.speechRate,
+      cloudTts: settings.cloudTts,
+    });
+
+    const exact = await db.words.where('wordKey').equals(clean).first();
+    if (exact) {
+      setInspectedWord(exact);
+      return;
+    }
+    // Try stem prefix match among today's/fallback words
+    const fuzzy = effectiveSourceWords.find(
+      (w) => clean.startsWith(w.wordKey.slice(0, Math.max(4, w.wordKey.length - 2)))
+    );
+    if (fuzzy) setInspectedWord(fuzzy);
+  };
+
+  // Grammar drill handler
+  const handleAnswerDrill = async (drillId: number, optionIdx: number) => {
+    if (!activeSession) return;
+    const prevAnswers = activeSession.grammarAnswers ?? {};
+    if (prevAnswers[drillId] !== undefined) return;
+
+    const drill = activeSession.grammarDrills.find((d) => d.id === drillId);
+    const nextAnswers = { ...prevAnswers, [drillId]: optionIdx };
+    await updateActiveSession({ grammarAnswers: nextAnswers });
+
+    if (drill) {
+      const isRight = optionIdx === drill.answerIndex;
+      await markTodayContextCompleted({
+        quizCorrect: isRight ? 1 : 0,
+        quizTotal: 1,
+        studySeconds: 20,
+      });
+      if (!isRight && drill.targetWord) {
+        await recordWeaknessFromDrills([drill.targetWord]);
+      }
+    }
+  };
+
+  // Writing grade handler
+  const handleGradeWriting = async (prompt: WritingPromptItem) => {
+    if (!activeSession) return;
+    const userText = (writingDrafts[prompt.id] ?? '').trim();
+    if (!userText) {
+      showToast('请先输入你的英文句子再提交批改', 'error');
+      return;
+    }
+
+    setGradingPromptId(prompt.id);
+    try {
+      let feedback: WritingFeedback;
+      if (settings.ai.apiKey.trim()) {
+        feedback = await gradeUserWriting({
+          config: settings.ai,
+          prompt,
+          userText,
+        });
+      } else {
+        // Offline / Demo fallback evaluation
+        const lower = userText.toLowerCase();
+        const missing = prompt.targetWords.filter(
+          (w) => !lower.includes(w.toLowerCase().slice(0, Math.max(4, w.length - 1)))
+        );
+        const usedAll = missing.length === 0;
+        feedback = {
+          score: usedAll ? 88 : 70,
+          isCorrect: usedAll,
+          errors: usedAll
+            ? []
+            : [
+                {
+                  original: userText,
+                  correction: `建议包含目标词：${missing.join(', ')}`,
+                  reasonZh: '当前为 Demo 离线校验模式；配置大模型 API Key 后可获得逐词深度语法批改。',
+                },
+              ],
+          nativeUpgrade: prompt.referenceAnswer,
+          commentZh: usedAll
+            ? '太棒了，你成功用上了全部目标词！对照下方的参考地道表达看看语序与搭配是否可以更自然。'
+            : `句子不错，但还漏掉了目标词（${missing.join(', ')}）。配好 API Key 后 AI 私教会给出更精细的逐词批改！`,
+        };
+      }
+
+      const nextSubmissions = {
+        ...(activeSession.writingSubmissions ?? {}),
+        [prompt.id]: { userText, feedback },
+      };
+      await updateActiveSession({ writingSubmissions: nextSubmissions });
+      await markTodayContextCompleted({ studySeconds: 60 });
+      showToast(`批改完成 · 得分 ${feedback.score} 分`, 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'AI 批改失败', 'error');
+    } finally {
+      setGradingPromptId(null);
+    }
+  };
+
+  const renderHighlightedSentence = (sentence: StorySentence) => {
+    const targets = new Set(
+      [
+        ...sentence.targetWordsUsed,
+        ...(activeSession?.targetWords ?? []),
+        ...(activeSession?.storyData.blanks
+          .filter((b) => b.sentenceId === sentence.id)
+          .map((b) => b.answer) ?? []),
+      ].map((w) => w.toLowerCase())
+    );
+
+    const tokens = sentence.en.split(/(\b[a-zA-Z'-]+\b)/g);
+    return tokens.map((tok, i) => {
+      const lower = tok.toLowerCase();
+      const matched =
+        targets.has(lower) ||
+        Array.from(targets).some(
+          (t) => t.length >= 4 && lower.startsWith(t.slice(0, t.length - 1)) && Math.abs(lower.length - t.length) <= 3
+        );
+      if (matched && /^[a-zA-Z]/.test(tok)) {
+        return (
+          <button
+            key={i}
+            type="button"
+            onClick={() => void handleInspectHighlightedWord(tok)}
+            className="mx-0.5 inline rounded bg-brand-100/90 px-1 py-0.5 font-semibold text-brand-800 underline decoration-brand-400/70 decoration-dotted underline-offset-4 transition hover:bg-brand-200 dark:bg-brand-900/60 dark:text-brand-200 dark:hover:bg-brand-800/80"
+          >
+            {tok}
+          </button>
+        );
+      }
+      return <span key={i}>{tok}</span>;
+    });
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      {/* Header & Generator Control Card */}
+      <div className="surface-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="flex items-center gap-2 text-xl font-bold">
+              <Sparkles className="h-5 w-5 text-brand-500" />
+              AI 语境工坊
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              把今天刚背的单词编成一篇趣味短文（挖空 + 双语精读语法拆解）、精准语法微测与实战造句批改
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleLoadDemo()}
+              className="btn-secondary px-3 py-1.5 text-xs"
+            >
+              <Play className="h-3.5 w-3.5 text-emerald-500" />
+              体验内置 Demo
+            </button>
+            {!settings.ai.apiKey && (
+              <button
+                type="button"
+                onClick={() => navigate('settings')}
+                className="btn-secondary border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+              >
+                <Settings className="h-3.5 w-3.5" />
+                配置大模型 Key
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Today's Words Preview + Smart Batching */}
+        <div className="mt-4 rounded-xl bg-paper-100/80 p-3.5 dark:bg-slate-800/50">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              {todayWords.length > 0
+                ? `今日已学/复习单词（共 ${todayWords.length} 词，智能每 10 词一组防文章生硬）`
+                : '今日尚未背词 · 已为你预选当前词书前 10 个核心词试练'}
+            </span>
+            {wordBatches.length > 1 && (
+              <div className="flex items-center gap-1">
+                {wordBatches.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSelectedBatchIdx(idx)}
+                    className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition ${
+                      selectedBatchIdx === idx
+                        ? 'bg-brand-600 text-white'
+                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300'
+                    }`}
+                  >
+                    第 {idx + 1} 组{idx === 0 ? '（优先薄弱词）' : ''}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {activeBatchWords.map((w) => {
+              const isWeak = weakWordKeys.includes(w.wordKey);
+              return (
+                <span
+                  key={w.id}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-medium ${
+                    isWeak
+                      ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
+                      : 'bg-white text-slate-700 shadow-sm dark:bg-slate-900 dark:text-slate-200'
+                  }`}
+                >
+                  {w.word}
+                  {isWeak && <span className="text-[10px]">★薄弱</span>}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Genre Blind-Box & Difficulty Controls */}
+        <div className="mt-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              短文题材盲盒（换种风格防枯燥）
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleRollBlindBox}
+                className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950/70 dark:text-indigo-300"
+              >
+                <Dices className="h-3.5 w-3.5" />
+                盲盒随机抽题材
+              </button>
+              <select
+                value={cefrLevel}
+                onChange={(e) => setCefrLevel(e.target.value as CefrLevel)}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium dark:border-slate-700 dark:bg-slate-900"
+                title="短文语言难度"
+              >
+                <option value="A2">难度 A2（基础易读）</option>
+                <option value="B1">难度 B1（四级/日常）</option>
+                <option value="B2">难度 B2（六级/雅思）</option>
+                <option value="C1">难度 C1（托福/外刊）</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            {STORY_GENRES.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => setSelectedGenre(g.id)}
+                className={`rounded-xl border px-2.5 py-2 text-left transition ${
+                  selectedGenre === g.id
+                    ? 'border-brand-500 bg-brand-50/80 ring-1 ring-brand-500/30 dark:bg-brand-950/50'
+                    : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                }`}
+              >
+                <div className="text-sm font-semibold">
+                  {g.emoji} {g.label}
+                </div>
+                <div className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
+                  {g.tagline}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            disabled={generating}
+            onClick={() => void handleGenerateSession()}
+            className="btn-primary w-full py-3 text-sm sm:text-base"
+          >
+            {generating ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                AI 正在为你编写「{getGenreMeta(selectedGenre).label}」短文、语法题与造句任务…
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4" />
+                用这 {activeBatchWords.length} 个单词生成今日短文与语法实战
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Saved History Strip */}
+      {sessions.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-slate-400">
+            <History className="h-3.5 w-3.5" />
+            历史档案：
+          </span>
+          {sessions.map((s) => {
+            const gMeta = getGenreMeta(s.genre);
+            const active = activeSession?.id === s.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setActiveSession(s)}
+                className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                  active
+                    ? 'border-brand-500 bg-brand-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                }`}
+              >
+                {gMeta.emoji} {s.storyData.titleZh.slice(0, 14)} · {s.date.slice(5)}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Active Practice Workspace */}
+      {activeSession ? (
+        <div className="space-y-4">
+          {/* 3-Step Tabs */}
+          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900">
+            <button
+              type="button"
+              onClick={() => setTab('story')}
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition sm:text-sm ${
+                tab === 'story'
+                  ? 'bg-brand-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              <FileText className="h-4 w-4" />
+              <span>1. 语境短文</span>
+              {activeSession.clozeCompleted && <Check className="h-3.5 w-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('grammar')}
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition sm:text-sm ${
+                tab === 'grammar'
+                  ? 'bg-brand-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              <BookOpenCheck className="h-4 w-4" />
+              <span>2. 语法微测 ({activeSession.grammarDrills.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('writing')}
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition sm:text-sm ${
+                tab === 'writing'
+                  ? 'bg-brand-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              <PenLine className="h-4 w-4" />
+              <span>3. 造句批改 ({activeSession.writingPrompts.length})</span>
+            </button>
+          </div>
+
+          {/* TAB 1: CONTEXTUAL STORY (CLOZE + INTENSIVE READING) */}
+          {tab === 'story' && (
+            <div className="surface-card animate-fade-up p-5 sm:p-7">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+                <div>
+                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <span>
+                      {getGenreMeta(activeSession.genre).emoji}{' '}
+                      {getGenreMeta(activeSession.genre).label}
+                    </span>
+                    <span>·</span>
+                    <span>CEFR {activeSession.cefrLevel}</span>
+                    {activeSession.isDemo && (
+                      <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                        内置示例
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="mt-1 font-serif text-2xl font-bold text-slate-900 dark:text-white">
+                    {activeSession.storyData.title}
+                  </h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    {activeSession.storyData.titleZh}
+                  </p>
+                </div>
+
+                {/* Switch between Cloze & Intensive Reading */}
+                <div className="inline-flex rounded-xl border border-slate-200 bg-paper-50 p-1 dark:border-slate-700 dark:bg-slate-800/70">
+                  <button
+                    type="button"
+                    onClick={() => setStoryMode('cloze')}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      storyMode === 'cloze'
+                        ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-brand-300'
+                        : 'text-slate-500'
+                    }`}
+                  >
+                    挖空填空挑战
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStoryMode('reading')}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      storyMode === 'reading'
+                        ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-brand-300'
+                        : 'text-slate-500'
+                    }`}
+                  >
+                    双语精读拆解
+                  </button>
+                </div>
+              </div>
+
+              {/* CLOZE VIEW */}
+              {storyMode === 'cloze' && (
+                <div className="mt-5 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-slate-500">
+                      根据上下文语境填入今日单词，检验你是否真正会用它们：
+                    </span>
+                    <div className="inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700">
+                      <button
+                        type="button"
+                        onClick={() => setClozeInputMode('chips')}
+                        className={`rounded-md px-2.5 py-1 font-medium ${
+                          clozeInputMode === 'chips'
+                            ? 'bg-brand-600 text-white'
+                            : 'text-slate-500'
+                        }`}
+                      >
+                        点选词库（手机友好）
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setClozeInputMode('typing')}
+                        className={`rounded-md px-2.5 py-1 font-medium ${
+                          clozeInputMode === 'typing'
+                            ? 'bg-brand-600 text-white'
+                            : 'text-slate-500'
+                        }`}
+                      >
+                        手打拼写
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Interactive Cloze Passage */}
+                  <div className="space-y-4 font-serif text-base leading-8 text-slate-800 dark:text-slate-100 sm:text-[17px]">
+                    {activeSession.storyData.sentences.map((sentence) => {
+                      const parts = splitSentenceForBlanks(
+                        sentence,
+                        activeSession.storyData.blanks
+                      );
+                      return (
+                        <p key={sentence.id} className="leading-9">
+                          {parts.map((part, idx) => {
+                            if (part.type === 'text') {
+                              return <span key={idx}>{part.text}</span>;
+                            }
+                            const blank = part.blank;
+                            const val = clozeAnswers[blank.id] ?? '';
+                            const isCorrect =
+                              clozeChecked &&
+                              val.trim().toLowerCase() === blank.answer.trim().toLowerCase();
+                            const isWrong = clozeChecked && !isCorrect;
+                            const isFocused = activeBlankId === blank.id && !clozeChecked;
+
+                            if (clozeInputMode === 'typing') {
+                              return (
+                                <span key={idx} className="mx-1 inline-flex items-baseline gap-1">
+                                  <input
+                                    type="text"
+                                    disabled={clozeChecked}
+                                    value={val}
+                                    onFocus={() => setActiveBlankId(blank.id)}
+                                    onChange={(e) =>
+                                      setClozeAnswers((prev) => ({
+                                        ...prev,
+                                        [blank.id]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder={blank.zhHint || blank.posHint || '___'}
+                                    className={`w-32 rounded-lg border-b-2 px-2 py-0.5 text-center font-sans text-sm font-semibold focus:outline-none ${
+                                      isCorrect
+                                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                        : isWrong
+                                          ? 'border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                          : 'border-brand-400 bg-brand-50/50 text-brand-800 dark:bg-brand-950/40 dark:text-brand-200'
+                                    }`}
+                                  />
+                                  {isWrong && (
+                                    <span className="font-sans text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                      ({blank.answer})
+                                    </span>
+                                  )}
+                                </span>
+                              );
+                            }
+
+                            return (
+                              <span key={idx} className="mx-1 inline-flex items-baseline gap-1">
+                                <button
+                                  type="button"
+                                  disabled={clozeChecked}
+                                  onClick={() => {
+                                    if (val) {
+                                      setClozeAnswers((prev) => ({ ...prev, [blank.id]: '' }));
+                                    }
+                                    setActiveBlankId(blank.id);
+                                  }}
+                                  className={`min-w-[92px] rounded-lg border-b-2 px-2.5 py-0.5 font-sans text-sm font-semibold transition ${
+                                    isCorrect
+                                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                      : isWrong
+                                        ? 'border-rose-500 bg-rose-50 text-rose-700 line-through dark:bg-rose-950/60 dark:text-rose-300'
+                                        : isFocused
+                                          ? 'border-brand-600 bg-brand-100 text-brand-800 ring-2 ring-brand-500/30 dark:bg-brand-900/70 dark:text-brand-100'
+                                          : 'border-slate-300 bg-slate-100 text-slate-700 hover:border-brand-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200'
+                                  }`}
+                                >
+                                  {val || `[${blank.posHint || '空'} · ${blank.zhHint}]`}
+                                </button>
+                                {isWrong && (
+                                  <span className="font-sans text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                    → {blank.answer}
+                                  </span>
+                                )}
+                              </span>
+                            );
+                          })}
+                        </p>
+                      );
+                    })}
+                  </div>
+
+                  {/* Word Bank Chips */}
+                  {clozeInputMode === 'chips' && !clozeChecked && (
+                    <div className="rounded-xl border border-slate-200 bg-paper-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                      <div className="mb-2 text-xs font-semibold text-slate-500">
+                        候选词库（点击填入当前高亮空格，点击已填空格可清空）：
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {shuffledWordBank.map((chip) => {
+                          const usedCount = Object.values(clozeAnswers).filter(
+                            (v) => v.toLowerCase() === chip.word.toLowerCase()
+                          ).length;
+                          const totalOccurrences = shuffledWordBank.filter(
+                            (c) => c.word.toLowerCase() === chip.word.toLowerCase()
+                          ).length;
+                          const exhausted = usedCount >= totalOccurrences;
+                          return (
+                            <button
+                              key={chip.blankId}
+                              type="button"
+                              disabled={exhausted}
+                              onClick={() => handlePickChip(chip.word)}
+                              className={`rounded-xl border px-3 py-1.5 text-sm font-semibold transition ${
+                                exhausted
+                                  ? 'border-slate-200 bg-slate-100 text-slate-400 line-through dark:border-slate-700 dark:bg-slate-800'
+                                  : 'border-brand-200 bg-white text-brand-700 shadow-sm hover:border-brand-500 hover:bg-brand-50 active:scale-95 dark:border-brand-800 dark:bg-slate-900 dark:text-brand-300'
+                              }`}
+                            >
+                              {chip.word}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Submit / Unlock Reading Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    {!clozeChecked ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void handleSubmitCloze()}
+                          className="btn-primary px-6"
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                          提交填空核对
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setStoryMode('reading')}
+                          className="text-xs font-medium text-slate-500 hover:text-brand-600"
+                        >
+                          今天累了，直接看双语精读 →
+                        </button>
+                      </>
+                    ) : (
+                      <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3 dark:bg-emerald-950/40">
+                        <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+                          ✓ 填空核对完成{activeSession.clozeScore !== undefined ? `（得分 ${activeSession.clozeScore} 分）` : ''}
+                        </span>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setStoryMode('reading')}
+                            className="btn-primary px-4 py-2 text-xs"
+                          >
+                            进入双语精读 & 语法拆解 →
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setClozeChecked(false);
+                              setClozeAnswers({});
+                              setActiveBlankId(activeSession.storyData.blanks[0]?.id ?? null);
+                            }}
+                            className="btn-secondary px-3 py-2 text-xs"
+                          >
+                            重填一次
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* INTENSIVE READING VIEW */}
+              {storyMode === 'reading' && (
+                <div className="mt-5 space-y-4">
+                  {/* Reading Toolbar */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleReadStory()}
+                      className="btn-primary px-3.5 py-2 text-xs"
+                    >
+                      {isAutoReadingStory ? (
+                        <>
+                          <Pause className="h-3.5 w-3.5" />
+                          暂停整篇连读
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-3.5 w-3.5" />
+                          整篇逐句连读
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowTranslation((v) => !v)}
+                      className="btn-secondary px-3 py-2 text-xs"
+                    >
+                      {showTranslation ? (
+                        <EyeOff className="h-3.5 w-3.5" />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" />
+                      )}
+                      {showTranslation ? '隐藏中文对照' : '显示中文对照'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (expandedGrammarIds.size === activeSession.storyData.sentences.length) {
+                          setExpandedGrammarIds(new Set());
+                        } else {
+                          setExpandedGrammarIds(
+                            new Set(activeSession.storyData.sentences.map((s) => s.id))
+                          );
+                        }
+                      }}
+                      className="btn-secondary px-3 py-2 text-xs"
+                    >
+                      <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                      {expandedGrammarIds.size === activeSession.storyData.sentences.length
+                        ? '收起全部语法透视'
+                        : '展开全部语法透视'}
+                    </button>
+                  </div>
+
+                  {/* Quick Popover for Tapped Highlighted Word */}
+                  {inspectedWord && (
+                    <div className="animate-fade-up flex items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50/80 px-4 py-2.5 text-xs dark:border-brand-800 dark:bg-brand-950/50">
+                      <div>
+                        <span className="text-sm font-bold text-brand-800 dark:text-brand-200">
+                          {inspectedWord.word}
+                        </span>
+                        {inspectedWord.phoneticUs && (
+                          <span className="ml-2 font-mono text-slate-500">
+                            {inspectedWord.phoneticUs}
+                          </span>
+                        )}
+                        <span className="ml-2 text-slate-700 dark:text-slate-200">
+                          {inspectedWord.meanings.map((m) => `${m.pos}${m.zh}`).join('；')}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setInspectedWord(null)}
+                        className="text-slate-400 hover:text-slate-600"
+                      >
+                        关闭
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Sentence Cards */}
+                  <div className="space-y-3">
+                    {activeSession.storyData.sentences.map((sentence) => {
+                      const isPlayingThis = playingSentenceId === sentence.id;
+                      const grammarOpen = expandedGrammarIds.has(sentence.id);
+                      return (
+                        <div
+                          key={sentence.id}
+                          className={`rounded-xl border p-4 transition ${
+                            isPlayingThis
+                              ? 'border-brand-400 bg-brand-50/50 ring-2 ring-brand-500/20 dark:border-brand-600 dark:bg-brand-950/30'
+                              : 'border-slate-200/80 bg-paper-50/60 dark:border-slate-800 dark:bg-slate-800/30'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <p className="font-serif text-[17px] leading-relaxed text-slate-900 dark:text-slate-100">
+                              {renderHighlightedSentence(sentence)}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => void handleReadSingleSentence(sentence)}
+                              className="mt-0.5 shrink-0 rounded-lg p-1.5 text-brand-600 hover:bg-brand-100 dark:text-brand-400 dark:hover:bg-brand-950"
+                              title="朗读本句"
+                            >
+                              <Volume2 className="h-4 w-4" />
+                            </button>
+                          </div>
+
+                          {showTranslation && (
+                            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                              {sentence.zh}
+                            </p>
+                          )}
+
+                          {sentence.grammarNote && (
+                            <div className="mt-2.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedGrammarIds((prev) => {
+                                    const next = new Set(prev);
+                                    if (next.has(sentence.id)) next.delete(sentence.id);
+                                    else next.add(sentence.id);
+                                    return next;
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline dark:text-amber-400"
+                              >
+                                <Lightbulb className="h-3.5 w-3.5" />
+                                {grammarOpen ? '收起语法透视' : '查看本句语法透视'}
+                              </button>
+                              {grammarOpen && (
+                                <div className="mt-2 rounded-lg bg-amber-50/80 p-3 text-xs leading-relaxed text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+                                  {sentence.grammarNote}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex justify-end pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setTab('grammar')}
+                      className="btn-primary text-xs"
+                    >
+                      下一步：去做语法专项微测 →
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 2: GRAMMAR MICRO-DRILLS */}
+          {tab === 'grammar' && (
+            <div className="animate-fade-up space-y-4">
+              {activeSession.grammarDrills.map((drill, idx) => {
+                const chosen = activeSession.grammarAnswers?.[drill.id];
+                const answered = chosen !== undefined;
+                return (
+                  <div key={drill.id} className="surface-card p-5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-mono font-bold text-slate-400">Q{idx + 1}</span>
+                      <span className="rounded-md bg-brand-50 px-2 py-0.5 font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
+                        {DRILL_TYPE_LABEL[drill.type] ?? '语法巩固'}
+                      </span>
+                      {drill.targetWord && (
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          考查词：{drill.targetWord}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-3 font-serif text-base font-medium leading-relaxed text-slate-900 dark:text-slate-100">
+                      {drill.question}
+                    </p>
+
+                    <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {drill.options.map((opt, optIdx) => {
+                        let style =
+                          'border-slate-200 bg-white hover:border-brand-400 dark:border-slate-800 dark:bg-slate-900';
+                        if (answered) {
+                          if (optIdx === drill.answerIndex) {
+                            style =
+                              'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200';
+                          } else if (optIdx === chosen) {
+                            style =
+                              'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200';
+                          } else {
+                            style =
+                              'border-slate-200 bg-slate-50/50 text-slate-400 dark:border-slate-800 dark:bg-slate-900/40';
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={optIdx}
+                            type="button"
+                            disabled={answered}
+                            onClick={() => void handleAnswerDrill(drill.id, optIdx)}
+                            className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition ${style}`}
+                          >
+                            <span>
+                              <strong className="mr-2 font-mono text-xs opacity-60">
+                                {String.fromCharCode(65 + optIdx)}.
+                              </strong>
+                              {opt}
+                            </span>
+                            {answered && optIdx === drill.answerIndex && (
+                              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                            )}
+                            {answered && optIdx === chosen && optIdx !== drill.answerIndex && (
+                              <XCircle className="h-4 w-4 text-rose-600" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {answered && (
+                      <div className="mt-3 rounded-xl bg-paper-100/90 p-3 text-xs leading-relaxed text-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
+                        <strong className="text-brand-700 dark:text-brand-300">语法解析：</strong>
+                        {drill.explanationZh}
+                        {chosen !== drill.answerIndex && (
+                          <span className="ml-2 text-rose-600 dark:text-rose-400">
+                            （已自动提高该词的薄弱权重，后续重点复习）
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setTab('writing')}
+                  className="btn-primary text-xs"
+                >
+                  下一步：薄弱词实战造句与 AI 批改 →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: WRITING / TRANSLATION + AI TUTOR */}
+          {tab === 'writing' && (
+            <div className="animate-fade-up space-y-4">
+              {activeSession.writingPrompts.map((prompt, idx) => {
+                const submission = activeSession.writingSubmissions?.[prompt.id];
+                const feedback = submission?.feedback;
+                const refOpen = revealedRefIds.has(prompt.id);
+
+                return (
+                  <div key={prompt.id} className="surface-card p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-mono font-bold text-slate-400">
+                          TASK {idx + 1}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                          <Languages className="h-3 w-3" />
+                          {prompt.mode === 'zh_to_en' ? '中译英挑战' : '自由造句'}
+                        </span>
+                        {prompt.targetWords.map((tw) => (
+                          <span
+                            key={tw}
+                            className="rounded-md bg-brand-100 px-2 py-0.5 font-mono font-semibold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200"
+                          >
+                            {tw}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="text-[11px] text-slate-500">
+                        语法焦点：{prompt.grammarFocus}
+                      </span>
+                    </div>
+
+                    <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {prompt.promptZh}
+                    </p>
+
+                    <textarea
+                      rows={3}
+                      value={writingDrafts[prompt.id] ?? ''}
+                      onChange={(e) =>
+                        setWritingDrafts((prev) => ({ ...prev, [prompt.id]: e.target.value }))
+                      }
+                      placeholder="在这里用英文写出你的句子…"
+                      className="input-field mt-3 font-sans text-sm"
+                    />
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        disabled={gradingPromptId === prompt.id}
+                        onClick={() => void handleGradeWriting(prompt)}
+                        className="btn-primary px-4 py-2 text-xs"
+                      >
+                        {gradingPromptId === prompt.id ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            AI 私教批改中…
+                          </>
+                        ) : (
+                          <>
+                            <Send className="h-3.5 w-3.5" />
+                            提交 AI 语法批改
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRevealedRefIds((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(prompt.id)) next.delete(prompt.id);
+                            else next.add(prompt.id);
+                            return next;
+                          })
+                        }
+                        className="text-xs font-medium text-slate-500 hover:text-brand-600"
+                      >
+                        {refOpen ? '隐藏参考答案' : '偷看参考答案'}
+                      </button>
+                    </div>
+
+                    {refOpen && (
+                      <div className="mt-3 rounded-xl bg-slate-100/80 p-3 text-xs text-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
+                        <span className="font-semibold">参考表达：</span>
+                        <span className="font-serif text-sm">{prompt.referenceAnswer}</span>
+                      </div>
+                    )}
+
+                    {/* Structured AI Tutor Feedback */}
+                    {feedback && (
+                      <div className="mt-4 animate-fade-up space-y-3 rounded-xl border border-brand-200/80 bg-brand-50/40 p-4 dark:border-brand-900/60 dark:bg-brand-950/30">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-brand-700 dark:text-brand-300">
+                            AI 私教批改报告
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                              feedback.score >= 85
+                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                : feedback.score >= 65
+                                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                                  : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                            }`}
+                          >
+                            {feedback.score} / 100
+                          </span>
+                        </div>
+
+                        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                          {feedback.commentZh}
+                        </p>
+
+                        {feedback.errors.length > 0 && (
+                          <div className="space-y-1.5">
+                            {feedback.errors.map((err, eIdx) => (
+                              <div
+                                key={eIdx}
+                                className="rounded-lg bg-white/90 p-2.5 text-xs dark:bg-slate-900/80"
+                              >
+                                <div className="flex flex-wrap items-center gap-1.5 font-mono">
+                                  <span className="text-rose-600 line-through dark:text-rose-400">
+                                    {err.original}
+                                  </span>
+                                  <span className="text-slate-400">→</span>
+                                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                    {err.correction}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-slate-600 dark:text-slate-300">
+                                  {err.reasonZh}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex items-start justify-between gap-2 rounded-lg bg-emerald-50/90 p-3 dark:bg-emerald-950/50">
+                          <div>
+                            <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                              ✨ Native 地道升级表达
+                            </div>
+                            <p className="mt-0.5 font-serif text-sm text-emerald-950 dark:text-emerald-100">
+                              {feedback.nativeUpgrade}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void playSentenceAudio({
+                                text: feedback.nativeUpgrade,
+                                accent: settings.accent,
+                                rate: settings.speechRate,
+                                cloudTts: settings.cloudTts,
+                              })
+                            }
+                            className="rounded-lg p-1.5 text-emerald-700 hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                            title="听地道例句发音"
+                          >
+                            <Volume2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="surface-card p-10 text-center">
+          <Sparkles className="mx-auto h-10 w-10 text-brand-400" />
+          <h3 className="mt-3 text-base font-bold">还没有生成今日语境练习</h3>
+          <p className="mt-1 text-xs text-slate-500">
+            在上方选择一个有趣的题材盲盒并点击生成，或者先点击「体验内置 Demo」零配置试玩完整流程。
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
