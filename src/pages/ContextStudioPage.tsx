@@ -1,21 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpenCheck,
+  Briefcase,
   Check,
   CheckCircle2,
-  Dices,
+  Coffee,
   Eye,
   EyeOff,
   FileText,
+  Film,
   History,
+  KeyRound,
   Languages,
   Lightbulb,
   Loader2,
+  Newspaper,
+  Orbit,
   Pause,
   PenLine,
   Play,
   Send,
   Settings,
+  Shuffle,
   Sparkles,
   Volume2,
   XCircle,
@@ -53,6 +59,22 @@ const DRILL_TYPE_LABEL: Record<string, string> = {
   tense: '时态语态',
   synonym: '近义辨析',
 };
+
+const GENRE_ICONS: Record<StoryGenre, typeof KeyRound> = {
+  mystery: KeyRound,
+  scifi: Orbit,
+  workplace: Briefcase,
+  tech: Newspaper,
+  humor: Coffee,
+  cinema: Film,
+};
+
+const CEFR_OPTIONS: Array<{ level: CefrLevel; hint: string }> = [
+  { level: 'A2', hint: '基础' },
+  { level: 'B1', hint: '四级' },
+  { level: 'B2', hint: '六级/雅思' },
+  { level: 'C1', hint: '托福/外刊' },
+];
 
 function chunkWords<T>(arr: T[], size: number): T[][] {
   const chunks: T[][] = [];
@@ -236,7 +258,7 @@ export function ContextStudioPage() {
     const others = STORY_GENRES.filter((g) => g.id !== selectedGenre);
     const picked = others[Math.floor(Math.random() * others.length)] ?? STORY_GENRES[0];
     setSelectedGenre(picked.id);
-    showToast(`盲盒抽中题材：${picked.emoji} ${picked.label}`, 'info');
+    showToast(`已随机切换风格：${picked.label}`, 'info');
   };
 
   const handleLoadDemo = async () => {
@@ -597,55 +619,96 @@ export function ContextStudioPage() {
           </div>
         </div>
 
-        {/* Genre Blind-Box & Difficulty Controls */}
-        <div className="mt-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              短文题材盲盒（换种风格防枯燥）
-            </span>
+        {/* Minimalist Genre & Difficulty Selector */}
+        <div className="mt-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-200">
+                短文题材风格
+              </span>
               <button
                 type="button"
                 onClick={handleRollBlindBox}
-                className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950/70 dark:text-indigo-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
               >
-                <Dices className="h-3.5 w-3.5" />
-                盲盒随机抽题材
+                <Shuffle className="h-3 w-3" />
+                随机切换
               </button>
-              <select
-                value={cefrLevel}
-                onChange={(e) => setCefrLevel(e.target.value as CefrLevel)}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium dark:border-slate-700 dark:bg-slate-900"
-                title="短文语言难度"
-              >
-                <option value="A2">难度 A2（基础易读）</option>
-                <option value="B1">难度 B1（四级/日常）</option>
-                <option value="B2">难度 B2（六级/雅思）</option>
-                <option value="C1">难度 C1（托福/外刊）</option>
-              </select>
+            </div>
+
+            {/* Clean Segmented CEFR Difficulty Switcher */}
+            <div className="inline-flex items-center rounded-xl border border-slate-200/80 bg-paper-100/80 p-0.5 dark:border-slate-800 dark:bg-slate-800/70">
+              {CEFR_OPTIONS.map((opt) => {
+                const isSelected = cefrLevel === opt.level;
+                return (
+                  <button
+                    key={opt.level}
+                    type="button"
+                    onClick={() => setCefrLevel(opt.level)}
+                    title={`难度 ${opt.level}（${opt.hint}）`}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                      isSelected
+                        ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
+                        : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {opt.level}
+                    <span className="ml-1 hidden font-normal opacity-70 sm:inline">
+                      {opt.hint}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            {STORY_GENRES.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => setSelectedGenre(g.id)}
-                className={`rounded-xl border px-2.5 py-2 text-left transition ${
-                  selectedGenre === g.id
-                    ? 'border-brand-500 bg-brand-50/80 ring-1 ring-brand-500/30 dark:bg-brand-950/50'
-                    : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
-                }`}
-              >
-                <div className="text-sm font-semibold">
-                  {g.emoji} {g.label}
-                </div>
-                <div className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
-                  {g.tagline}
-                </div>
-              </button>
-            ))}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {STORY_GENRES.map((g) => {
+              const Icon = GENRE_ICONS[g.id];
+              const isSelected = selectedGenre === g.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setSelectedGenre(g.id)}
+                  className={`group relative flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-all duration-150 active:scale-[0.99] ${
+                    isSelected
+                      ? 'border-slate-900 bg-slate-900 text-white shadow-sm dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
+                      : 'border-slate-200/80 bg-paper-50/60 text-slate-800 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800/80'
+                  }`}
+                >
+                  <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                      isSelected
+                        ? 'bg-white/15 text-white dark:bg-slate-900/10 dark:text-slate-950'
+                        : 'border border-slate-200/70 bg-white text-slate-600 group-hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:text-slate-100'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" strokeWidth={1.75} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="text-sm font-semibold tracking-tight">{g.label}</span>
+                      {isSelected && (
+                        <Check
+                          className="h-3.5 w-3.5 shrink-0 opacity-85"
+                          strokeWidth={2.25}
+                        />
+                      )}
+                    </div>
+                    <div
+                      className={`mt-0.5 text-[11px] leading-snug ${
+                        isSelected
+                          ? 'text-slate-300 dark:text-slate-600'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {g.tagline}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           <button
@@ -657,12 +720,12 @@ export function ContextStudioPage() {
             {generating ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                AI 正在为你编写「{getGenreMeta(selectedGenre).label}」短文、语法题与造句任务…
+                正在生成「{getGenreMeta(selectedGenre).label}」短文、语法微测与造句练习…
               </>
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                用这 {activeBatchWords.length} 个单词生成今日短文与语法实战
+                用这 {activeBatchWords.length} 个单词生成今日短文与语法练习
               </>
             )}
           </button>
@@ -678,19 +741,23 @@ export function ContextStudioPage() {
           </span>
           {sessions.map((s) => {
             const gMeta = getGenreMeta(s.genre);
+            const GenreIcon = GENRE_ICONS[s.genre] ?? KeyRound;
             const active = activeSession?.id === s.id;
             return (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setActiveSession(s)}
-                className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
                   active
-                    ? 'border-brand-500 bg-brand-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                    ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
-                {gMeta.emoji} {s.storyData.titleZh.slice(0, 14)} · {s.date.slice(5)}
+                <GenreIcon className="h-3 w-3 opacity-80" strokeWidth={1.75} />
+                <span>
+                  {gMeta.label} · {s.storyData.titleZh.slice(0, 12)} · {s.date.slice(5)}
+                </span>
               </button>
             );
           })}
@@ -747,8 +814,11 @@ export function ContextStudioPage() {
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
                 <div>
                   <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <span>
-                      {getGenreMeta(activeSession.genre).emoji}{' '}
+                    <span className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300">
+                      {(() => {
+                        const ActiveGenreIcon = GENRE_ICONS[activeSession.genre] ?? KeyRound;
+                        return <ActiveGenreIcon className="h-3.5 w-3.5" strokeWidth={1.75} />;
+                      })()}
                       {getGenreMeta(activeSession.genre).label}
                     </span>
                     <span>·</span>

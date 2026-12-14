@@ -3,6 +3,7 @@ import {
   BookMarked,
   BookOpen,
   Headphones,
+  Keyboard,
   LayoutDashboard,
   Moon,
   Settings,
@@ -14,6 +15,7 @@ import { AutoPlayPage } from './pages/AutoPlayPage';
 import { ContextStudioPage } from './pages/ContextStudioPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SpellingPage } from './pages/SpellingPage';
 import { StudyPage } from './pages/StudyPage';
 import { WordbooksPage } from './pages/WordbooksPage';
 import {
@@ -32,6 +34,7 @@ const NAV_ITEMS: Array<{
 }> = [
   { id: 'dashboard', label: '今日总览', shortLabel: '总览', icon: LayoutDashboard },
   { id: 'study', label: '每日背词', shortLabel: '背词', icon: BookOpen },
+  { id: 'spelling', label: '拼写特训', shortLabel: '拼写', icon: Keyboard },
   { id: 'context', label: 'AI 语境工坊', shortLabel: '语境', icon: Sparkles },
   { id: 'autoplay', label: '磨耳朵听背', shortLabel: '磨耳', icon: Headphones },
   { id: 'wordbooks', label: '词库与薄弱词', shortLabel: '词库', icon: BookMarked },
@@ -105,6 +108,8 @@ export function App() {
     switch (page) {
       case 'study':
         return <StudyPage />;
+      case 'spelling':
+        return <SpellingPage />;
       case 'context':
         return <ContextStudioPage />;
       case 'autoplay':
@@ -201,7 +206,7 @@ export function App() {
       </main>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="safe-pb fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-slate-200/80 bg-white/95 pt-1.5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 lg:hidden">
+      <nav className="safe-pb fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-slate-200/80 bg-white/95 pt-1.5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 lg:hidden">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = page === item.id;

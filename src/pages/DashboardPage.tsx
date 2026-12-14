@@ -8,6 +8,7 @@ import {
   CloudDownload,
   Flame,
   Headphones,
+  Keyboard,
   Minus,
   Plus,
   Sparkles,
@@ -200,6 +201,14 @@ export function DashboardPage() {
             >
               <Sparkles className="h-4 w-4" />
               AI 语境短文 & 语法巩固
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('spelling')}
+              className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25"
+            >
+              <Keyboard className="h-4 w-4" />
+              拼写特训（可选）
             </button>
             <button
               type="button"

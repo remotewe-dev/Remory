@@ -102,6 +102,7 @@ interface NavigationState {
 const VALID_PAGES = new Set<AppPage>([
   'dashboard',
   'study',
+  'spelling',
   'autoplay',
   'context',
   'wordbooks',

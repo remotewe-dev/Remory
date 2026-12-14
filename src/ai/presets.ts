@@ -94,8 +94,8 @@ export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
 
 export interface StoryGenreMeta {
   id: StoryGenre;
-  emoji: string;
   label: string;
+  enTag: string;
   tagline: string;
   promptHint: string;
 }
@@ -103,44 +103,44 @@ export interface StoryGenreMeta {
 export const STORY_GENRES: StoryGenreMeta[] = [
   {
     id: 'mystery',
-    emoji: '🕵️',
-    label: '悬疑微小说',
-    tagline: '线索反转，读起来停不下来',
+    label: '悬疑推理',
+    enTag: 'Mystery',
+    tagline: '线索反转 · 轻解谜',
     promptHint: 'a clever cozy mystery micro-story with an unexpected twist at the end',
   },
   {
     id: 'scifi',
-    emoji: '🚀',
-    label: '科幻轻短篇',
-    tagline: '未来都市、AI 伙伴与星际奇遇',
+    label: '科幻未来',
+    enTag: 'Sci-Fi',
+    tagline: '近未来 · 人机想象',
     promptHint: 'an imaginative near-future sci-fi vignette about technology and human connection',
   },
   {
     id: 'workplace',
-    emoji: '💼',
-    label: '职场实景对话',
-    tagline: '真实会议、邮件与跨国协作',
+    label: '职场对话',
+    enTag: 'Workplace',
+    tagline: '会议邮件 · 真实协作',
     promptHint: 'a realistic modern workplace narrative or dialogue solving an urgent team challenge',
   },
   {
     id: 'tech',
-    emoji: '📰',
-    label: '科技趋势特稿',
-    tagline: '像读经济学人/Wired 一样地道',
+    label: '科技外刊',
+    enTag: 'Editorial',
+    tagline: '深度特稿 · 外刊语感',
     promptHint: 'a crisp tech magazine feature article like Wired or The Economist',
   },
   {
     id: 'humor',
-    emoji: '😄',
-    label: '幽默生活段子',
-    tagline: '轻松搞笑，语境记忆最深刻',
+    label: '轻松日常',
+    enTag: 'Daily',
+    tagline: '幽默生活 · 地道口语',
     promptHint: 'a lighthearted, witty everyday-life anecdote with warm humor',
   },
   {
     id: 'cinema',
-    emoji: '🎬',
-    label: '电影质感独白',
-    tagline: '富有画面感与情感张力的叙事',
+    label: '电影独白',
+    enTag: 'Cinema',
+    tagline: '画面叙事 · 情绪张力',
     promptHint: 'a cinematic, evocative short scene with rich imagery and memorable phrasing',
   },
 ];

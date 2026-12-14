@@ -1,6 +1,7 @@
 export type AppPage =
   | 'dashboard'
   | 'study'
+  | 'spelling'
   | 'autoplay'
   | 'context'
   | 'wordbooks'

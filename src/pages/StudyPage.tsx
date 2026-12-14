@@ -366,15 +366,23 @@ export function StudyPage() {
             </div>
           )}
 
-          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
             <button
               type="button"
               onClick={() => navigate('context')}
-              className="btn-primary py-3 text-base"
+              className="btn-primary py-3 text-sm sm:text-base"
             >
               <Sparkles className="h-4 w-4" />
-              进入 AI 语境工坊巩固今日单词
+              进入 AI 语境工坊巩固
               <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('spelling')}
+              className="btn-secondary border-slate-300 py-3 dark:border-slate-700"
+            >
+              <Keyboard className="h-4 w-4 text-slate-700 dark:text-slate-200" />
+              可选：拼写默写今日词
             </button>
             <button
               type="button"
@@ -382,7 +390,7 @@ export function StudyPage() {
               className="btn-secondary py-3"
             >
               <Flame className="h-4 w-4 text-amber-500" />
-              加练 10 个新词
+              加练 10 词
             </button>
             <button
               type="button"
