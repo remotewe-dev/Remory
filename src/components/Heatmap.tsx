@@ -12,28 +12,27 @@ export function Heatmap({ logs, days = 91 }: HeatmapProps) {
 
   const getCellStyle = (count: number, completedContext: boolean) => {
     if (count === 0 && !completedContext) {
-      return 'bg-slate-100 dark:bg-slate-800/80';
+      return 'bg-neutral-100 dark:bg-neutral-800/70';
     }
     if (count < 10) {
-      return 'bg-emerald-200 dark:bg-emerald-900/70';
+      return 'bg-neutral-300 dark:bg-neutral-700';
     }
     if (count < 20) {
-      return 'bg-emerald-400 dark:bg-emerald-700';
+      return 'bg-neutral-500 dark:bg-neutral-500';
     }
     if (count < 35) {
-      return 'bg-emerald-500 dark:bg-emerald-500';
+      return 'bg-neutral-700 dark:bg-neutral-300';
     }
-    return 'bg-emerald-600 dark:bg-emerald-400';
+    return 'bg-neutral-900 dark:bg-neutral-100';
   };
 
-  // Group into 7-day columns
   const weeks: string[][] = [];
   for (let i = 0; i < dateKeys.length; i += 7) {
     weeks.push(dateKeys.slice(i, i + 7));
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <div className="overflow-x-auto pb-1">
         <div className="inline-flex gap-1.5">
           {weeks.map((week, wIdx) => (
@@ -48,11 +47,11 @@ export function Heatmap({ logs, days = 91 }: HeatmapProps) {
                     key={dateKey}
                     title={`${dateKey}：新学 ${log?.newLearnedWords.length ?? 0} 词，复习 ${
                       log?.reviewedWords.length ?? 0
-                    } 词${ctx ? '，已完成 AI 语境工坊 ✓' : ''}`}
-                    className={`h-3.5 w-3.5 rounded-[4px] transition hover:scale-125 ${getCellStyle(
+                    } 词${ctx ? '，已完成语境短文练习' : ''}`}
+                    className={`h-3.5 w-3.5 rounded-[3px] transition hover:scale-125 ${getCellStyle(
                       count,
                       ctx
-                    )} ${ctx ? 'ring-1 ring-brand-500 ring-offset-1 dark:ring-offset-slate-900' : ''}`}
+                    )} ${ctx ? 'ring-1 ring-emerald-600/70 ring-offset-1 dark:ring-emerald-400/70 dark:ring-offset-[#141416]' : ''}`}
                   />
                 );
               })}
@@ -61,14 +60,14 @@ export function Heatmap({ logs, days = 91 }: HeatmapProps) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-        <span>近 {days} 天学习打卡记录（蓝圈表示当日完成 AI 语境巩固）</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-400">
+        <span>近 {days} 天学习记录（绿圈表示当日完成语境短文）</span>
         <div className="flex items-center gap-1">
           <span>少</span>
-          <span className="h-2.5 w-2.5 rounded-sm bg-slate-100 dark:bg-slate-800" />
-          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-200 dark:bg-emerald-900" />
-          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400 dark:bg-emerald-700" />
-          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-600 dark:bg-emerald-400" />
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-neutral-100 dark:bg-neutral-800" />
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-neutral-300 dark:bg-neutral-700" />
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-neutral-500 dark:bg-neutral-500" />
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-neutral-900 dark:bg-neutral-100" />
           <span>多</span>
         </div>
       </div>

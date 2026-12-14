@@ -7,6 +7,7 @@ import {
   Coffee,
   Eye,
   EyeOff,
+  Feather,
   FileText,
   Film,
   History,
@@ -22,7 +23,6 @@ import {
   Send,
   Settings,
   Shuffle,
-  Sparkles,
   Volume2,
   XCircle,
 } from 'lucide-react';
@@ -526,7 +526,7 @@ export function ContextStudioPage() {
             key={i}
             type="button"
             onClick={() => void handleInspectHighlightedWord(tok)}
-            className="mx-0.5 inline rounded bg-brand-100/90 px-1 py-0.5 font-semibold text-brand-800 underline decoration-brand-400/70 decoration-dotted underline-offset-4 transition hover:bg-brand-200 dark:bg-brand-900/60 dark:text-brand-200 dark:hover:bg-brand-800/80"
+            className="mx-0.5 inline rounded border-b border-neutral-900/40 bg-paper-200/80 px-1 py-0.5 font-semibold text-neutral-950 transition hover:bg-neutral-900 hover:text-white dark:border-neutral-300/40 dark:bg-neutral-800 dark:text-white dark:hover:bg-neutral-100 dark:hover:text-neutral-950"
           >
             {tok}
           </button>
@@ -542,12 +542,12 @@ export function ContextStudioPage() {
       <div className="surface-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-bold">
-              <Sparkles className="h-5 w-5 text-brand-500" />
-              AI 语境工坊
+            <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
+              <Feather className="h-5 w-5 text-neutral-600 dark:text-neutral-300" strokeWidth={1.75} />
+              语境短文
             </h1>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              把今天刚背的单词编成一篇趣味短文（挖空 + 双语精读语法拆解）、精准语法微测与实战造句批改
+            <p className="mt-0.5 text-xs text-neutral-400">
+              将当天单词编成短文挖空、双语精读、语法微测与造句练习
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -556,29 +556,29 @@ export function ContextStudioPage() {
               onClick={() => void handleLoadDemo()}
               className="btn-secondary px-3 py-1.5 text-xs"
             >
-              <Play className="h-3.5 w-3.5 text-emerald-500" />
-              体验内置 Demo
+              <Play className="h-3.5 w-3.5 text-neutral-500" strokeWidth={1.75} />
+              内置示例
             </button>
             {!settings.ai.apiKey && (
               <button
                 type="button"
                 onClick={() => navigate('settings')}
-                className="btn-secondary border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+                className="btn-secondary px-3 py-1.5 text-xs"
               >
-                <Settings className="h-3.5 w-3.5" />
-                配置大模型 Key
+                <Settings className="h-3.5 w-3.5 text-neutral-500" strokeWidth={1.75} />
+                配置模型
               </button>
             )}
           </div>
         </div>
 
         {/* Today's Words Preview + Smart Batching */}
-        <div className="mt-4 rounded-xl bg-paper-100/80 p-3.5 dark:bg-slate-800/50">
+        <div className="surface-subtle mt-4 p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
+            <span className="font-medium text-neutral-600 dark:text-neutral-300">
               {todayWords.length > 0
-                ? `今日已学/复习单词（共 ${todayWords.length} 词，智能每 10 词一组防文章生硬）`
-                : '今日尚未背词 · 已为你预选当前词书前 10 个核心词试练'}
+                ? `今日词汇（共 ${todayWords.length} 词 · 每 10 词一组）`
+                : '今日尚未背词 · 已预选当前词书前 10 词'}
             </span>
             {wordBatches.length > 1 && (
               <div className="flex items-center gap-1">
@@ -587,13 +587,13 @@ export function ContextStudioPage() {
                     key={idx}
                     type="button"
                     onClick={() => setSelectedBatchIdx(idx)}
-                    className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition ${
+                    className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition ${
                       selectedBatchIdx === idx
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300'
+                        ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950'
+                        : 'bg-white text-neutral-500 hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-300'
                     }`}
                   >
-                    第 {idx + 1} 组{idx === 0 ? '（优先薄弱词）' : ''}
+                    第 {idx + 1} 组{idx === 0 ? ' · 优先薄弱词' : ''}
                   </button>
                 ))}
               </div>
@@ -605,14 +605,14 @@ export function ContextStudioPage() {
               return (
                 <span
                   key={w.id}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-medium ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 text-xs font-medium ${
                     isWeak
-                      ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
-                      : 'bg-white text-slate-700 shadow-sm dark:bg-slate-900 dark:text-slate-200'
+                      ? 'border-rose-200/80 bg-rose-50/60 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'
+                      : 'border-neutral-200/80 bg-white text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200'
                   }`}
                 >
+                  {isWeak && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
                   {w.word}
-                  {isWeak && <span className="text-[10px]">★薄弱</span>}
                 </span>
               );
             })}
@@ -724,8 +724,8 @@ export function ContextStudioPage() {
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4" />
-                用这 {activeBatchWords.length} 个单词生成今日短文与语法练习
+                <Feather className="h-4 w-4" strokeWidth={1.75} />
+                用这 {activeBatchWords.length} 个单词生成短文与语法练习
               </>
             )}
           </button>
@@ -768,42 +768,42 @@ export function ContextStudioPage() {
       {activeSession ? (
         <div className="space-y-4">
           {/* 3-Step Tabs */}
-          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="grid grid-cols-3 gap-1 rounded-2xl border border-neutral-200/80 bg-paper-100/80 p-1 dark:border-neutral-800 dark:bg-neutral-900">
             <button
               type="button"
               onClick={() => setTab('story')}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition sm:text-sm ${
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition sm:text-sm ${
                 tab === 'story'
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
               }`}
             >
-              <FileText className="h-4 w-4" />
+              <FileText className="h-4 w-4" strokeWidth={1.75} />
               <span>1. 语境短文</span>
-              {activeSession.clozeCompleted && <Check className="h-3.5 w-3.5" />}
+              {activeSession.clozeCompleted && <Check className="h-3.5 w-3.5 text-emerald-600" />}
             </button>
             <button
               type="button"
               onClick={() => setTab('grammar')}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition sm:text-sm ${
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition sm:text-sm ${
                 tab === 'grammar'
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
               }`}
             >
-              <BookOpenCheck className="h-4 w-4" />
+              <BookOpenCheck className="h-4 w-4" strokeWidth={1.75} />
               <span>2. 语法微测 ({activeSession.grammarDrills.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setTab('writing')}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition sm:text-sm ${
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition sm:text-sm ${
                 tab === 'writing'
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
               }`}
             >
-              <PenLine className="h-4 w-4" />
+              <PenLine className="h-4 w-4" strokeWidth={1.75} />
               <span>3. 造句批改 ({activeSession.writingPrompts.length})</span>
             </button>
           </div>
@@ -838,28 +838,28 @@ export function ContextStudioPage() {
                 </div>
 
                 {/* Switch between Cloze & Intensive Reading */}
-                <div className="inline-flex rounded-xl border border-slate-200 bg-paper-50 p-1 dark:border-slate-700 dark:bg-slate-800/70">
+                <div className="inline-flex rounded-xl border border-neutral-200/80 bg-paper-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900">
                   <button
                     type="button"
                     onClick={() => setStoryMode('cloze')}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       storyMode === 'cloze'
-                        ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-brand-300'
-                        : 'text-slate-500'
+                        ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                        : 'text-neutral-500'
                     }`}
                   >
-                    挖空填空挑战
+                    挖空填空
                   </button>
                   <button
                     type="button"
                     onClick={() => setStoryMode('reading')}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       storyMode === 'reading'
-                        ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-brand-300'
-                        : 'text-slate-500'
+                        ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                        : 'text-neutral-500'
                     }`}
                   >
-                    双语精读拆解
+                    双语精读
                   </button>
                 </div>
               </div>
@@ -871,25 +871,25 @@ export function ContextStudioPage() {
                     <span className="text-slate-500">
                       根据上下文语境填入今日单词，检验你是否真正会用它们：
                     </span>
-                    <div className="inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700">
+                    <div className="inline-flex rounded-lg border border-neutral-200/80 bg-paper-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900">
                       <button
                         type="button"
                         onClick={() => setClozeInputMode('chips')}
-                        className={`rounded-md px-2.5 py-1 font-medium ${
+                        className={`rounded-md px-2.5 py-1 font-medium transition ${
                           clozeInputMode === 'chips'
-                            ? 'bg-brand-600 text-white'
-                            : 'text-slate-500'
+                            ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                            : 'text-neutral-500'
                         }`}
                       >
-                        点选词库（手机友好）
+                        点选词库
                       </button>
                       <button
                         type="button"
                         onClick={() => setClozeInputMode('typing')}
-                        className={`rounded-md px-2.5 py-1 font-medium ${
+                        className={`rounded-md px-2.5 py-1 font-medium transition ${
                           clozeInputMode === 'typing'
-                            ? 'bg-brand-600 text-white'
-                            : 'text-slate-500'
+                            ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                            : 'text-neutral-500'
                         }`}
                       >
                         手打拼写
@@ -966,9 +966,9 @@ export function ContextStudioPage() {
                                       ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                                       : isWrong
                                         ? 'border-rose-500 bg-rose-50 text-rose-700 line-through dark:bg-rose-950/60 dark:text-rose-300'
-                                        : isFocused
-                                          ? 'border-brand-600 bg-brand-100 text-brand-800 ring-2 ring-brand-500/30 dark:bg-brand-900/70 dark:text-brand-100'
-                                          : 'border-slate-300 bg-slate-100 text-slate-700 hover:border-brand-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200'
+                                          : isFocused
+                                            ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
+                                            : 'border-neutral-300 bg-paper-100 text-neutral-700 hover:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200'
                                   }`}
                                 >
                                   {val || `[${blank.posHint || '空'} · ${blank.zhHint}]`}
@@ -1009,8 +1009,8 @@ export function ContextStudioPage() {
                               onClick={() => handlePickChip(chip.word)}
                               className={`rounded-xl border px-3 py-1.5 text-sm font-semibold transition ${
                                 exhausted
-                                  ? 'border-slate-200 bg-slate-100 text-slate-400 line-through dark:border-slate-700 dark:bg-slate-800'
-                                  : 'border-brand-200 bg-white text-brand-700 shadow-sm hover:border-brand-500 hover:bg-brand-50 active:scale-95 dark:border-brand-800 dark:bg-slate-900 dark:text-brand-300'
+                                  ? 'border-neutral-200 bg-neutral-100 text-neutral-400 line-through dark:border-neutral-800 dark:bg-neutral-800'
+                                  : 'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white active:scale-95 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-200 dark:hover:bg-neutral-100 dark:hover:text-neutral-950'
                               }`}
                             >
                               {chip.word}
@@ -1128,24 +1128,24 @@ export function ContextStudioPage() {
 
                   {/* Quick Popover for Tapped Highlighted Word */}
                   {inspectedWord && (
-                    <div className="animate-fade-up flex items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50/80 px-4 py-2.5 text-xs dark:border-brand-800 dark:bg-brand-950/50">
+                    <div className="surface-subtle animate-fade-up flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
                       <div>
-                        <span className="text-sm font-bold text-brand-800 dark:text-brand-200">
+                        <span className="text-sm font-bold text-neutral-950 dark:text-white">
                           {inspectedWord.word}
                         </span>
                         {inspectedWord.phoneticUs && (
-                          <span className="ml-2 font-mono text-slate-500">
+                          <span className="ml-2 font-mono text-neutral-400">
                             {inspectedWord.phoneticUs}
                           </span>
                         )}
-                        <span className="ml-2 text-slate-700 dark:text-slate-200">
+                        <span className="ml-2 text-neutral-700 dark:text-neutral-200">
                           {inspectedWord.meanings.map((m) => `${m.pos}${m.zh}`).join('；')}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setInspectedWord(null)}
-                        className="text-slate-400 hover:text-slate-600"
+                        className="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
                       >
                         关闭
                       </button>
@@ -1162,8 +1162,8 @@ export function ContextStudioPage() {
                           key={sentence.id}
                           className={`rounded-xl border p-4 transition ${
                             isPlayingThis
-                              ? 'border-brand-400 bg-brand-50/50 ring-2 ring-brand-500/20 dark:border-brand-600 dark:bg-brand-950/30'
-                              : 'border-slate-200/80 bg-paper-50/60 dark:border-slate-800 dark:bg-slate-800/30'
+                              ? 'border-neutral-900 bg-white dark:border-neutral-200 dark:bg-neutral-900'
+                              : 'border-neutral-200/75 bg-paper-50/60 dark:border-neutral-800/80 dark:bg-neutral-900/40'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -1198,13 +1198,13 @@ export function ContextStudioPage() {
                                     return next;
                                   })
                                 }
-                                className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline dark:text-amber-400"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
                               >
-                                <Lightbulb className="h-3.5 w-3.5" />
-                                {grammarOpen ? '收起语法透视' : '查看本句语法透视'}
+                                <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
+                                {grammarOpen ? '收起语法解析' : '语法解析'}
                               </button>
                               {grammarOpen && (
-                                <div className="mt-2 rounded-lg bg-amber-50/80 p-3 text-xs leading-relaxed text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+                                <div className="mt-2 rounded-lg border border-neutral-200/70 bg-white p-3 text-xs leading-relaxed text-neutral-700 dark:border-neutral-800 dark:bg-[#141416] dark:text-neutral-300">
                                   {sentence.grammarNote}
                                 </div>
                               )}
@@ -1337,14 +1337,14 @@ export function ContextStudioPage() {
                         <span className="font-mono font-bold text-slate-400">
                           TASK {idx + 1}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-paper-50 px-2 py-0.5 font-medium text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
                           <Languages className="h-3 w-3" />
-                          {prompt.mode === 'zh_to_en' ? '中译英挑战' : '自由造句'}
+                          {prompt.mode === 'zh_to_en' ? '中译英' : '自由造句'}
                         </span>
                         {prompt.targetWords.map((tw) => (
                           <span
                             key={tw}
-                            className="rounded-md bg-brand-100 px-2 py-0.5 font-mono font-semibold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200"
+                            className="rounded-md bg-neutral-900 px-2 py-0.5 font-mono font-medium text-white dark:bg-neutral-100 dark:text-neutral-950"
                           >
                             {tw}
                           </span>
@@ -1412,27 +1412,27 @@ export function ContextStudioPage() {
                       </div>
                     )}
 
-                    {/* Structured AI Tutor Feedback */}
+                    {/* Structured Tutor Feedback */}
                     {feedback && (
-                      <div className="mt-4 animate-fade-up space-y-3 rounded-xl border border-brand-200/80 bg-brand-50/40 p-4 dark:border-brand-900/60 dark:bg-brand-950/30">
+                      <div className="surface-subtle mt-4 animate-fade-up space-y-3 p-4">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-brand-700 dark:text-brand-300">
-                            AI 私教批改报告
+                          <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
+                            语法批改反馈
                           </span>
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-bold ${
                               feedback.score >= 85
-                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
                                 : feedback.score >= 65
-                                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-                                  : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
+                                  : 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
                             }`}
                           >
                             {feedback.score} / 100
                           </span>
                         </div>
 
-                        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                        <p className="text-xs leading-relaxed text-neutral-700 dark:text-neutral-200">
                           {feedback.commentZh}
                         </p>
 
@@ -1441,18 +1441,18 @@ export function ContextStudioPage() {
                             {feedback.errors.map((err, eIdx) => (
                               <div
                                 key={eIdx}
-                                className="rounded-lg bg-white/90 p-2.5 text-xs dark:bg-slate-900/80"
+                                className="rounded-lg border border-neutral-200/70 bg-white p-2.5 text-xs dark:border-neutral-800 dark:bg-[#141416]"
                               >
                                 <div className="flex flex-wrap items-center gap-1.5 font-mono">
                                   <span className="text-rose-600 line-through dark:text-rose-400">
                                     {err.original}
                                   </span>
-                                  <span className="text-slate-400">→</span>
-                                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                  <span className="text-neutral-400">→</span>
+                                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                                     {err.correction}
                                   </span>
                                 </div>
-                                <p className="mt-1 text-slate-600 dark:text-slate-300">
+                                <p className="mt-1 text-neutral-600 dark:text-neutral-300">
                                   {err.reasonZh}
                                 </p>
                               </div>
@@ -1460,12 +1460,12 @@ export function ContextStudioPage() {
                           </div>
                         )}
 
-                        <div className="flex items-start justify-between gap-2 rounded-lg bg-emerald-50/90 p-3 dark:bg-emerald-950/50">
+                        <div className="flex items-start justify-between gap-2 rounded-lg border border-neutral-200/80 bg-white p-3 dark:border-neutral-800 dark:bg-[#141416]">
                           <div>
-                            <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                              ✨ Native 地道升级表达
+                            <div className="text-[11px] font-medium text-neutral-400">
+                              地道表达参考
                             </div>
-                            <p className="mt-0.5 font-serif text-sm text-emerald-950 dark:text-emerald-100">
+                            <p className="mt-0.5 font-serif text-sm text-neutral-900 dark:text-neutral-100">
                               {feedback.nativeUpgrade}
                             </p>
                           </div>
@@ -1479,10 +1479,10 @@ export function ContextStudioPage() {
                                 cloudTts: settings.cloudTts,
                               })
                             }
-                            className="rounded-lg p-1.5 text-emerald-700 hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
-                            title="听地道例句发音"
+                            className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
+                            title="朗读参考句"
                           >
-                            <Volume2 className="h-4 w-4" />
+                            <Volume2 className="h-4 w-4" strokeWidth={1.75} />
                           </button>
                         </div>
                       </div>
@@ -1495,10 +1495,10 @@ export function ContextStudioPage() {
         </div>
       ) : (
         <div className="surface-card p-10 text-center">
-          <Sparkles className="mx-auto h-10 w-10 text-brand-400" />
-          <h3 className="mt-3 text-base font-bold">还没有生成今日语境练习</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            在上方选择一个有趣的题材盲盒并点击生成，或者先点击「体验内置 Demo」零配置试玩完整流程。
+          <Feather className="mx-auto h-8 w-8 text-neutral-300 dark:text-neutral-700" strokeWidth={1.5} />
+          <h3 className="mt-3 text-sm font-semibold">尚未生成今日语境短文</h3>
+          <p className="mt-1 text-xs text-neutral-400">
+            在上方挑选一种短文风格后点击生成，或点右上角「内置示例」直接体验。
           </p>
         </div>
       )}

@@ -5,13 +5,13 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Feather,
   HelpCircle,
   Keyboard,
   Layers,
   Lightbulb,
   Loader2,
   RotateCcw,
-  Sparkles,
   Type,
   Volume2,
   XCircle,
@@ -432,8 +432,8 @@ export function SpellingPage() {
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5" />
-                  用 AI 补全语境例句
+                  <Lightbulb className="h-3.5 w-3.5" />
+                  补全语境例句
                 </>
               )}
             </button>
@@ -520,8 +520,8 @@ export function SpellingPage() {
               onClick={() => navigate('context')}
               className="btn-primary"
             >
-              <Sparkles className="h-4 w-4" />
-              进入 AI 语境工坊
+              <Feather className="h-4 w-4" strokeWidth={1.75} />
+              进入语境短文
               <ArrowRight className="h-4 w-4" />
             </button>
             <button

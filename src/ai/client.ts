@@ -70,8 +70,8 @@ export async function callLlmChat(
   };
 
   if (endpoint.includes('openrouter.ai')) {
-    headers['HTTP-Referer'] = typeof window !== 'undefined' ? window.location.origin : 'https://lexiflow.app';
-    headers['X-Title'] = 'LexiFlow';
+    headers['HTTP-Referer'] = typeof window !== 'undefined' ? window.location.origin : 'https://remory.app';
+    headers['X-Title'] = 'Remory';
   }
 
   let res: Response;

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "LexiFlow（语流记词）- 基于 FSRS 遗忘曲线与 AI 语境工坊的自动英语学习 Web 应用",
+  "description": "Remory（遥记）- 基于 FSRS 遗忘曲线与语境短文练习的极简英语学习 Web 应用",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

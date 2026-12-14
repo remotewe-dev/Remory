@@ -7,11 +7,12 @@ import {
   Ear,
   Eye,
   EyeOff,
-  Flame,
+  Feather,
   Headphones,
   Keyboard,
+  Lightbulb,
+  Plus,
   RefreshCw,
-  Sparkles,
   Volume2,
   Zap,
 } from 'lucide-react';
@@ -44,28 +45,28 @@ const RATING_META: Array<{
     label: '忘记',
     keyHint: '1',
     style:
-      'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60',
+      'border-neutral-200 bg-white text-rose-700 hover:border-rose-300 hover:bg-rose-50/70 dark:border-neutral-800 dark:bg-[#18181B] dark:text-rose-400 dark:hover:border-rose-900 dark:hover:bg-rose-950/40',
   },
   {
     rating: 2,
     label: '模糊',
     keyHint: '2',
     style:
-      'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-900/70 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-900/60',
+      'border-neutral-200 bg-white text-amber-700 hover:border-amber-300 hover:bg-amber-50/70 dark:border-neutral-800 dark:bg-[#18181B] dark:text-amber-400 dark:hover:border-amber-900 dark:hover:bg-amber-950/40',
   },
   {
     rating: 3,
     label: '认识',
     keyHint: '3',
     style:
-      'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60',
+      'border-neutral-200 bg-white text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50/70 dark:border-neutral-800 dark:bg-[#18181B] dark:text-emerald-400 dark:hover:border-emerald-900 dark:hover:bg-emerald-950/40',
   },
   {
     rating: 4,
-    label: '太简单',
+    label: '熟悉',
     keyHint: '4',
     style:
-      'border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 dark:border-sky-900/70 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/60',
+      'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#18181B] dark:text-neutral-200 dark:hover:border-neutral-600 dark:hover:bg-neutral-800',
   },
 ];
 
@@ -86,7 +87,6 @@ export function StudyPage() {
     weakFlagged: 0,
   });
 
-  // Reinforcement quiz state
   const [choiceOptions, setChoiceOptions] = useState<QuizChoiceOption[]>([]);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [spellingInput, setSpellingInput] = useState('');
@@ -153,7 +153,6 @@ export function StudyPage() {
   const isFinished = !loading && queue.length > 0 && currentIndex >= queue.length;
   const isEmptyPlan = !loading && queue.length === 0;
 
-  // Prepare quiz options and autoplay audio whenever card changes
   useEffect(() => {
     if (!currentItem) return;
     cardStartTimeRef.current = Date.now();
@@ -237,7 +236,6 @@ export function StudyPage() {
     [currentItem, currentIndex, queue, settings.studyMode]
   );
 
-  // Keyboard shortcuts for desktop fast/scientific study
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!currentItem || currentItem.kind !== 'card') return;
@@ -264,7 +262,7 @@ export function StudyPage() {
     setSelectedChoice(opt.wordKey);
     if (opt.isCorrect) {
       setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
-      setTimeout(() => setCurrentIndex((idx) => idx + 1), 650);
+      globalThis.setTimeout(() => setCurrentIndex((idx) => idx + 1), 650);
     } else {
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
     }
@@ -278,7 +276,7 @@ export function StudyPage() {
     if (actual === expected) {
       setSpellingFeedback('correct');
       setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
-      setTimeout(() => setCurrentIndex((idx) => idx + 1), 700);
+      globalThis.setTimeout(() => setCurrentIndex((idx) => idx + 1), 700);
     } else {
       setSpellingFeedback('wrong');
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
@@ -288,7 +286,7 @@ export function StudyPage() {
   const handleAiEnrichWord = async () => {
     if (!currentItem) return;
     if (!settings.ai.apiKey) {
-      showToast('请先在「设置」中填入大模型 API Key', 'error');
+      showToast('请先在「设置」中填入模型 API Key', 'error');
       return;
     }
     setEnrichingMnemonic(true);
@@ -310,9 +308,9 @@ export function StudyPage() {
       setQueue((prev) =>
         prev.map((q) => (q.word.id === updatedWord.id ? { ...q, word: updatedWord } : q))
       );
-      showToast('已生成词根助记并永久缓存至本地词库', 'success');
+      showToast('已补充词根助记并保存至本地词库', 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'AI 助记生成失败', 'error');
+      showToast(err instanceof Error ? err.message : '助记生成失败', 'error');
     } finally {
       setEnrichingMnemonic(false);
     }
@@ -321,9 +319,9 @@ export function StudyPage() {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-slate-500">
-          <RefreshCw className="h-6 w-6 animate-spin text-brand-500" />
-          <p className="text-sm">正在通过 FSRS 算法排布今日记忆队列…</p>
+        <div className="flex flex-col items-center gap-3 text-neutral-400">
+          <RefreshCw className="h-5 w-5 animate-spin" />
+          <p className="text-xs">正在排布今日记忆队列…</p>
         </div>
       </div>
     );
@@ -332,73 +330,67 @@ export function StudyPage() {
   if (isEmptyPlan || isFinished) {
     return (
       <div className="mx-auto max-w-2xl animate-fade-up space-y-6">
-        <div className="surface-card p-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400">
-            <CheckCircle2 className="h-9 w-9" />
+        <div className="surface-card p-8 text-center sm:p-10">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-400">
+            <CheckCircle2 className="h-6 w-6" strokeWidth={1.75} />
           </div>
           <h2 className="text-2xl font-bold tracking-tight">
-            {isFinished ? '今日背词任务全部达成！' : '今天的计划已完成或暂无到期复习'}
+            {isFinished ? '今日背词已完成' : '今日暂无待背单词'}
           </h2>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            趁热打铁！把刚背过的单词送进「AI 语境工坊」，做成一篇有趣短文和语法微测，记忆留存率能翻倍。
+          <p className="mx-auto mt-2 max-w-md text-sm text-neutral-500 dark:text-neutral-400">
+            趁记忆清晰，可将刚背的词生成语境短文，或可选进行一轮拼写默写巩固。
           </p>
 
           {isFinished && (
-            <div className="mt-6 grid grid-cols-3 gap-3">
+            <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-3">
               <div className="surface-subtle p-3">
-                <div className="text-xl font-bold text-brand-600 dark:text-brand-400">
-                  {sessionStats.newLearned}
-                </div>
-                <div className="text-xs text-slate-500">本轮新学</div>
+                <div className="font-mono text-xl font-bold">{sessionStats.newLearned}</div>
+                <div className="text-[11px] text-neutral-400">本轮新学</div>
               </div>
               <div className="surface-subtle p-3">
-                <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
-                  {sessionStats.reviewed}
-                </div>
-                <div className="text-xs text-slate-500">到期复习</div>
+                <div className="font-mono text-xl font-bold">{sessionStats.reviewed}</div>
+                <div className="text-[11px] text-neutral-400">到期复习</div>
               </div>
               <div className="surface-subtle p-3">
-                <div className="text-xl font-bold text-amber-600 dark:text-amber-400">
-                  {sessionStats.reinforced}
-                </div>
-                <div className="text-xs text-slate-500">当场强化过关</div>
+                <div className="font-mono text-xl font-bold">{sessionStats.reinforced}</div>
+                <div className="text-[11px] text-neutral-400">当场巩固</div>
               </div>
             </div>
           )}
 
-          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+          <div className="mt-8 flex flex-wrap justify-center gap-2.5">
             <button
               type="button"
               onClick={() => navigate('context')}
-              className="btn-primary py-3 text-sm sm:text-base"
+              className="btn-primary px-5 py-2.5"
             >
-              <Sparkles className="h-4 w-4" />
-              进入 AI 语境工坊巩固
-              <ArrowRight className="h-4 w-4" />
+              <Feather className="h-4 w-4" strokeWidth={1.75} />
+              进入语境短文巩固
+              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
             </button>
             <button
               type="button"
               onClick={() => navigate('spelling')}
-              className="btn-secondary border-slate-300 py-3 dark:border-slate-700"
+              className="btn-secondary"
             >
-              <Keyboard className="h-4 w-4 text-slate-700 dark:text-slate-200" />
-              可选：拼写默写今日词
+              <Keyboard className="h-4 w-4 text-neutral-500" strokeWidth={1.75} />
+              可选：拼写默写
             </button>
             <button
               type="button"
               onClick={() => void loadStudySession(true)}
-              className="btn-secondary py-3"
+              className="btn-secondary"
             >
-              <Flame className="h-4 w-4 text-amber-500" />
+              <Plus className="h-4 w-4 text-neutral-500" strokeWidth={1.75} />
               加练 10 词
             </button>
             <button
               type="button"
               onClick={() => navigate('autoplay')}
-              className="btn-secondary py-3"
+              className="btn-secondary"
             >
-              <Headphones className="h-4 w-4 text-brand-500" />
-              磨耳朵巩固
+              <Headphones className="h-4 w-4 text-neutral-500" strokeWidth={1.75} />
+              磨耳朵
             </button>
           </div>
         </div>
@@ -410,31 +402,31 @@ export function StudyPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      {/* Top Mode & Controls Bar */}
+      {/* Top Minimal Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="inline-flex rounded-xl border border-neutral-200/80 bg-paper-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900">
           <button
             type="button"
             onClick={() => updateSettings({ studyMode: 'scientific' })}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               settings.studyMode === 'scientific'
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
             }`}
           >
-            <BookOpen className="h-3.5 w-3.5" />
-            科学分级回忆
+            <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+            科学回忆
           </button>
           <button
             type="button"
             onClick={() => updateSettings({ studyMode: 'fast' })}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               settings.studyMode === 'fast'
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
             }`}
           >
-            <Zap className="h-3.5 w-3.5" />
+            <Zap className="h-3.5 w-3.5" strokeWidth={1.75} />
             极简速刷
           </button>
         </div>
@@ -443,17 +435,17 @@ export function StudyPage() {
           <button
             type="button"
             onClick={() => updateSettings({ blindListenFirst: !settings.blindListenFirst })}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
               settings.blindListenFirst
-                ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
+                ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
+                : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:bg-[#141416] dark:text-neutral-400'
             }`}
             title="先听发音回忆单词，翻卡后再显示拼写"
           >
             {settings.blindListenFirst ? (
-              <EyeOff className="h-3.5 w-3.5" />
+              <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} />
             ) : (
-              <Eye className="h-3.5 w-3.5" />
+              <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
             )}
             先听后看
           </button>
@@ -462,69 +454,68 @@ export function StudyPage() {
             onClick={() =>
               updateSettings({ accent: settings.accent === 'us' ? 'uk' : 'us' })
             }
-            className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold uppercase text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 font-mono text-xs font-medium uppercase text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:bg-[#141416] dark:text-neutral-300"
           >
-            {settings.accent === 'us' ? '美音 US' : '英音 UK'}
+            {settings.accent === 'us' ? 'US' : 'UK'}
           </button>
         </div>
       </div>
 
-      {/* Progress Bar */}
+      {/* Hairline Progress Bar */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <span>
-            进度 <strong className="text-slate-800 dark:text-slate-200">{currentIndex + 1}</strong> /{' '}
+        <div className="flex items-center justify-between text-xs text-neutral-400">
+          <span className="font-mono tabular-nums">
+            <strong className="text-neutral-800 dark:text-neutral-200">{currentIndex + 1}</strong> /{' '}
             {queue.length}
           </span>
           <div className="flex items-center gap-2">
             {currentItem.kind !== 'card' && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-950/80 dark:text-amber-300">
-                本轮当场强化微测
+              <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                本轮强化
               </span>
             )}
             {currentProgress?.isLeech && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700 dark:bg-rose-950/80 dark:text-rose-300">
+              <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-400">
                 <AlertTriangle className="h-3 w-3" />
-                薄弱重点词
+                薄弱词
               </span>
             )}
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              {currentItem.isNew ? '今日新词' : 'FSRS 到期复习'}
+            <span className="text-[11px] text-neutral-400">
+              {currentItem.isNew ? '新词' : '到期复习'}
             </span>
           </div>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+        <div className="h-1 w-full overflow-hidden rounded-full bg-neutral-200/80 dark:bg-neutral-800">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-brand-500 to-sky-500 transition-all duration-300"
-            style={{ width: `${Math.max(4, progressPct)}%` }}
+            className="h-full rounded-full bg-neutral-900 transition-all duration-300 dark:bg-neutral-100"
+            style={{ width: `${Math.max(3, progressPct)}%` }}
           />
         </div>
       </div>
 
-      {/* Mode 1: Standard / Fast Active Recall Card */}
+      {/* Mode 1: Minimalist Active Recall Card */}
       {currentItem.kind === 'card' && (
         <div className="surface-card animate-fade-up overflow-hidden">
-          <div className="p-6 sm:p-8">
-            {/* Word Header */}
+          <div className="p-6 sm:p-9">
             <div className="flex flex-col items-center text-center">
               {settings.blindListenFirst && !revealed ? (
                 <button
                   type="button"
                   onClick={handlePlayWord}
-                  className="my-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50/60 px-10 py-6 text-brand-700 transition hover:bg-brand-50 dark:border-brand-700 dark:bg-brand-950/40 dark:text-brand-300"
+                  className="my-4 flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-neutral-300 bg-paper-50 px-10 py-6 text-neutral-600 transition hover:border-neutral-400 hover:text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300"
                 >
-                  <Ear className="h-10 w-10" />
-                  <span className="text-sm font-medium">盲听回忆模式 · 点击重听发音</span>
+                  <Ear className="h-8 w-8" strokeWidth={1.6} />
+                  <span className="text-xs font-medium">先听发音回忆 · 点击重听</span>
                 </button>
               ) : (
-                <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+                <h1 className="text-3xl font-bold tracking-tight text-neutral-950 dark:text-white sm:text-4xl">
                   {currentItem.word.word}
                 </h1>
               )}
 
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                 {(currentItem.word.phoneticUs || currentItem.word.phoneticUk) && (
-                  <span className="font-mono text-sm text-slate-500 dark:text-slate-400">
+                  <span className="font-mono text-sm text-neutral-400">
                     {settings.accent === 'uk'
                       ? currentItem.word.phoneticUk || currentItem.word.phoneticUs
                       : currentItem.word.phoneticUs || currentItem.word.phoneticUk}
@@ -533,65 +524,59 @@ export function StudyPage() {
                 <button
                   type="button"
                   onClick={handlePlayWord}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 transition hover:bg-brand-100 dark:bg-brand-950/70 dark:text-brand-300 dark:hover:bg-brand-900/60"
+                  className="inline-flex items-center gap-1 rounded-lg border border-neutral-200/80 bg-paper-50 px-2.5 py-1 text-xs font-medium text-neutral-600 transition hover:border-neutral-300 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
                 >
-                  <Volume2 className="h-3.5 w-3.5" />
+                  <Volume2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                   朗读
                 </button>
               </div>
             </div>
 
-            {/* Recall Prompt vs Revealed Details */}
             {!revealed ? (
-              <div className="mt-8 flex flex-col items-center gap-3">
-                <p className="text-xs text-slate-400">
-                  先在脑海中主动回忆读音、释义与用法，再点击翻开自评
-                </p>
+              <div className="mt-10 flex flex-col items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setRevealed(true)}
-                  className="btn-primary w-full max-w-xs py-3 text-base"
+                  className="btn-primary w-full max-w-xs py-3"
                 >
-                  显示释义与助记
+                  显示释义
                 </button>
-                <span className="hidden items-center gap-1 text-[11px] text-slate-400 sm:inline-flex">
+                <span className="hidden items-center gap-1.5 text-[11px] text-neutral-400 sm:inline-flex">
                   <Keyboard className="h-3 w-3" />
-                  快捷键：空格翻面 · 1-4 评分 · R 重听
+                  空格翻面 · 1–4 评分 · R 重听
                 </span>
               </div>
             ) : (
-              <div className="mt-6 animate-fade-up space-y-5 border-t border-slate-100 pt-6 dark:border-slate-800">
+              <div className="mt-7 animate-fade-up space-y-5 border-t border-neutral-100 pt-6 dark:border-neutral-800/80">
                 {/* Meanings */}
                 <div className="space-y-2">
                   {currentItem.word.meanings.map((m, idx) => (
-                    <div key={idx} className="flex items-baseline gap-2">
+                    <div key={idx} className="flex items-baseline gap-2.5">
                       {m.pos && (
-                        <span className="rounded-md bg-brand-50 px-2 py-0.5 font-mono text-xs font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
+                        <span className="rounded bg-paper-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                           {m.pos}
                         </span>
                       )}
                       <div>
-                        <span className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                           {m.zh}
                         </span>
                         {m.en && (
-                          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                            {m.en}
-                          </p>
+                          <p className="mt-0.5 text-xs text-neutral-400">{m.en}</p>
                         )}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                {/* Mnemonic / Word Root */}
+                {/* Calm Mnemonic Note */}
                 {currentItem.word.mnemonic ? (
-                  <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5 dark:border-amber-900/60 dark:bg-amber-950/30">
-                    <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      词根 / 联想助记
+                  <div className="surface-subtle p-3.5">
+                    <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-neutral-500">
+                      <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      词根与助记
                     </div>
-                    <p className="text-sm text-amber-950 dark:text-amber-100">
+                    <p className="text-sm text-neutral-800 dark:text-neutral-200">
                       {currentItem.word.mnemonic}
                     </p>
                   </div>
@@ -600,24 +585,22 @@ export function StudyPage() {
                     type="button"
                     onClick={() => void handleAiEnrichWord()}
                     disabled={enrichingMnemonic}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    {enrichingMnemonic ? 'AI 正在生成词根助记…' : '用 AI 生成词根助记与搭配'}
+                    <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    {enrichingMnemonic ? '正在补充助记与例句…' : '补充词根助记与例句'}
                   </button>
                 )}
 
                 {/* Collocations */}
                 {currentItem.word.collocations && currentItem.word.collocations.length > 0 && (
                   <div>
-                    <div className="mb-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      高频搭配
-                    </div>
+                    <div className="mb-1.5 text-[11px] font-medium text-neutral-400">常见搭配</div>
                     <div className="flex flex-wrap gap-1.5">
                       {currentItem.word.collocations.map((col, idx) => (
                         <span
                           key={idx}
-                          className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          className="rounded-lg border border-neutral-200/80 bg-paper-50 px-2.5 py-1 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
                         >
                           {col}
                         </span>
@@ -628,10 +611,8 @@ export function StudyPage() {
 
                 {/* Examples */}
                 {currentItem.word.examples.length > 0 && (
-                  <div className="space-y-2.5">
-                    <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      语境例句（点击可朗读）
-                    </div>
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-medium text-neutral-400">例句（点击朗读）</div>
                     {currentItem.word.examples.map((ex, idx) => (
                       <button
                         key={idx}
@@ -644,16 +625,16 @@ export function StudyPage() {
                             cloudTts: settings.cloudTts,
                           })
                         }
-                        className="surface-subtle block w-full p-3.5 text-left transition hover:border-brand-300 dark:hover:border-brand-700"
+                        className="surface-subtle block w-full p-3.5 text-left transition hover:border-neutral-300 dark:hover:border-neutral-700"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <p className="font-serif text-[15px] leading-relaxed text-slate-800 dark:text-slate-100">
+                          <p className="font-serif text-[15px] leading-relaxed text-neutral-800 dark:text-neutral-100">
                             {ex.en}
                           </p>
-                          <Volume2 className="mt-1 h-4 w-4 shrink-0 text-brand-500" />
+                          <Volume2 className="mt-1 h-4 w-4 shrink-0 text-neutral-400" strokeWidth={1.75} />
                         </div>
                         {ex.zh && (
-                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                             {ex.zh}
                           </p>
                         )}
@@ -662,32 +643,27 @@ export function StudyPage() {
                   </div>
                 )}
 
-                {/* FSRS 4-Level Rating Bar */}
+                {/* Minimal 4-Level Rating Bar */}
                 <div className="pt-2">
                   <div className="grid grid-cols-4 gap-2">
                     {RATING_META.map((item) => {
                       const previewCard = ratingPreviews?.[item.rating];
-                      const nextLabel = previewCard
-                        ? formatIntervalZh(previewCard.due)
-                        : '';
+                      const nextLabel = previewCard ? formatIntervalZh(previewCard.due) : '';
                       return (
                         <button
                           key={item.rating}
                           type="button"
                           onClick={() => void handleRateCard(item.rating)}
-                          className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 transition active:scale-[0.97] ${item.style}`}
+                          className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 transition active:scale-[0.98] ${item.style}`}
                         >
-                          <span className="text-sm font-bold">{item.label}</span>
-                          <span className="mt-0.5 text-[11px] opacity-80">{nextLabel}</span>
+                          <span className="text-sm font-semibold">{item.label}</span>
+                          <span className="mt-0.5 font-mono text-[10px] opacity-70">
+                            {nextLabel}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
-                  {settings.studyMode === 'scientific' && (
-                    <p className="mt-2 text-center text-[11px] text-slate-400">
-                      提示：选择「忘记」或「模糊」的词将在本轮稍后触发当场强化微测
-                    </p>
-                  )}
                 </div>
               </div>
             )}
@@ -695,36 +671,36 @@ export function StudyPage() {
         </div>
       )}
 
-      {/* Mode 2: In-Session Choice Reinforcement Quiz */}
+      {/* Mode 2: Choice Reinforcement */}
       {currentItem.kind === 'quiz_choice' && (
         <div className="surface-card animate-fade-up p-6 sm:p-8">
           <div className="text-center">
-            <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
-              当场巩固 · 选出正确释义
+            <span className="inline-block rounded-md bg-paper-100 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+              本轮强化 · 选择释义
             </span>
-            <h2 className="mt-4 text-3xl font-extrabold">{currentItem.word.word}</h2>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight">{currentItem.word.word}</h2>
             <button
               type="button"
               onClick={handlePlayWord}
-              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-600 dark:text-brand-400"
+              className="mt-2 inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
             >
               <Volume2 className="h-3.5 w-3.5" />
-              听发音
+              朗读
             </button>
           </div>
 
-          <div className="mt-6 space-y-2.5">
+          <div className="mt-6 space-y-2">
             {choiceOptions.map((opt) => {
               const isSelected = selectedChoice === opt.wordKey;
               let cls =
-                'border-slate-200 bg-white hover:border-brand-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-700';
+                'border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-[#141416] dark:hover:border-neutral-600';
               if (selectedChoice !== null) {
                 if (opt.isCorrect) {
                   cls =
-                    'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200';
+                    'border-emerald-500 bg-emerald-50/70 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200';
                 } else if (isSelected) {
                   cls =
-                    'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200';
+                    'border-rose-500 bg-rose-50/70 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200';
                 }
               }
               return (
@@ -742,45 +718,44 @@ export function StudyPage() {
 
           {selectedChoice !== null &&
             !choiceOptions.find((o) => o.wordKey === selectedChoice)?.isCorrect && (
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-rose-50 px-4 py-3 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
-                <span>别急，已重新排到后面再巩固一次！</span>
+              <div className="mt-4 flex items-center justify-between rounded-xl bg-rose-50/80 px-4 py-3 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+                <span>已重新排入队列稍后再测一次。</span>
                 <button
                   type="button"
                   onClick={() => setCurrentIndex((idx) => idx + 1)}
                   className="font-semibold underline"
                 >
-                  继续下一词 →
+                  继续 →
                 </button>
               </div>
             )}
         </div>
       )}
 
-      {/* Mode 3: In-Session Spelling Reinforcement Quiz */}
+      {/* Mode 3: Spelling Reinforcement */}
       {currentItem.kind === 'quiz_spelling' && (
         <div className="surface-card animate-fade-up p-6 sm:p-8">
           <div className="text-center">
-            <span className="inline-block rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/80 dark:text-brand-300">
-              当场巩固 · 听音看义拼写
+            <span className="inline-block rounded-md bg-paper-100 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+              本轮强化 · 拼写回忆
             </span>
-            <p className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <p className="mt-4 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
               {currentItem.word.meanings
                 .map((m) => `${m.pos ? `${m.pos} ` : ''}${m.zh}`)
                 .join('；')}
             </p>
-            <div className="mt-2 flex items-center justify-center gap-3 text-xs text-slate-500">
+            <div className="mt-2 flex items-center justify-center gap-3 text-xs text-neutral-400">
               <button
                 type="button"
                 onClick={handlePlayWord}
-                className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 font-medium text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-paper-50 px-2.5 py-1 text-neutral-600 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
               >
                 <Volume2 className="h-3.5 w-3.5" />
-                播放发音提示
+                听发音
               </button>
-              <span>
-                提示：{currentItem.word.word[0]}
-                {'_'.repeat(Math.max(1, currentItem.word.word.length - 1))}（
-                {currentItem.word.word.length} 字母）
+              <span className="font-mono">
+                {currentItem.word.word[0]}
+                {'_'.repeat(Math.max(1, currentItem.word.word.length - 1))} ({currentItem.word.word.length})
               </span>
             </div>
           </div>
@@ -797,12 +772,12 @@ export function StudyPage() {
                 setSpellingInput(e.target.value);
                 if (spellingFeedback !== 'idle') setSpellingFeedback('idle');
               }}
-              placeholder="输入完整英文单词后按回车…"
+              placeholder="输入完整拼写后回车…"
               className="input-field py-3 text-center font-mono text-lg tracking-wide"
             />
             <div className="flex gap-2">
               <button type="submit" className="btn-primary flex-1 py-2.5">
-                提交核对
+                核对
               </button>
               {spellingFeedback === 'wrong' && (
                 <button
@@ -810,21 +785,20 @@ export function StudyPage() {
                   onClick={() => setCurrentIndex((idx) => idx + 1)}
                   className="btn-secondary"
                 >
-                  跳过继续
+                  继续
                 </button>
               )}
             </div>
           </form>
 
           {spellingFeedback === 'correct' && (
-            <p className="mt-3 text-center text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-              ✓ 拼写完全正确！记忆牢固度 +1
+            <p className="mt-3 text-center text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              拼写正确
             </p>
           )}
           {spellingFeedback === 'wrong' && (
-            <div className="mt-3 rounded-xl bg-rose-50 p-3 text-center text-sm text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
-              正确拼写是：<strong className="font-mono text-base">{currentItem.word.word}</strong>
-              （稍后会再考一次）
+            <div className="mt-3 rounded-xl bg-rose-50/70 p-3 text-center text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+              正确拼写：<strong className="font-mono text-sm">{currentItem.word.word}</strong>
             </div>
           )}
         </div>

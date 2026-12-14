@@ -6,9 +6,10 @@ export default {
     extend: {
       fontFamily: {
         sans: [
-          '"Plus Jakarta Sans"',
           '"Inter"',
+          '"Plus Jakarta Sans"',
           '"PingFang SC"',
+          '"Hiragino Sans GB"',
           '"Microsoft YaHei"',
           'system-ui',
           '-apple-system',
@@ -19,36 +20,43 @@ export default {
       },
       colors: {
         paper: {
-          50: '#FAF9F6',
-          100: '#F4F2EC',
-          200: '#E8E4DA',
+          50: '#FAFAF8',
+          100: '#F4F3EF',
+          200: '#E7E5DF',
+        },
+        ink: {
+          900: '#18181B',
+          800: '#27272A',
+          700: '#3F3F46',
+          500: '#71717A',
+          400: '#A1A1AA',
         },
         brand: {
-          50: '#EEF2FF',
-          100: '#E0E7FF',
-          200: '#C7D2FE',
-          400: '#818CF8',
-          500: '#6366F1',
-          600: '#4F46E5',
-          700: '#4338CA',
+          50: '#F4F4F5',
+          100: '#E4E4E7',
+          200: '#D4D4D8',
+          400: '#71717A',
+          500: '#3F3F46',
+          600: '#18181B',
+          700: '#09090B',
         },
       },
       boxShadow: {
-        card: '0 2px 12px -2px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04)',
-        'card-dark': '0 4px 20px -2px rgba(0, 0, 0, 0.35)',
+        card: '0 1px 2px rgba(0, 0, 0, 0.03)',
+        'card-dark': '0 1px 2px rgba(0, 0, 0, 0.35)',
       },
       keyframes: {
         fadeUp: {
-          '0%': { opacity: '0', transform: 'translateY(8px)' },
+          '0%': { opacity: '0', transform: 'translateY(6px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         pulseSoft: {
           '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.6' },
+          '50%': { opacity: '0.5' },
         },
       },
       animation: {
-        'fade-up': 'fadeUp 0.25s ease-out',
+        'fade-up': 'fadeUp 0.2s ease-out',
         'pulse-soft': 'pulseSoft 1.8s ease-in-out infinite',
       },
     },

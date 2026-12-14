@@ -13,7 +13,7 @@ export { sanitizeSettingsForBackup };
 
 export interface LexiFlowBackupPayload {
   schemaVersion: 1;
-  appName: 'LexiFlow';
+  appName: 'Remory' | 'LexiFlow';
   exportedAt: string;
   settings: SafeBackupSettings;
   customWordbooks: Wordbook[];
@@ -35,7 +35,7 @@ export async function exportBackupData(settings: AppSettings): Promise<LexiFlowB
 
   return {
     schemaVersion: 1,
-    appName: 'LexiFlow',
+    appName: 'Remory',
     exportedAt: new Date().toISOString(),
     settings: sanitizeSettingsForBackup(settings),
     customWordbooks,
@@ -57,8 +57,11 @@ export async function importBackupData(
   safeSettings?: LexiFlowBackupPayload['settings'];
 }> {
   const parsed = JSON.parse(rawJson) as Partial<LexiFlowBackupPayload>;
-  if (parsed.appName !== 'LexiFlow' || parsed.schemaVersion !== 1) {
-    throw new Error('无效的 LexiFlow 备份文件格式');
+  if (
+    (parsed.appName !== 'Remory' && parsed.appName !== 'LexiFlow') ||
+    parsed.schemaVersion !== 1
+  ) {
+    throw new Error('无效的 Remory 备份文件格式');
   }
 
   const customWordbooks = Array.isArray(parsed.customWordbooks) ? parsed.customWordbooks : [];

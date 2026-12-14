@@ -82,7 +82,7 @@ export function SettingsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `lexiflow-backup-${getLocalDateKey()}.json`;
+      a.download = `remory-backup-${getLocalDateKey()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('学习记录 JSON 备份已导出（已自动剔除 API Key）', 'success');
@@ -117,7 +117,7 @@ export function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'lexiflow-daily-study.ics';
+    a.download = 'remory-daily-study.ics';
     a.click();
     URL.revokeObjectURL(url);
     showToast('已下载每日循环日历提醒 (.ics)，双击导入手机或电脑日历即可生效！', 'success');
@@ -144,25 +144,25 @@ export function SettingsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <div>
-        <h1 className="flex items-center gap-2 text-xl font-bold">
-          <Sliders className="h-5 w-5 text-brand-500" />
-          设置与大模型配置
+        <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
+          <Sliders className="h-5 w-5 text-neutral-600 dark:text-neutral-300" strokeWidth={1.75} />
+          设置
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          所有配置与 API Key 仅存储在你本机浏览器中，无状态代理绝不保存任何密钥
+        <p className="mt-0.5 text-xs text-neutral-400">
+          所有配置与 API Key 仅保存在本机浏览器，无状态代理不留存任何密钥
         </p>
       </div>
 
       {/* SECTION 1: AI MODEL CONFIG */}
       <section className="surface-card space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-base font-bold">
-            <Cpu className="h-4 w-4 text-brand-500" />
-            AI 大模型 API 配置（驱动语境短文、语法微测与造句批改）
+          <h2 className="flex items-center gap-2 text-sm font-bold">
+            <Cpu className="h-4 w-4 text-neutral-500" strokeWidth={1.75} />
+            大模型 API 配置
           </h2>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            仅本机保存 · 不上传云端库
+          <span className="inline-flex items-center gap-1 rounded-md border border-neutral-200/80 bg-paper-50 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
+            <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
+            仅本机保存
           </span>
         </div>
 
@@ -177,12 +177,18 @@ export function SettingsPage() {
                 onClick={() => handleSelectPreset(preset.id)}
                 className={`rounded-xl border p-3 text-left transition ${
                   selected
-                    ? 'border-brand-500 bg-brand-50/70 ring-1 ring-brand-500/30 dark:bg-brand-950/50'
-                    : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                    ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
+                    : 'border-neutral-200/80 bg-paper-50/50 text-neutral-800 hover:border-neutral-300 hover:bg-white dark:border-neutral-800 dark:bg-neutral-900/50 dark:text-neutral-200 dark:hover:border-neutral-700'
                 }`}
               >
-                <div className="text-xs font-bold">{preset.name}</div>
-                <div className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <div className="text-xs font-semibold">{preset.name}</div>
+                <div
+                  className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] ${
+                    selected
+                      ? 'bg-white/15 text-neutral-200 dark:bg-neutral-900/10 dark:text-neutral-700'
+                      : 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400'
+                  }`}
+                >
                   {preset.badge}
                 </div>
               </button>
@@ -323,7 +329,7 @@ export function SettingsPage() {
               step={5}
               value={settings.dailyNewWords}
               onChange={(e) => updateSettings({ dailyNewWords: Number(e.target.value) })}
-              className="w-full accent-brand-600"
+              className="w-full accent-neutral-900 dark:accent-neutral-100"
             />
           </label>
 
@@ -341,7 +347,7 @@ export function SettingsPage() {
               step={10}
               value={settings.dailyReviewCap}
               onChange={(e) => updateSettings({ dailyReviewCap: Number(e.target.value) })}
-              className="w-full accent-brand-600"
+              className="w-full accent-neutral-900 dark:accent-neutral-100"
             />
           </label>
 
@@ -498,13 +504,13 @@ export function SettingsPage() {
                   key={opt.id}
                   type="button"
                   onClick={() => updateSettings({ theme: opt.id })}
-                  className={`flex flex-col items-center gap-1 rounded-xl border py-2.5 text-xs font-semibold transition ${
+                  className={`flex flex-col items-center gap-1 rounded-xl border py-2.5 text-xs font-medium transition ${
                     settings.theme === opt.id
-                      ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                      : 'border-slate-200 dark:border-slate-800'
+                      ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
+                      : 'border-neutral-200/80 text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:text-neutral-400'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4" strokeWidth={1.75} />
                   {opt.label}
                 </button>
               );

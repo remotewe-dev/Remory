@@ -172,11 +172,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg', 'wordbooks/*.json'],
       manifest: {
-        name: 'LexiFlow 语流记词',
-        short_name: 'LexiFlow',
-        description: '基于 FSRS 遗忘曲线与 AI 语境工坊的科学英语学习应用',
-        theme_color: '#4F46E5',
-        background_color: '#FAF9F6',
+        name: 'Remory 遥记',
+        short_name: 'Remory',
+        description: '基于 FSRS 记忆曲线与语境短文练习的极简英语学习应用',
+        theme_color: '#18181B',
+        background_color: '#FAFAF8',
         display: 'standalone',
         start_url: '/',
         icons: [

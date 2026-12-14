@@ -6,10 +6,10 @@ import {
   Check,
   CloudDownload,
   Download,
+  Feather,
   Loader2,
   Plus,
   Search,
-  Sparkles,
   Trash2,
   Upload,
   Volume2,
@@ -302,35 +302,33 @@ export function WordbooksPage() {
     <div className="mx-auto max-w-5xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold">
-            <BookMarked className="h-5 w-5 text-brand-500" />
-            词库中心与完整词书下载
+          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
+            <BookMarked className="h-5 w-5 text-neutral-600 dark:text-neutral-300" strokeWidth={1.75} />
+            词库中心
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            按需一键下载国内四六级、考研、雅思、托福、高考、专四专八等数千词完整考纲词库，永久离线缓存
+          <p className="mt-0.5 text-xs text-neutral-400">
+            按需下载四级、六级、考研、雅思、托福、高考与专四专八等完整考纲词库，永久离线保存
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="inline-flex flex-wrap rounded-xl border border-neutral-200/80 bg-paper-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900">
           {(
             [
               { id: 'catalog', label: '我的词书' },
-              { id: 'store', label: '⬇ 完整词书下载' },
-              { id: 'weak', label: `薄弱词本 (${weakWordsList.length})` },
+              { id: 'store', label: '完整词书下载' },
+              { id: 'weak', label: `薄弱词 (${weakWordsList.length})` },
               { id: 'import', label: '导入词单' },
-              { id: 'ai_gen', label: 'AI 定制词单' },
+              { id: 'ai_gen', label: '定制词单' },
             ] as const
           ).map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 activeTab === t.id
-                  ? 'bg-brand-600 text-white'
-                  : t.id === 'store'
-                    ? 'text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-950/50'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                  ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
               }`}
             >
               {t.label}
@@ -342,18 +340,18 @@ export function WordbooksPage() {
       {/* TAB 1: MY WORDBOOKS CATALOG + PAGINATED BROWSER */}
       {activeTab === 'catalog' && (
         <div className="space-y-5">
-          {/* Quick Banner to Full Wordbook Store */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-200/80 bg-gradient-to-r from-brand-50 via-indigo-50/80 to-sky-50/70 p-4 dark:border-brand-900/60 dark:from-brand-950/50 dark:via-indigo-950/40 dark:to-sky-950/30">
+          {/* Calm Minimalist Callout to Full Wordbook Store */}
+          <div className="surface-card flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-                <CloudDownload className="h-5 w-5" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200/80 bg-paper-100 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
+                <CloudDownload className="h-4 w-4" strokeWidth={1.75} />
               </div>
               <div>
-                <div className="text-sm font-bold text-slate-900 dark:text-white">
-                  需要数千词完整考纲词库？现已内置 13 套国内完整词书免费下载
+                <div className="text-sm font-semibold text-neutral-900 dark:text-white">
+                  内置 13 套完整考纲词书免费下载
                 </div>
-                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                  含四级（2,600+）、六级（2,300+）、考研（3,700+）、雅思（3,500+）、托福（4,200+）、高考 3500、专四/专八、BEC 与牛津 3000/5000。
+                <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                  四级（2,600+）、六级（2,300+）、考研（3,700+）、雅思（3,500+）、托福（4,200+）、高考 3500、专四/专八与牛津词库。
                 </p>
               </div>
             </div>
@@ -362,8 +360,8 @@ export function WordbooksPage() {
               onClick={() => setActiveTab('store')}
               className="btn-primary shrink-0 px-4 py-2 text-xs"
             >
-              <Download className="h-3.5 w-3.5" />
-              打开完整词书下载书架 →
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+              浏览完整词书
             </button>
           </div>
 
@@ -379,8 +377,8 @@ export function WordbooksPage() {
                   key={book.id}
                   className={`surface-card flex flex-col justify-between p-4 transition ${
                     isActive
-                      ? 'border-brand-500 ring-2 ring-brand-500/20'
-                      : 'hover:border-slate-300 dark:hover:border-slate-700'
+                      ? 'border-neutral-900 dark:border-neutral-200'
+                      : 'hover:border-neutral-300 dark:hover:border-neutral-700'
                   }`}
                 >
                   <div>
@@ -579,16 +577,16 @@ export function WordbooksPage() {
             </div>
 
             {/* Group Filter Pills */}
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {STORE_GROUPS.map((g) => (
                 <button
                   key={g.id}
                   type="button"
                   onClick={() => setStoreGroup(g.id)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
                     storeGroup === g.id
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                      ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950'
+                      : 'bg-paper-100 text-neutral-600 hover:text-neutral-950 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:text-white'
                   }`}
                 >
                   {g.label}
@@ -610,8 +608,8 @@ export function WordbooksPage() {
                   key={item.id}
                   className={`surface-card flex flex-col justify-between p-4 transition ${
                     isActive
-                      ? 'border-brand-500 ring-2 ring-brand-500/20'
-                      : 'hover:border-brand-300 dark:hover:border-brand-800'
+                      ? 'border-neutral-900 dark:border-neutral-200'
+                      : 'hover:border-neutral-300 dark:hover:border-neutral-700'
                   }`}
                 >
                   <div>
@@ -872,8 +870,8 @@ export function WordbooksPage() {
         <div className="surface-card space-y-4 p-5 sm:p-6">
           <div>
             <h2 className="flex items-center gap-2 text-base font-bold">
-              <Sparkles className="h-4 w-4 text-brand-500" />
-              AI 主题词单生成器
+              <Feather className="h-4 w-4 text-neutral-500" strokeWidth={1.75} />
+              按主题生成专属词单
             </h2>
             <p className="mt-1 text-xs text-slate-500">
               输入任意你感兴趣的主题或工作场景，大模型直接为你生成带音标、双语例句、高频搭配和词根助记的专属词书。
@@ -955,8 +953,8 @@ export function WordbooksPage() {
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4" />
-                立即生成专属词书
+                <Feather className="h-4 w-4" strokeWidth={1.75} />
+                生成专属词书
               </>
             )}
           </button>
