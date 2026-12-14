@@ -470,7 +470,7 @@ export function StudyPage() {
           </span>
           <div className="flex items-center gap-2">
             {currentItem.kind !== 'card' && (
-              <span className="rounded-full bg-[#FF9500]/12 px-2.5 py-0.5 text-[11px] font-medium text-[#B25E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]">
+              <span className="rounded-full bg-[#FF9500]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#B25E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]">
                 本轮强化
               </span>
             )}

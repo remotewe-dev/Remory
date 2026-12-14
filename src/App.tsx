@@ -241,16 +241,19 @@ export function App() {
 
       {/* Apple Dynamic Pill Toast */}
       {toast && (
-        <div className="fixed bottom-20 left-1/2 z-50 w-[90%] max-w-md -translate-x-1/2 animate-fade-up lg:bottom-7">
+        <div className="fixed bottom-20 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 animate-fade-up lg:bottom-7">
           <div
             onClick={clearToast}
-            className={`cursor-pointer rounded-full px-5 py-2.5 text-center text-xs font-medium shadow-lg backdrop-blur-xl ${
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-center text-xs font-medium shadow-lg backdrop-blur-xl ${
               toast.tone === 'error'
-                ? 'bg-[#FF3B30]/95 text-white dark:bg-[#FF453A]/95'
-                : 'bg-[#1D1D1F]/92 text-white dark:bg-[#2C2C2E]/95 dark:text-[#F5F5F7]'
+                ? 'bg-[#FF3B30] text-white dark:bg-[#FF453A]'
+                : 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]'
             }`}
           >
-            {toast.message}
+            {toast.tone === 'success' && (
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#34C759]" />
+            )}
+            <span>{toast.message}</span>
           </div>
         </div>
       )}

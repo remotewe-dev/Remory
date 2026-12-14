@@ -526,7 +526,7 @@ export function ContextStudioPage() {
             key={i}
             type="button"
             onClick={() => void handleInspectHighlightedWord(tok)}
-            className="mx-0.5 inline rounded-md bg-[#0071E3]/[0.09] px-1 py-0.5 font-medium text-[#0071E3] transition hover:bg-[#0071E3] hover:text-white dark:bg-[#0A84FF]/18 dark:text-[#409CFF] dark:hover:bg-[#0A84FF] dark:hover:text-white"
+            className="mx-0.5 inline rounded-md bg-[#0071E3]/[0.09] px-1 py-0.5 font-medium text-[#0071E3] transition hover:bg-[#0071E3] hover:text-white dark:bg-[#0A84FF]/20 dark:text-[#409CFF] dark:hover:bg-[#0A84FF] dark:hover:text-white"
           >
             {tok}
           </button>
@@ -1332,7 +1332,7 @@ export function ContextStudioPage() {
                         {prompt.targetWords.map((tw) => (
                           <span
                             key={tw}
-                            className="rounded-full bg-[#0071E3]/[0.09] px-2.5 py-0.5 font-mono font-medium text-[#0071E3] dark:bg-[#0A84FF]/18 dark:text-[#409CFF]"
+                            className="rounded-full bg-[#0071E3]/[0.09] px-2.5 py-0.5 font-mono font-medium text-[#0071E3] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]"
                           >
                             {tw}
                           </span>

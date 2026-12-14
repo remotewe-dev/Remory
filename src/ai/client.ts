@@ -74,27 +74,43 @@ export async function callLlmChat(
     headers['X-Title'] = 'Remory';
   }
 
-  let res: Response;
-  if (config.useProxy) {
-    validateProxyTargetUrl(endpoint);
-    res = await fetch('/api/ai-proxy', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        targetUrl: endpoint,
-        headers,
-        payload,
-      }),
-    });
-  } else {
-    res = await fetch(endpoint, {
+  const doFetch = async (): Promise<Response> => {
+    if (config.useProxy) {
+      validateProxyTargetUrl(endpoint);
+      return fetch('/api/ai-proxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          targetUrl: endpoint,
+          headers,
+          payload,
+        }),
+      });
+    }
+    return fetch(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
     });
+  };
+
+  let res!: Response;
+  let rawBody = '';
+  const maxAttempts = 3;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    res = await doFetch();
+    rawBody = await res.text();
+    if (res.ok) break;
+
+    const isTransient = res.status === 503 || res.status === 429 || res.status === 502;
+    if (isTransient && attempt < maxAttempts) {
+      await new Promise((resolve) => globalThis.setTimeout(resolve, attempt * 1500));
+      continue;
+    }
+    break;
   }
 
-  const rawBody = await res.text();
   if (!res.ok) {
     let detail = rawBody.slice(0, 260);
     try {
