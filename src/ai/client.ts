@@ -98,10 +98,14 @@ export async function callLlmChat(
   if (!res.ok) {
     let detail = rawBody.slice(0, 260);
     try {
-      const parsedErr = JSON.parse(rawBody) as { error?: string | { message?: string }; message?: string };
-      if (typeof parsedErr.error === 'string') detail = parsedErr.error;
-      else if (parsedErr.error?.message) detail = parsedErr.error.message;
-      else if (parsedErr.message) detail = parsedErr.message;
+      const parsedRaw = JSON.parse(rawBody) as unknown;
+      const parsedErr = (Array.isArray(parsedRaw) ? parsedRaw[0] : parsedRaw) as {
+        error?: string | { message?: string };
+        message?: string;
+      };
+      if (typeof parsedErr?.error === 'string') detail = parsedErr.error;
+      else if (parsedErr?.error?.message) detail = parsedErr.error.message;
+      else if (parsedErr?.message) detail = parsedErr.message;
     } catch {
       // Keep sliced body
     }
