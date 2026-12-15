@@ -14,11 +14,12 @@ import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
 import {
   acquireWakeLock,
+  playChineseAudio,
   playSentenceAudio,
   playWordAudio,
   releaseWakeLock,
-  speakWithWebSpeech,
   stopAllAudio,
+  unlockAudioPlayback,
 } from '../engine/audio';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type { WordItem } from '../types';
@@ -166,7 +167,7 @@ export function AutoPlayPage() {
             .slice(0, 2)
             .map((m) => m.zh)
             .join('，');
-          await speakWithWebSpeech(zhText, { lang: 'zh', rate: 1.05 });
+          await playChineseAudio(zhText, 1.05);
           await sleep(450);
         }
 
@@ -223,6 +224,7 @@ export function AutoPlayPage() {
       stopAllAudio();
       setIsPlaying(false);
     } else {
+      unlockAudioPlayback();
       setIsPlaying(true);
     }
   };

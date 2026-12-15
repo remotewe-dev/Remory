@@ -2,28 +2,113 @@ import { db } from '../db/schema';
 import type { Accent, CloudTtsConfig } from '../types';
 import { normalizeWordKey } from '../utils/date';
 
-let currentHtmlAudio: HTMLAudioElement | null = null;
-let currentObjectUrl: string | null = null;
-
 interface ScreenWakeLockHandle {
   released: boolean;
   release: () => Promise<void>;
 }
 
+type AudioPlayOutcome = 'ok' | 'cancelled' | 'blocked' | 'error';
+
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+let sharedAudio: HTMLAudioElement | null = null;
+let currentObjectUrl: string | null = null;
+let activePlayToken = 0;
+let cancelPendingResolve: (() => void) | null = null;
+let activeUtterance: SpeechSynthesisUtterance | null = null;
 let wakeLockSentinel: ScreenWakeLockHandle | null = null;
 
-export function stopAllAudio(): void {
-  if (currentHtmlAudio) {
-    currentHtmlAudio.pause();
-    currentHtmlAudio.currentTime = 0;
-    currentHtmlAudio = null;
+// Pre-warm browser Web Speech voice list early
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  try {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', () => {
+      window.speechSynthesis.getVoices();
+    });
+  } catch {
+    // Ignore restricted environments
   }
+}
+
+function getSharedAudio(): HTMLAudioElement | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  if (!sharedAudio) {
+    sharedAudio = new Audio();
+    sharedAudio.preload = 'auto';
+  }
+  return sharedAudio;
+}
+
+function revokeObjectUrl(): void {
   if (currentObjectUrl) {
     URL.revokeObjectURL(currentObjectUrl);
     currentObjectUrl = null;
   }
+}
+
+/**
+ * Call synchronously inside a user click handler (e.g. AutoPlay Play button)
+ * to unlock the singleton HTMLAudioElement on strict iOS Safari / mobile Chrome.
+ */
+export function unlockAudioPlayback(): void {
+  const audio = getSharedAudio();
+  if (!audio) return;
+  try {
+    if (!audio.src) {
+      audio.src = SILENT_WAV_DATA_URI;
+      audio.volume = 0.01;
+      const p = audio.play();
+      if (p) {
+        p.then(() => {
+          if (audio.src === SILENT_WAV_DATA_URI) {
+            audio.pause();
+            audio.currentTime = 0;
+          }
+          audio.volume = 1;
+        }).catch(() => {
+          audio.volume = 1;
+        });
+      }
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+  } catch {
+    // Ignore
+  }
+}
+
+export function stopAllAudio(): void {
+  activePlayToken += 1;
+
+  if (cancelPendingResolve) {
+    const fn = cancelPendingResolve;
+    cancelPendingResolve = null;
+    fn();
+  }
+
+  if (sharedAudio) {
+    sharedAudio.onended = null;
+    sharedAudio.onerror = null;
+    sharedAudio.onplaying = null;
+    try {
+      sharedAudio.pause();
+      sharedAudio.currentTime = 0;
+    } catch {
+      // Ignore
+    }
+  }
+
+  revokeObjectUrl();
+  activeUtterance = null;
+
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore
+    }
   }
 }
 
@@ -37,31 +122,44 @@ function scoreEnglishVoice(voice: SpeechSynthesisVoice, accent: Accent): number 
   else if (lang.startsWith('en')) score += 20;
   else return -100;
 
-  if (name.includes('natural')) score += 45;
-  if (name.includes('online')) score += 30;
-  if (name.includes('aria') || name.includes('guy') || name.includes('jenny') || name.includes('sonia')) {
-    score += 25;
+  // Strongly prefer local OS voices: remote "Google" / "Online" voices often hang silently in China/corporate networks
+  if (voice.localService) {
+    score += 60;
+  } else {
+    score -= 35;
   }
-  if (name.includes('google')) score += 22;
+
   if (name.includes('samantha') || name.includes('daniel') || name.includes('karen')) {
+    score += 22;
+  }
+  if (name.includes('zira') || name.includes('david') || name.includes('hazel') || name.includes('george')) {
     score += 18;
+  }
+  if (name.includes('natural') && voice.localService) {
+    score += 25;
   }
   return score;
 }
 
-function selectBestVoice(langPrefix: 'en' | 'zh', accent: Accent = 'us'): SpeechSynthesisVoice | null {
+function selectBestVoice(
+  langPrefix: 'en' | 'zh',
+  accent: Accent = 'us'
+): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (!voices.length) return null;
 
   if (langPrefix === 'zh') {
     const zhVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('zh'));
-    const natural = zhVoices.find((v) => /natural|xiaoxiao|yunxi|tingting|google/i.test(v.name));
-    return natural ?? zhVoices[0] ?? null;
+    if (zhVoices.length === 0) return null;
+    const localZh = zhVoices.filter((v) => v.localService);
+    const pool = localZh.length > 0 ? localZh : zhVoices;
+    const preferred = pool.find((v) => /tingting|huihui|yaoyao|xiaoxiao|yunxi|sinji|meijia/i.test(v.name));
+    return preferred ?? pool[0] ?? null;
   }
 
   let best: SpeechSynthesisVoice | null = null;
-  let bestScore = -1;
+  let bestScore = -999;
   for (const voice of voices) {
     const score = scoreEnglishVoice(voice, accent);
     if (score > bestScore) {
@@ -69,102 +167,273 @@ function selectBestVoice(langPrefix: 'en' | 'zh', accent: Accent = 'us'): Speech
       best = voice;
     }
   }
-  return best;
+  return bestScore > -50 ? best : null;
 }
 
 export function speakWithWebSpeech(
   text: string,
-  options: { lang?: 'en' | 'zh'; accent?: Accent; rate?: number } = {}
+  options: { lang?: 'en' | 'zh'; accent?: Accent; rate?: number; token?: number } = {}
 ): Promise<void> {
   return new Promise((resolve) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text.trim()) {
+    const clean = text.trim();
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !clean) {
       resolve();
       return;
     }
 
-    const { lang = 'en', accent = 'us', rate = 1 } = options;
-    window.speechSynthesis.cancel();
+    const { lang = 'en', accent = 'us', rate = 1, token = activePlayToken } = options;
+    const synth = window.speechSynthesis;
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang === 'zh' ? 'zh-CN' : accent === 'uk' ? 'en-GB' : 'en-US';
-    utterance.rate = Math.min(1.6, Math.max(0.6, rate));
+    let settled = false;
+    let safetyTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
+    let delayTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
 
-    const voice = selectBestVoice(lang, accent);
-    if (voice) {
-      utterance.voice = voice;
-    }
-
-    utterance.onend = () => resolve();
-    utterance.onerror = () => resolve();
-    window.speechSynthesis.speak(utterance);
-  });
-}
-
-function playBlob(blob: Blob, rate: number = 1): Promise<void> {
-  return new Promise((resolve, reject) => {
-    stopAllAudio();
-    const url = URL.createObjectURL(blob);
-    currentObjectUrl = url;
-    const audio = new Audio(url);
-    audio.playbackRate = Math.min(1.5, Math.max(0.65, rate));
-    currentHtmlAudio = audio;
-
-    audio.onended = () => {
-      if (currentObjectUrl === url) {
-        URL.revokeObjectURL(url);
-        currentObjectUrl = null;
-      }
-      currentHtmlAudio = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (safetyTimer !== null) globalThis.clearTimeout(safetyTimer);
+      if (delayTimer !== null) globalThis.clearTimeout(delayTimer);
+      if (cancelPendingResolve === finish) cancelPendingResolve = null;
+      activeUtterance = null;
       resolve();
     };
-    audio.onerror = () => {
-      if (currentObjectUrl === url) {
-        URL.revokeObjectURL(url);
-        currentObjectUrl = null;
+
+    cancelPendingResolve = finish;
+
+    const startSpeaking = () => {
+      if (settled || token !== activePlayToken) {
+        finish();
+        return;
       }
-      currentHtmlAudio = null;
-      reject(new Error('Audio playback failed'));
+
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.lang = lang === 'zh' ? 'zh-CN' : accent === 'uk' ? 'en-GB' : 'en-US';
+      utterance.rate = Math.min(1.6, Math.max(0.6, rate));
+      utterance.volume = 1;
+
+      const voice = selectBestVoice(lang, accent);
+      if (voice) {
+        utterance.voice = voice;
+      }
+
+      // Pin reference to avoid Chromium/Safari GC cutting speech short
+      activeUtterance = utterance;
+
+      utterance.onend = finish;
+      utterance.onerror = finish;
+
+      const maxDurationMs = Math.max(4500, Math.min(25000, clean.length * 180));
+      safetyTimer = globalThis.setTimeout(finish, maxDurationMs);
+
+      try {
+        if (synth.paused) synth.resume();
+        synth.speak(utterance);
+      } catch {
+        finish();
+      }
     };
-    audio.play().catch(reject);
+
+    // Work around Chromium bug where speak() immediately after cancel() is silently dropped
+    if (synth.speaking || synth.pending) {
+      try {
+        synth.cancel();
+      } catch {
+        // Ignore
+      }
+      delayTimer = globalThis.setTimeout(startSpeaking, 50);
+    } else {
+      startSpeaking();
+    }
   });
 }
 
-async function fetchDictionaryAudioBlob(word: string, accent: Accent): Promise<Blob | null> {
-  const cleanWord = encodeURIComponent(word.trim().toLowerCase());
-  const controller = new AbortController();
-  const timer = globalThis.setTimeout(() => controller.abort(), 3500);
+function playAudioSourceSync(
+  url: string,
+  rate: number,
+  token: number,
+  isObjectUrl: boolean = false
+): Promise<AudioPlayOutcome> {
+  const audio = getSharedAudio();
+  if (!audio) return Promise.resolve('error');
 
-  try {
-    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${cleanWord}`, {
-      signal: controller.signal,
-    });
-    if (!res.ok) return null;
-    const entries = (await res.json()) as Array<{
-      phonetics?: Array<{ audio?: string }>;
-    }>;
+  if (cancelPendingResolve) {
+    const prev = cancelPendingResolve;
+    cancelPendingResolve = null;
+    prev();
+  }
 
-    const audioUrls: string[] = [];
-    for (const entry of entries) {
-      for (const ph of entry.phonetics ?? []) {
-        if (ph.audio && ph.audio.startsWith('http')) {
-          audioUrls.push(ph.audio);
+  return new Promise((resolve) => {
+    let settled = false;
+    let loadTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
+
+    const cleanup = (outcome: AudioPlayOutcome) => {
+      if (settled) return;
+      settled = true;
+      if (loadTimer !== null) globalThis.clearTimeout(loadTimer);
+      if (cancelPendingResolve === onCancel) cancelPendingResolve = null;
+      audio.onended = null;
+      audio.onerror = null;
+      audio.onplaying = null;
+      if (isObjectUrl && currentObjectUrl === url) {
+        revokeObjectUrl();
+      }
+      resolve(outcome);
+    };
+
+    const onCancel = () => {
+      cleanup('cancelled');
+    };
+    cancelPendingResolve = onCancel;
+
+    const clampedRate = Math.min(1.5, Math.max(0.65, rate));
+
+    audio.onplaying = () => {
+      if (loadTimer !== null) {
+        globalThis.clearTimeout(loadTimer);
+        loadTimer = null;
+      }
+      try {
+        audio.playbackRate = clampedRate;
+      } catch {
+        // Ignore
+      }
+    };
+
+    audio.onended = () => {
+      cleanup('ok');
+    };
+
+    audio.onerror = () => {
+      cleanup('error');
+    };
+
+    loadTimer = globalThis.setTimeout(() => {
+      if (token === activePlayToken) {
+        try {
+          audio.pause();
+        } catch {
+          // Ignore
         }
       }
+      cleanup('error');
+    }, 7000);
+
+    try {
+      audio.pause();
+      if (!isObjectUrl) revokeObjectUrl();
+      audio.src = url;
+      audio.volume = 1;
+      audio.playbackRate = clampedRate;
+
+      // Invoke play() synchronously inside the caller's turn so browser user-gesture activation is preserved
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err: unknown) => {
+          if (token !== activePlayToken) {
+            cleanup('cancelled');
+            return;
+          }
+          const name = err instanceof Error ? err.name : '';
+          if (name === 'NotAllowedError') {
+            cleanup('blocked');
+          } else if (name === 'AbortError') {
+            cleanup('cancelled');
+          } else {
+            cleanup('error');
+          }
+        });
+      }
+    } catch {
+      cleanup('error');
     }
-    if (audioUrls.length === 0) return null;
+  });
+}
 
-    const preferredTag = accent === 'uk' ? '-uk' : '-us';
-    const pickedUrl =
-      audioUrls.find((u) => u.toLowerCase().includes(preferredTag)) ?? audioUrls[0];
+function buildTtsCandidateUrls(
+  text: string,
+  lang: 'en' | 'zh',
+  accent: Accent
+): string[] {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
 
-    const audioRes = await fetch(pickedUrl, { signal: controller.signal });
-    if (!audioRes.ok) return null;
-    const blob = await audioRes.blob();
-    return blob.size > 500 ? blob : null;
-  } catch {
-    return null;
-  } finally {
-    globalThis.clearTimeout(timer);
+  const encoded = encodeURIComponent(clean.slice(0, 240));
+  const urls: string[] = [];
+
+  // 1. Same-origin /api/tts (Cloudflare Worker / Vercel / Vite dev: Youdao + Google TTS + Range support)
+  urls.push(`/api/tts?text=${encoded}&accent=${accent}&lang=${lang}`);
+
+  // 2. Direct HTTPS Youdao <audio> fallback (zero CORS required, works in China even without VPN when PWA cached)
+  if (lang === 'en') {
+    const youdaoType = accent === 'uk' ? '1' : '2';
+    urls.push(`https://dict.youdao.com/dictvoice?audio=${encoded}&type=${youdaoType}&le=eng`);
+  } else {
+    urls.push(`https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`);
+  }
+
+  return urls;
+}
+
+function splitTextForTts(text: string, maxLen: number = 190): string[] {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  if (clean.length <= maxLen) return [clean];
+
+  const chunks: string[] = [];
+  let remaining = clean;
+  while (remaining.length > maxLen) {
+    let splitAt = -1;
+    const slice = remaining.slice(0, maxLen);
+    for (const sep of ['. ', '! ', '? ', '; ', ', ', '。', '！', '？', '，', ' ']) {
+      const idx = slice.lastIndexOf(sep);
+      if (idx > Math.floor(maxLen * 0.45)) {
+        splitAt = idx + sep.length;
+        break;
+      }
+    }
+    if (splitAt === -1) splitAt = maxLen;
+    chunks.push(remaining.slice(0, splitAt).trim());
+    remaining = remaining.slice(splitAt).trim();
+  }
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
+
+async function playTextWithWaterfall(params: {
+  text: string;
+  lang: 'en' | 'zh';
+  accent: Accent;
+  rate: number;
+  token: number;
+}): Promise<void> {
+  const { text, lang, accent, rate, token } = params;
+  const chunks = splitTextForTts(text, 190);
+
+  for (const chunk of chunks) {
+    if (token !== activePlayToken) return;
+
+    const urls = buildTtsCandidateUrls(chunk, lang, accent);
+    let played = false;
+    let blocked = false;
+
+    for (const url of urls) {
+      if (token !== activePlayToken) return;
+      const outcome = await playAudioSourceSync(url, rate, token, false);
+      if (outcome === 'ok' || outcome === 'cancelled') {
+        played = true;
+        break;
+      }
+      if (outcome === 'blocked') {
+        blocked = true;
+        break;
+      }
+    }
+
+    if (token !== activePlayToken || blocked) return;
+
+    if (!played) {
+      await speakWithWebSpeech(chunk, { lang, accent, rate, token });
+    }
   }
 }
 
@@ -193,86 +462,99 @@ async function fetchCloudTtsBlob(text: string, config: CloudTtsConfig): Promise<
   }
 }
 
+async function playBlob(blob: Blob, rate: number, token: number): Promise<AudioPlayOutcome> {
+  if (token !== activePlayToken) return 'cancelled';
+  revokeObjectUrl();
+  const url = URL.createObjectURL(blob);
+  currentObjectUrl = url;
+  return playAudioSourceSync(url, rate, token, true);
+}
+
 /**
- * Tiered hybrid pronunciation playback:
- * 1. Local IndexedDB blob cache (instant & offline)
- * 2. Optional Cloud TTS (if explicitly enabled)
- * 3. Free human dictionary audio (cached to IndexedDB on first play)
- * 4. Browser Web Speech API neural voice fallback
+ * Reliable multi-tier pronunciation playback for English words:
+ * 1. Optional Cloud TTS (when explicitly enabled by user)
+ * 2. Instant same-origin /api/tts MP3 stream (synchronous play() preserving mobile/desktop user gesture)
+ * 3. Direct HTTPS Youdao dictvoice <audio> fallback (works in China even without VPN)
+ * 4. Fixed local-voice-first Web Speech API fallback (works 100% offline)
  */
-export async function playWordAudio(params: {
+export function playWordAudio(params: {
   word: string;
   accent?: Accent;
   rate?: number;
   cloudTts?: CloudTtsConfig;
 }): Promise<void> {
   const { word, accent = 'us', rate = 1, cloudTts } = params;
-  const wordKey = normalizeWordKey(word);
-  if (!wordKey) return;
+  const cleanWord = word.trim();
+  if (!cleanWord) return Promise.resolve();
 
-  const cacheKey = `${wordKey}:${accent}`;
+  stopAllAudio();
+  const token = activePlayToken;
 
-  // Tier 1: Cache hit
-  try {
-    const cached = await db.audioCache.get(cacheKey);
-    if (cached?.blob) {
-      await playBlob(cached.blob, rate);
-      return;
-    }
-  } catch {
-    // Proceed to network or speech fallback
-  }
-
-  // Tier 2: Optional Cloud TTS
   if (cloudTts?.enabled && cloudTts.apiKey) {
-    const ttsBlob = await fetchCloudTtsBlob(word, cloudTts);
-    if (ttsBlob) {
-      await db.audioCache.put({ key: cacheKey, blob: ttsBlob, updatedAt: Date.now() }).catch(() => {});
-      await playBlob(ttsBlob, rate);
-      return;
-    }
-  }
-
-  // Tier 3: Free real human dictionary audio for single words
-  if (!wordKey.includes(' ')) {
-    const dictBlob = await fetchDictionaryAudioBlob(wordKey, accent);
-    if (dictBlob) {
-      await db.audioCache.put({ key: cacheKey, blob: dictBlob, updatedAt: Date.now() }).catch(() => {});
+    const cacheKey = `${normalizeWordKey(cleanWord)}:${accent}`;
+    return (async () => {
       try {
-        await playBlob(dictBlob, rate);
-        return;
+        const cached = await db.audioCache.get(cacheKey);
+        if (cached?.blob && token === activePlayToken) {
+          const outcome = await playBlob(cached.blob, rate, token);
+          if (outcome === 'ok' || outcome === 'cancelled' || outcome === 'blocked') return;
+        }
+        const ttsBlob = await fetchCloudTtsBlob(cleanWord, cloudTts);
+        if (ttsBlob && token === activePlayToken) {
+          await db.audioCache
+            .put({ key: cacheKey, blob: ttsBlob, updatedAt: Date.now() })
+            .catch(() => {});
+          const outcome = await playBlob(ttsBlob, rate, token);
+          if (outcome === 'ok' || outcome === 'cancelled' || outcome === 'blocked') return;
+        }
       } catch {
-        // Fallback below
+        // Fallback to standard MP3 waterfall below
       }
-    }
+      if (token === activePlayToken) {
+        await playTextWithWaterfall({ text: cleanWord, lang: 'en', accent, rate, token });
+      }
+    })();
   }
 
-  // Tier 4: Web Speech API fallback
-  await speakWithWebSpeech(word, { lang: 'en', accent, rate });
+  return playTextWithWaterfall({ text: cleanWord, lang: 'en', accent, rate, token });
 }
 
-export async function playSentenceAudio(params: {
+export function playSentenceAudio(params: {
   text: string;
   accent?: Accent;
   rate?: number;
   cloudTts?: CloudTtsConfig;
 }): Promise<void> {
   const { text, accent = 'us', rate = 1, cloudTts } = params;
-  if (!text.trim()) return;
+  const clean = text.trim();
+  if (!clean) return Promise.resolve();
+
+  stopAllAudio();
+  const token = activePlayToken;
 
   if (cloudTts?.enabled && cloudTts.apiKey) {
-    const ttsBlob = await fetchCloudTtsBlob(text, cloudTts);
-    if (ttsBlob) {
-      try {
-        await playBlob(ttsBlob, rate);
-        return;
-      } catch {
-        // Fallback to Web Speech
+    return (async () => {
+      const ttsBlob = await fetchCloudTtsBlob(clean, cloudTts);
+      if (ttsBlob && token === activePlayToken) {
+        const outcome = await playBlob(ttsBlob, rate, token);
+        if (outcome === 'ok' || outcome === 'cancelled' || outcome === 'blocked') return;
       }
-    }
+      if (token === activePlayToken) {
+        await playTextWithWaterfall({ text: clean, lang: 'en', accent, rate, token });
+      }
+    })();
   }
 
-  await speakWithWebSpeech(text, { lang: 'en', accent, rate });
+  return playTextWithWaterfall({ text: clean, lang: 'en', accent, rate, token });
+}
+
+export function playChineseAudio(text: string, rate: number = 1.05): Promise<void> {
+  const clean = text.trim();
+  if (!clean) return Promise.resolve();
+
+  stopAllAudio();
+  const token = activePlayToken;
+  return playTextWithWaterfall({ text: clean, lang: 'zh', accent: 'us', rate, token });
 }
 
 export async function acquireWakeLock(): Promise<boolean> {

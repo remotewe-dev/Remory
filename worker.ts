@@ -2,7 +2,8 @@
 // 1. /api/ai-proxy          -> stateless CORS proxy for LLM APIs with SSRF guard
 // 2. /api/wordbook-download -> allowlisted open-source full exam wordbook downloader (multi-CDN)
 // 3. /api/dict-lookup       -> fast free English-Chinese word lookup with phonetics
-// 4. All other routes       -> static SPA assets in ./dist
+// 4. /api/tts               -> reliable multi-source MP3 pronunciation stream (EN/ZH, Range-aware)
+// 5. All other routes       -> static SPA assets in ./dist
 
 interface WorkerEnv {
   ASSETS: {
@@ -284,6 +285,143 @@ async function handleDictLookup(request: Request): Promise<Response> {
   );
 }
 
+const TTS_BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+function buildAudioRangeResponse(request: Request, buf: ArrayBuffer): Response {
+  const total = buf.byteLength;
+  const rangeHeader = request.headers.get('range');
+  if (rangeHeader) {
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+    if (match) {
+      const start = match[1] ? Number(match[1]) : 0;
+      const end = match[2] ? Math.min(Number(match[2]), total - 1) : total - 1;
+      if (start >= 0 && start <= end && end < total) {
+        const slice = buf.slice(start, end + 1);
+        return new Response(slice, {
+          status: 206,
+          headers: {
+            ...CORS_HEADERS,
+            'Content-Type': 'audio/mpeg',
+            'Accept-Ranges': 'bytes',
+            'Content-Range': `bytes ${start}-${end}/${total}`,
+            'Content-Length': String(slice.byteLength),
+            'Cache-Control': 'public, max-age=86400',
+          },
+        });
+      }
+    }
+  }
+  return new Response(buf, {
+    status: 200,
+    headers: {
+      ...CORS_HEADERS,
+      'Content-Type': 'audio/mpeg',
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(total),
+      'Cache-Control': 'public, max-age=86400',
+    },
+  });
+}
+
+async function fetchValidAudioBuffer(targetUrl: string): Promise<ArrayBuffer | null> {
+  try {
+    const res = await fetch(targetUrl, {
+      headers: {
+        'User-Agent': TTS_BROWSER_UA,
+        Accept: 'audio/mpeg, audio/*;q=0.9, */*;q=0.5',
+      },
+    });
+    if (!res.ok) return null;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (ct.includes('text/html') || ct.includes('application/json')) return null;
+    const buf = await res.arrayBuffer();
+    return buf.byteLength > 250 ? buf : null;
+  } catch {
+    return null;
+  }
+}
+
+async function handleTts(request: Request): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
+      status: 405,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    });
+  }
+
+  const url = new URL(request.url);
+  const rawText = (url.searchParams.get('text') || '').replace(/\s+/g, ' ').trim();
+  const text = rawText.slice(0, 260);
+  if (!text) {
+    return new Response(JSON.stringify({ error: 'Missing text' }), {
+      status: 400,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    });
+  }
+
+  const accent = url.searchParams.get('accent') === 'uk' ? 'uk' : 'us';
+  const lang = url.searchParams.get('lang') === 'zh' ? 'zh' : 'en';
+
+  const candidates: string[] = [];
+  if (lang === 'zh') {
+    candidates.push(
+      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=${encodeURIComponent(text.slice(0, 180))}`,
+      `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text.slice(0, 180))}&le=zh`
+    );
+  } else {
+    const youdaoType = accent === 'uk' ? '1' : '2';
+    const googleLang = accent === 'uk' ? 'en-GB' : 'en-US';
+    candidates.push(
+      `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=${youdaoType}&le=eng`,
+      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${googleLang}&q=${encodeURIComponent(text.slice(0, 190))}`
+    );
+  }
+
+  for (const candidate of candidates) {
+    const buf = await fetchValidAudioBuffer(candidate);
+    if (buf) {
+      return buildAudioRangeResponse(request, buf);
+    }
+  }
+
+  // Last resort for single English words: Free Dictionary human MP3
+  if (lang === 'en' && !text.includes(' ')) {
+    try {
+      const dictRes = await fetch(
+        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(text.toLowerCase())}`
+      );
+      if (dictRes.ok) {
+        const entries = (await dictRes.json()) as Array<{
+          phonetics?: Array<{ audio?: string }>;
+        }>;
+        const urls: string[] = [];
+        for (const e of entries) {
+          for (const p of e.phonetics ?? []) {
+            if (p.audio && p.audio.startsWith('http')) urls.push(p.audio);
+          }
+        }
+        const preferred = accent === 'uk' ? '-uk' : '-us';
+        const picked = urls.find((u) => u.toLowerCase().includes(preferred)) ?? urls[0];
+        if (picked) {
+          const buf = await fetchValidAudioBuffer(picked);
+          if (buf) return buildAudioRangeResponse(request, buf);
+        }
+      }
+    } catch {
+      // Fall through to 502
+    }
+  }
+
+  return new Response(JSON.stringify({ error: 'TTS upstream unavailable' }), {
+    status: 502,
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+  });
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
@@ -295,6 +433,9 @@ export default {
     }
     if (url.pathname === '/api/dict-lookup') {
       return handleDictLookup(request);
+    }
+    if (url.pathname === '/api/tts') {
+      return handleTts(request);
     }
     return env.ASSETS.fetch(request);
   },
