@@ -23,10 +23,20 @@ jobs:
           node-version: '20'
 
       - name: Setup Java 21 (Capacitor 7)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-cap7-v1
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Install dependencies & build web bundle for Android
         env:
@@ -42,24 +52,6 @@ jobs:
           fi
           npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap add android
-
-      - name: Patch AndroidManifest permissions
-        run: |
-          node -e '
-            const fs = require("fs");
-            const p = "android/app/src/main/AndroidManifest.xml";
-            let xml = fs.readFileSync(p, "utf8");
-            for (const perm of [
-              "<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />",
-              "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />"
-            ]) {
-              if (!xml.includes(perm)) xml = xml.replace("</manifest>", "    " + perm + "\n</manifest>");
-            }
-            if (!xml.includes("android:usesCleartextTraffic")) {
-              xml = xml.replace("<application", "<application\n        android:usesCleartextTraffic=\"true\"");
-            }
-            fs.writeFileSync(p, xml, "utf8");
-          '
 
       - name: Render Remory R app icons from SVG
         shell: bash
@@ -79,6 +71,43 @@ jobs:
 
       - name: Sync Capacitor assets
         run: npx cap sync android
+
+      - name: Patch AndroidManifest & switch all Gradle repos to Google Maven mirror
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            for (const perm of [
+              "<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />",
+              "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />"
+            ]) {
+              if (!xml.includes(perm)) xml = xml.replace("</manifest>", "    " + perm + "\n</manifest>");
+            }
+            if (!xml.includes("android:usesCleartextTraffic")) {
+              xml = xml.replace("<application", "<application\n        android:usesCleartextTraffic=\"true\"");
+            }
+            fs.writeFileSync(p, xml, "utf8");
+
+            const mirror = "maven { url \"https://maven-central.storage-download.googleapis.com/maven2/\" }";
+            const gradleFiles = [
+              "android/build.gradle",
+              "android/app/build.gradle",
+              "android/settings.gradle",
+              "android/capacitor-cordova-android-plugins/build.gradle",
+              "node_modules/@capacitor/android/capacitor/build.gradle"
+            ];
+            for (const gf of gradleFiles) {
+              if (fs.existsSync(gf)) {
+                const content = fs.readFileSync(gf, "utf8");
+                const updated = content.replace(/mavenCentral\(\)/g, mirror);
+                if (updated !== content) {
+                  fs.writeFileSync(gf, updated, "utf8");
+                  console.log("Switched mavenCentral to Google mirror in:", gf);
+                }
+              }
+            }
+          '
 
       - name: Build Debug APK with Gradle
         run: |
