@@ -16,6 +16,9 @@ interface PersistedStudySessionItem {
   isNew: boolean;
   kind: QueueItemKind;
   attempt: number;
+  passCount?: number;
+  requiredPasses?: number;
+  missCount?: number;
 }
 
 interface PersistedStudySession {
@@ -110,6 +113,9 @@ export function saveStudySessionCheckpoint(params: {
       isNew: item.isNew,
       kind: item.kind,
       attempt: item.attempt,
+      passCount: item.passCount,
+      requiredPasses: item.requiredPasses,
+      missCount: item.missCount,
     })),
     updatedAt: Date.now(),
   };
@@ -153,6 +159,9 @@ export function loadStudySessionCheckpoint(params: {
       isNew: item.isNew,
       kind: item.kind,
       attempt: item.attempt,
+      passCount: item.passCount,
+      requiredPasses: item.requiredPasses,
+      missCount: item.missCount,
     });
   });
 

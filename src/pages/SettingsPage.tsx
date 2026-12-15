@@ -348,103 +348,184 @@ export function SettingsPage() {
 
         <p className="text-xs text-slate-500 dark:text-slate-400">{activePreset.description}</p>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="space-y-1">
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              API Base URL（OpenAI 兼容格式）
-            </span>
-            <input
-              type="url"
-              value={settings.ai.baseUrl}
-              onChange={(e) => updateAiConfig({ baseUrl: e.target.value })}
-              placeholder="https://api.deepseek.com/v1"
-              className="input-field font-mono text-xs"
-            />
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              模型名称（Model ID）
-            </span>
-            <input
-              type="text"
-              value={settings.ai.model}
-              onChange={(e) => updateAiConfig({ model: e.target.value })}
-              placeholder="deepseek-chat"
-              className="input-field font-mono text-xs"
-            />
-            {activePreset.suggestedModels.length > 0 && (
-              <div className="flex flex-wrap gap-1 pt-1">
-                {activePreset.suggestedModels.map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => updateAiConfig({ model: m })}
-                    className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600 hover:bg-brand-100 hover:text-brand-700 dark:bg-slate-800 dark:text-slate-300"
-                  >
-                    {m}
-                  </button>
-                ))}
+        {settings.ai.providerId === 'builtin_free' ? (
+          <div className="space-y-3 rounded-2xl bg-[#F5F5F7]/80 p-4 dark:bg-[#2C2C2E]/60">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-semibold text-[#1D1D1F] dark:text-white">
+                免填 Key · 已启用内置免费 AI（Cloudflare Workers AI）
               </div>
-            )}
-          </label>
-        </div>
+              <span className="rounded-full bg-[#34C759]/15 px-2.5 py-0.5 text-[10.5px] font-medium text-[#1E7E34] dark:bg-[#30D158]/20 dark:text-[#30D158]">
+                免费额度 · 免 VPN
+              </span>
+            </div>
 
-        <label className="block space-y-1">
-          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-            API Key
-          </span>
-          <div className="relative">
-            <input
-              type={showApiKey ? 'text' : 'password'}
-              value={settings.ai.apiKey}
-              onChange={(e) => updateAiConfig({ apiKey: e.target.value })}
-              placeholder={activePreset.keyHint}
-              className="input-field pr-10 font-mono text-xs"
-            />
-            <button
-              type="button"
-              onClick={() => setShowApiKey((v) => !v)}
-              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
-              title="显示/隐藏密钥"
-            >
-              {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D]">
+                模型档位选择
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {[
+                  {
+                    id: 'auto',
+                    title: '智能自动（推荐）',
+                    desc: '优先 70B 高质量，自动回落省流模型',
+                  },
+                  {
+                    id: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+                    title: 'Llama 3.3 70B',
+                    desc: '英文短文与批改更地道细腻',
+                  },
+                  {
+                    id: '@cf/meta/llama-3.1-8b-instruct-fp8',
+                    title: 'Llama 3.1 8B',
+                    desc: '极速响应，免费额度极省',
+                  },
+                ].map((opt) => {
+                  const active = (settings.ai.model || 'auto') === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => updateAiConfig({ model: opt.id })}
+                      className={`rounded-xl border p-2.5 text-left transition ${
+                        active
+                          ? 'border-[#0071E3] bg-[#0071E3]/[0.08] text-[#1D1D1F] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15 dark:text-white'
+                          : 'border-black/[0.06] bg-white text-[#6E6E73] hover:text-[#1D1D1F] dark:border-white/[0.08] dark:bg-[#1C1C1E] dark:text-[#98989D]'
+                      }`}
+                    >
+                      <div className="text-xs font-semibold">{opt.title}</div>
+                      <div className="mt-0.5 text-[10.5px] opacity-80">{opt.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span className="text-[11px] text-[#86868B]">
+                每日免费 10,000 Neurons（UTC 0 点重置，绝不扣费）；也可随时点击上方卡片切回自己的 Gemini / DeepSeek Key。
+              </span>
+              <button
+                type="button"
+                disabled={testingAi}
+                onClick={() => void handleTestAi()}
+                className="btn-primary px-4 py-2 text-xs"
+              >
+                {testingAi ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    正在测试连通性…
+                  </>
+                ) : (
+                  <>
+                    <Wifi className="h-3.5 w-3.5" />
+                    测试免费 AI 连通性
+                  </>
+                )}
+              </button>
+            </div>
           </div>
-        </label>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="space-y-1">
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  API Base URL（OpenAI 兼容格式）
+                </span>
+                <input
+                  type="url"
+                  value={settings.ai.baseUrl}
+                  onChange={(e) => updateAiConfig({ baseUrl: e.target.value })}
+                  placeholder="https://api.deepseek.com/v1"
+                  className="input-field font-mono text-xs"
+                />
+              </label>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-            <input
-              type="checkbox"
-              checked={settings.ai.useProxy}
-              onChange={(e) => updateAiConfig({ useProxy: e.target.checked })}
-              className="rounded border-slate-300 text-brand-600"
-            />
-            <span>
-              启用内置无状态防跨域代理（<code>/api/ai-proxy</code>，推荐在 Vercel / Cloudflare / 本地开发开启）
-            </span>
-          </label>
+              <label className="space-y-1">
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  模型名称（Model ID）
+                </span>
+                <input
+                  type="text"
+                  value={settings.ai.model}
+                  onChange={(e) => updateAiConfig({ model: e.target.value })}
+                  placeholder="deepseek-chat"
+                  className="input-field font-mono text-xs"
+                />
+                {activePreset.suggestedModels.length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {activePreset.suggestedModels.map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => updateAiConfig({ model: m })}
+                        className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600 hover:bg-brand-100 hover:text-brand-700 dark:bg-slate-800 dark:text-slate-300"
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </label>
+            </div>
 
-          <button
-            type="button"
-            disabled={testingAi}
-            onClick={() => void handleTestAi()}
-            className="btn-primary px-4 py-2 text-xs"
-          >
-            {testingAi ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                正在测试连通性…
-              </>
-            ) : (
-              <>
-                <Wifi className="h-3.5 w-3.5" />
-                测试连接与 JSON 输出
-              </>
-            )}
-          </button>
-        </div>
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                API Key
+              </span>
+              <div className="relative">
+                <input
+                  type={showApiKey ? 'text' : 'password'}
+                  value={settings.ai.apiKey}
+                  onChange={(e) => updateAiConfig({ apiKey: e.target.value })}
+                  placeholder={activePreset.keyHint}
+                  className="input-field pr-10 font-mono text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowApiKey((v) => !v)}
+                  className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                  title="显示/隐藏密钥"
+                >
+                  {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </label>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={settings.ai.useProxy}
+                  onChange={(e) => updateAiConfig({ useProxy: e.target.checked })}
+                  className="rounded border-slate-300 text-brand-600"
+                />
+                <span>
+                  启用内置无状态防跨域代理（<code>/api/ai-proxy</code>，推荐在 Vercel / Cloudflare / 本地开发开启）
+                </span>
+              </label>
+
+              <button
+                type="button"
+                disabled={testingAi}
+                onClick={() => void handleTestAi()}
+                className="btn-primary px-4 py-2 text-xs"
+              >
+                {testingAi ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    正在测试连通性…
+                  </>
+                ) : (
+                  <>
+                    <Wifi className="h-3.5 w-3.5" />
+                    测试连接与 JSON 输出
+                  </>
+                )}
+              </button>
+            </div>
+          </>
+        )}
 
         {testResult && (
           <div

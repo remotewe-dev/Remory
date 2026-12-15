@@ -8,6 +8,12 @@ export interface StudyQueueItem {
   isNew: boolean;
   kind: QueueItemKind;
   attempt: number;
+  /** Number of correct reinforcement passes earned so far for this word in this session */
+  passCount?: number;
+  /** Total correct reinforcement passes required (2 for 不认识, 1 for 模糊) */
+  requiredPasses?: number;
+  /** Cumulative misses on the current quiz stage */
+  missCount?: number;
 }
 
 export function createInitialStudyQueue(
@@ -66,9 +72,11 @@ export function createInitialStudyQueue(
 }
 
 /**
- * Advances the study queue after rating a recall card.
- * In scientific mode, words rated Again (1) or Hard (2) get re-inserted 2-3 steps later
- * as an active quiz (multiple choice or spelling) until answered correctly.
+ * Advances the study queue after rating an initial recall card.
+ * In scientific mode:
+ * - Rating 1 (不认识): requires 2 passes -> Stage 1 choice (1/2) then Stage 2 spelling (2/2)
+ * - Rating 2 (模糊): requires 1 pass -> spelling (1/1)
+ * - Rating 3/4 (认识/熟悉): mastered immediately for this session
  */
 export function advanceQueueAfterCardRating(params: {
   queue: StudyQueueItem[];
@@ -88,6 +96,7 @@ export function advanceQueueAfterCardRating(params: {
 
   const nextQueue = [...queue];
   const quizKind: QueueItemKind = rating === 1 ? 'quiz_choice' : 'quiz_spelling';
+  const requiredPasses = rating === 1 ? 2 : 1;
   const offset = Math.min(3, nextQueue.length - currentIndex);
   const insertAt = Math.min(nextQueue.length, currentIndex + Math.max(1, offset));
 
@@ -97,13 +106,88 @@ export function advanceQueueAfterCardRating(params: {
     isNew: current.isNew,
     kind: quizKind,
     attempt: current.attempt + 1,
+    passCount: 0,
+    requiredPasses,
+    missCount: 0,
   });
 
   return nextQueue;
 }
 
+export interface QuizPassResult {
+  queue: StudyQueueItem[];
+  wordMasteredThisSession: boolean;
+  passCount: number;
+  requiredPasses: number;
+}
+
 /**
- * If the user misses a reinforcement quiz, re-insert one more time shortly after.
+ * Called when a user answers a reinforcement quiz correctly.
+ * - Cleans up any redundant retry of the same stage queued ahead.
+ * - If more passes are still required (e.g. 不认识 1/2), schedules Stage 2 (spelling) 2-3 cards ahead.
+ * - If required passes are reached (1/1 or 2/2), marks the word mastered for this session.
+ */
+export function advanceQueueAfterQuizPass(
+  queue: StudyQueueItem[],
+  currentIndex: number
+): QuizPassResult {
+  const current = queue[currentIndex];
+  if (!current) {
+    return { queue, wordMasteredThisSession: true, passCount: 1, requiredPasses: 1 };
+  }
+
+  const requiredPasses = current.requiredPasses ?? 1;
+  const nextPassCount = (current.passCount ?? 0) + 1;
+
+  // Remove any pending duplicate retry of this exact stage ahead in the queue
+  const nextQueue = queue.filter(
+    (item, idx) =>
+      idx <= currentIndex ||
+      !(item.word.wordKey === current.word.wordKey && item.kind === current.kind)
+  );
+
+  if (nextPassCount >= requiredPasses) {
+    return {
+      queue: nextQueue,
+      wordMasteredThisSession: true,
+      passCount: nextPassCount,
+      requiredPasses,
+    };
+  }
+
+  // Schedule next progressive stage (Stage 2: spelling recall) 2-3 cards ahead
+  const nextKind: QueueItemKind = 'quiz_spelling';
+  const alreadyHasNextStage = nextQueue
+    .slice(currentIndex + 1)
+    .some((item) => item.word.wordKey === current.word.wordKey && item.kind === nextKind);
+
+  if (!alreadyHasNextStage) {
+    const remainingAhead = nextQueue.length - 1 - currentIndex;
+    const offset = remainingAhead >= 3 ? 3 : Math.max(1, remainingAhead + 1);
+    const insertAt = Math.min(nextQueue.length, currentIndex + offset);
+    nextQueue.splice(insertAt, 0, {
+      uid: `stage2-${current.word.wordKey}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      word: current.word,
+      isNew: current.isNew,
+      kind: nextKind,
+      attempt: current.attempt + 1,
+      passCount: nextPassCount,
+      requiredPasses,
+      missCount: 0,
+    });
+  }
+
+  return {
+    queue: nextQueue,
+    wordMasteredThisSession: false,
+    passCount: nextPassCount,
+    requiredPasses,
+  };
+}
+
+/**
+ * If the user misses a reinforcement quiz, re-insert at most ONE pending retry
+ * 2-3 cards ahead (deduplicated, preserving already-earned passCount).
  */
 export function reinsertFailedQuiz(
   queue: StudyQueueItem[],
@@ -111,14 +195,40 @@ export function reinsertFailedQuiz(
 ): StudyQueueItem[] {
   const current = queue[currentIndex];
   if (!current) return queue;
+
+  // Prevent stacking duplicate copies of the exact same word/quiz in the remaining queue
+  const alreadyQueuedAhead = queue
+    .slice(currentIndex + 1)
+    .some((item) => item.word.wordKey === current.word.wordKey && item.kind === current.kind);
+  if (alreadyQueuedAhead) {
+    return queue;
+  }
+
   const nextQueue = [...queue];
-  const insertAt = Math.min(nextQueue.length, currentIndex + 2);
+  const remainingAhead = nextQueue.length - 1 - currentIndex;
+  const offset = remainingAhead >= 3 ? 3 : Math.max(1, remainingAhead + 1);
+  const insertAt = Math.min(nextQueue.length, currentIndex + offset);
   nextQueue.splice(insertAt, 0, {
     ...current,
-    uid: `retry-${current.word.wordKey}-${Date.now()}`,
+    uid: `retry-${current.word.wordKey}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     attempt: current.attempt + 1,
+    missCount: (current.missCount ?? 0) + 1,
   });
   return nextQueue;
+}
+
+/**
+ * Removes any pending retries of the current tough word from the remaining queue
+ * when the user chooses "先标记薄弱，明天再战".
+ */
+export function removeRemainingRetriesForWord(
+  queue: StudyQueueItem[],
+  currentIndex: number,
+  wordKey: string
+): StudyQueueItem[] {
+  return queue.filter(
+    (item, idx) => idx <= currentIndex || item.word.wordKey !== wordKey
+  );
 }
 
 export interface QuizChoiceOption {

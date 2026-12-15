@@ -23,7 +23,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { sendAiSpeakingTurn, startAiSpeakingSession } from '../ai/client';
+import { isAiConfigured, sendAiSpeakingTurn, startAiSpeakingSession } from '../ai/client';
 import {
   createDemoSpeakingSession,
   generateDemoSpeakingReply,
@@ -223,8 +223,8 @@ export function SpeakingPage() {
     unlockAudioPlayback();
     stopAllAudio();
 
-    if (!settings.ai.apiKey.trim()) {
-      showToast('尚未配置 API Key，可先点「体验 Demo 对话」或去设置填写 Key', 'error');
+    if (!isAiConfigured(settings.ai)) {
+      showToast('尚未配置模型，可先在设置切换「内置免费 AI」或点「体验 Demo 对话」', 'error');
       return;
     }
 
@@ -377,7 +377,7 @@ export function SpeakingPage() {
         hints: SpeakingMessage['hints'];
       };
 
-      if (activeSession.isDemo || !settings.ai.apiKey.trim()) {
+      if (activeSession.isDemo || !isAiConfigured(settings.ai)) {
         const userTurns = optimisticSession.messages.filter((m) => m.role === 'user').length;
         result = generateDemoSpeakingReply(userTurns, userText);
       } else {

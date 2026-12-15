@@ -295,6 +295,7 @@ export type ReviewCapMode = 'ratio' | 'custom';
 export type Accent = 'us' | 'uk';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type AiProviderId =
+  | 'builtin_free'
   | 'deepseek'
   | 'qwen'
   | 'gemini'

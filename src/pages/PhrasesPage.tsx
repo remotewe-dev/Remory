@@ -28,7 +28,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { enrichImportedPhraseItems, generateAiPhraseUnit } from '../ai/client';
+import { enrichImportedPhraseItems, generateAiPhraseUnit, isAiConfigured } from '../ai/client';
 import { ClickableText } from '../components/WordLookup';
 import {
   deleteCustomPhraseUnit,
@@ -392,8 +392,8 @@ export function PhrasesPage() {
 
   // Expansion: AI continue next unit OR custom topic
   const handleGenerateAiUnit = async (customTopic?: string) => {
-    if (!settings.ai.apiKey.trim()) {
-      showToast('请先在「系统设置」中填写大模型 API Key 再使用 AI 扩课', 'error');
+    if (!isAiConfigured(settings.ai)) {
+      showToast('请先在「系统设置」中启用内置免费 AI 或填写 API Key 再使用 AI 扩课', 'error');
       return;
     }
     setGeneratingUnit(true);
@@ -462,8 +462,8 @@ export function PhrasesPage() {
   };
 
   const handleEnrichCustomUnit = async (unit: PhraseUnit) => {
-    if (!settings.ai.apiKey.trim()) {
-      showToast('请先在「系统设置」中配置大模型 API Key', 'error');
+    if (!isAiConfigured(settings.ai)) {
+      showToast('请先在「系统设置」中启用内置免费 AI 或配置 API Key', 'error');
       return;
     }
     setEnrichingUnitId(unit.id);

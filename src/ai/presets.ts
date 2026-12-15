@@ -13,6 +13,21 @@ export interface AiProviderPreset {
 
 export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
   {
+    id: 'builtin_free',
+    name: '内置免费 AI',
+    badge: '免填 Key · 推荐',
+    baseUrl: '/api/ai-free',
+    defaultModel: 'auto',
+    suggestedModels: [
+      'auto',
+      '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      '@cf/meta/llama-3.1-8b-instruct-fp8',
+    ],
+    description:
+      '由你的 Cloudflare Workers AI 原生免费驱动（每日 10,000 免费额度、免 VPN、免填 API Key，开箱即用）。也可在 Cloudflare 后台添加机密变量自动优先走你的 Gemini Key。',
+    keyHint: '无需填写 API Key',
+  },
+  {
     id: 'deepseek',
     name: 'DeepSeek',
     badge: '高性价比推荐',

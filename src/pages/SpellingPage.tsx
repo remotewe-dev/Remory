@@ -15,7 +15,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
-import { enrichWordBatch } from '../ai/client';
+import { enrichWordBatch, isAiConfigured } from '../ai/client';
 import { ClickableText } from '../components/WordLookup';
 import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
@@ -275,8 +275,8 @@ export function SpellingPage() {
   });
 
   const handleEnrichMissingSentences = async () => {
-    if (!settings.ai.apiKey.trim()) {
-      showToast('请先在「设置与模型」中配置大模型 API Key', 'error');
+    if (!isAiConfigured(settings.ai)) {
+      showToast('请先在「系统设置」中启用内置免费 AI 或配置 API Key', 'error');
       return;
     }
     if (missingExampleWords.length === 0) return;

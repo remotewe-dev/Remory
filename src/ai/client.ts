@@ -44,6 +44,13 @@ interface OpenAiChatResponse {
   };
 }
 
+const DEFAULT_NATIVE_FREE_AI_ENDPOINT = 'https://remory.dpdns.org/api/ai-free';
+
+export function isAiConfigured(config?: AiConfig): boolean {
+  if (!config) return false;
+  return config.providerId === 'builtin_free' || Boolean(config.apiKey.trim());
+}
+
 function buildChatEndpoint(baseUrl: string): string {
   const trimmed = baseUrl.trim().replace(/\/+$/, '');
   if (!trimmed) {
@@ -60,32 +67,44 @@ export async function callLlmChat(
   messages: ChatMessage[],
   options: { temperature?: number; maxTokens?: number } = {}
 ): Promise<string> {
-  if (!config.apiKey.trim()) {
-    throw new Error('尚未配置 API Key，请前往「设置」页填入你的大模型密钥。');
+  const isBuiltInFree = config.providerId === 'builtin_free';
+
+  if (!isBuiltInFree && !config.apiKey.trim()) {
+    throw new Error('尚未配置 API Key，可切换到「内置免费 AI」或在设置页填入你的大模型密钥。');
   }
-  if (!config.model.trim()) {
+  if (!isBuiltInFree && !config.model.trim()) {
     throw new Error('尚未填写模型名称（Model ID），请在「设置」页补充。');
   }
 
-  const endpoint = buildChatEndpoint(config.baseUrl);
   const payload = {
-    model: config.model.trim(),
+    model: config.model.trim() || (isBuiltInFree ? 'auto' : ''),
     messages,
     temperature: options.temperature ?? config.temperature ?? 0.7,
     ...(options.maxTokens ? { max_tokens: options.maxTokens } : {}),
   };
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${config.apiKey.trim()}`,
-  };
-
-  if (endpoint.includes('openrouter.ai')) {
-    headers['HTTP-Referer'] = typeof window !== 'undefined' ? window.location.origin : 'https://remory.app';
-    headers['X-Title'] = 'Remory';
-  }
-
   const doFetch = async (): Promise<SimpleFetchResponse> => {
+    if (isBuiltInFree) {
+      const freeEndpoint = isNativeApp() ? DEFAULT_NATIVE_FREE_AI_ENDPOINT : '/api/ai-free';
+      return nativeAwareFetch(freeEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    }
+
+    const endpoint = buildChatEndpoint(config.baseUrl);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${config.apiKey.trim()}`,
+    };
+
+    if (endpoint.includes('openrouter.ai')) {
+      headers['HTTP-Referer'] =
+        typeof window !== 'undefined' ? window.location.origin : 'https://remory.app';
+      headers['X-Title'] = 'Remory';
+    }
+
     if (isNativeApp()) {
       return nativeAwareFetch(endpoint, {
         method: 'POST',

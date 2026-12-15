@@ -13,7 +13,7 @@ import {
   Upload,
   Volume2,
 } from 'lucide-react';
-import { enrichWordBatch, generateTopicWordbook } from '../ai/client';
+import { enrichWordBatch, generateTopicWordbook, isAiConfigured } from '../ai/client';
 import {
   CLOUD_WORDBOOK_CATALOG,
   downloadAndInstallCloudWordbook,
@@ -203,8 +203,8 @@ export function WordbooksPage() {
     setImporting(true);
     try {
       if (enrichOnImport) {
-        if (!settings.ai.apiKey.trim()) {
-          showToast('开启 AI 自动补全需要先在「设置」中配置 API Key', 'error');
+        if (!isAiConfigured(settings.ai)) {
+          showToast('开启 AI 自动补全需要先在「设置」中启用内置免费 AI 或配置 API Key', 'error');
           setImporting(false);
           return;
         }
@@ -242,8 +242,8 @@ export function WordbooksPage() {
   };
 
   const handleAiGenerateWordbook = async () => {
-    if (!settings.ai.apiKey.trim()) {
-      showToast('请先在「设置」中配置大模型 API Key', 'error');
+    if (!isAiConfigured(settings.ai)) {
+      showToast('请先在「设置」中启用内置免费 AI 或配置 API Key', 'error');
       return;
     }
     if (!aiTopic.trim()) {

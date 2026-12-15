@@ -23,7 +23,11 @@ import {
 import { ClickableText } from '../components/WordLookup';
 import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
-import { recordReinforcementPass, recordWordReview } from '../db/studyActions';
+import {
+  recordReinforcementPass,
+  recordWeaknessFromDrills,
+  recordWordReview,
+} from '../db/studyActions';
 import {
   playSentenceAudio,
   playWordAudio,
@@ -34,9 +38,11 @@ import {
 import { buildDailyStudyPlan, createEmptyCard, previewRatings } from '../engine/fsrs';
 import {
   advanceQueueAfterCardRating,
+  advanceQueueAfterQuizPass,
   buildMultipleChoiceOptions,
   createInitialStudyQueue,
   reinsertFailedQuiz,
+  removeRemainingRetriesForWord,
   type QuizChoiceOption,
   type StudyQueueItem,
 } from '../engine/sessionQueue';
@@ -46,7 +52,7 @@ import {
   saveStudySessionCheckpoint,
   type StudySessionMatchCriteria,
 } from '../engine/studySessionStorage';
-import { enrichSingleWordMnemonic } from '../ai/client';
+import { enrichSingleWordMnemonic, isAiConfigured } from '../ai/client';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type { FsrsRating, StudyMixMode, UserWordProgress, WordItem } from '../types';
 import { formatIntervalZh, getLocalDateKey } from '../utils/date';
@@ -434,12 +440,14 @@ export function StudyPage() {
   }, [currentItem, revealed, pendingRating, handlePlayWord, handleRateCard, handleFrontRatingClick]);
 
   const handleSelectChoice = (opt: QuizChoiceOption) => {
-    if (selectedChoice !== null) return;
+    if (selectedChoice !== null || !currentItem) return;
     unlockAudioPlayback();
     setSelectedChoice(opt.wordKey);
     if (opt.isCorrect) {
-      setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
-      if (currentItem) {
+      const passRes = advanceQueueAfterQuizPass(queueRef.current, currentIndex);
+      setQueue(passRes.queue);
+      if (passRes.wordMasteredThisSession) {
+        setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
         void recordReinforcementPass(currentItem.word.wordKey).then((updated) => {
           if (updated) {
             setProgressMap((prev) => {
@@ -451,7 +459,7 @@ export function StudyPage() {
         });
       }
       clearAutoAdvanceTimer();
-      autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 650);
+      autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 800);
     } else {
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
     }
@@ -467,24 +475,30 @@ export function StudyPage() {
 
   const handleCheckSpelling = (e: FormEvent) => {
     e.preventDefault();
-    if (!currentItem) return;
+    if (!currentItem || spellingFeedback === 'correct') return;
+    const actual = spellingInput.trim().toLowerCase();
+    if (!actual) return;
+
     unlockAudioPlayback();
     const expected = currentItem.word.word.trim().toLowerCase();
-    const actual = spellingInput.trim().toLowerCase();
     if (actual === expected) {
       setSpellingFeedback('correct');
-      setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
-      void recordReinforcementPass(currentItem.word.wordKey).then((updated) => {
-        if (updated) {
-          setProgressMap((prev) => {
-            const next = new Map(prev);
-            next.set(updated.wordKey, updated);
-            return next;
-          });
-        }
-      });
+      const passRes = advanceQueueAfterQuizPass(queueRef.current, currentIndex);
+      setQueue(passRes.queue);
+      if (passRes.wordMasteredThisSession) {
+        setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
+        void recordReinforcementPass(currentItem.word.wordKey).then((updated) => {
+          if (updated) {
+            setProgressMap((prev) => {
+              const next = new Map(prev);
+              next.set(updated.wordKey, updated);
+              return next;
+            });
+          }
+        });
+      }
       clearAutoAdvanceTimer();
-      autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 700);
+      autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 800);
     } else {
       setSpellingFeedback('wrong');
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
@@ -499,10 +513,19 @@ export function StudyPage() {
     handlePlayWord();
   };
 
+  const handleDeferToughWord = () => {
+    if (!currentItem) return;
+    const wordKey = currentItem.word.wordKey;
+    setQueue((prev) => removeRemainingRetriesForWord(prev, currentIndex, wordKey));
+    void recordWeaknessFromDrills([wordKey]);
+    showToast('已标记为薄弱词，明天会重点安排复习', 'info');
+    advanceCleanly();
+  };
+
   const handleAiEnrichWord = async () => {
     if (!currentItem) return;
-    if (!settings.ai.apiKey) {
-      showToast('请先在「设置」中填入模型 API Key', 'error');
+    if (!isAiConfigured(settings.ai)) {
+      showToast('请先在「设置」中启用内置免费 AI 或填入模型 API Key', 'error');
       return;
     }
     setEnrichingMnemonic(true);
@@ -963,9 +986,11 @@ export function StudyPage() {
                           >
                             {pendingRating === 1
                               ? settings.studyMode === 'scientific'
-                                ? '记住了，下一个（稍后再强化）'
+                                ? '记住了，下一个（本轮需过关 2 次）'
                                 : '记住了，下一个'
-                              : '看清楚了，下一个'}
+                              : settings.studyMode === 'scientific'
+                                ? '看清楚了，下一个（本轮需过关 1 次）'
+                                : '看清楚了，下一个'}
                             <ArrowRight className="h-4 w-4" />
                           </button>
                         )}
@@ -1011,62 +1036,92 @@ export function StudyPage() {
       )}
 
       {/* Mode 2: Choice Reinforcement */}
-      {currentItem.kind === 'quiz_choice' && (
-        <div key={currentItem.uid} className="surface-card animate-fade-up p-6 sm:p-8">
-          <div className="text-center">
-            <span className="inline-block rounded-md bg-paper-100 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-              本轮强化 · 选择释义
-            </span>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight">{currentItem.word.word}</h2>
-            <button
-              type="button"
-              onClick={handlePlayWord}
-              className="mt-2 inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              朗读
-            </button>
-          </div>
-
-          <div className="mt-6 space-y-2">
-            {choiceOptions.map((opt) => {
-              const isSelected = selectedChoice === opt.wordKey;
-              let cls =
-                'border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-[#141416] dark:hover:border-neutral-600';
-              if (selectedChoice !== null) {
-                if (opt.isCorrect) {
-                  cls =
-                    'border-emerald-500 bg-emerald-50/70 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200';
-                } else if (isSelected) {
-                  cls =
-                    'border-rose-500 bg-rose-50/70 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200';
-                }
-              }
-              return (
-                <button
-                  key={opt.wordKey}
-                  type="button"
-                  onClick={() => handleSelectChoice(opt)}
-                  className={`w-full rounded-xl border p-3.5 text-left text-sm font-medium transition ${cls}`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-
-            {selectedChoice === null && (
+      {currentItem.kind === 'quiz_choice' && (() => {
+        const required = currentItem.requiredPasses ?? 2;
+        const basePassed = currentItem.passCount ?? 0;
+        const choiceIsCorrect =
+          selectedChoice !== null &&
+          Boolean(choiceOptions.find((o) => o.wordKey === selectedChoice)?.isCorrect);
+        const displayPassed = Math.min(required, basePassed + (choiceIsCorrect ? 1 : 0));
+        const canDefer = (currentItem.missCount ?? 0) >= 2;
+        return (
+          <div key={currentItem.uid} className="surface-card animate-fade-up p-6 sm:p-8">
+            <div className="text-center">
+              <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] px-3 py-1 text-[11px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]">
+                <span>{required >= 2 ? '第 1 关 · 选择释义' : '本轮强化 · 选择释义'}</span>
+                <span className="inline-flex items-center gap-1" aria-label={`过关进度 ${displayPassed}/${required}`}>
+                  {Array.from({ length: required }).map((_, idx) => (
+                    <span
+                      key={idx}
+                      className={`h-2 w-2 rounded-full transition-colors ${
+                        idx < displayPassed
+                          ? 'bg-[#34C759] dark:bg-[#30D158]'
+                          : 'bg-black/[0.15] dark:bg-white/[0.22]'
+                      }`}
+                    />
+                  ))}
+                </span>
+                <span className="font-mono text-[10.5px] tabular-nums">
+                  {displayPassed}/{required}
+                </span>
+              </div>
+              <h2 className="mt-4 text-3xl font-bold tracking-tight">{currentItem.word.word}</h2>
               <button
                 type="button"
-                onClick={handleChoiceUnknown}
-                className="w-full rounded-xl border border-dashed border-black/[0.12] bg-black/[0.02] p-3 text-center text-xs font-medium text-[#86868B] transition hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/[0.05] hover:text-[#D70015] dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-[#98989D] dark:hover:border-[#FF453A]/40 dark:hover:text-[#FF6961]"
+                onClick={handlePlayWord}
+                className="mt-2 inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
               >
-                不认识 · 查看正确释义
+                <Volume2 className="h-3.5 w-3.5" />
+                朗读
               </button>
-            )}
-          </div>
+            </div>
 
-          {selectedChoice !== null &&
-            !choiceOptions.find((o) => o.wordKey === selectedChoice)?.isCorrect && (
+            <div className="mt-6 space-y-2">
+              {choiceOptions.map((opt) => {
+                const isSelected = selectedChoice === opt.wordKey;
+                let cls =
+                  'border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-[#141416] dark:hover:border-neutral-600';
+                if (selectedChoice !== null) {
+                  if (opt.isCorrect) {
+                    cls =
+                      'border-emerald-500 bg-emerald-50/70 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200';
+                  } else if (isSelected) {
+                    cls =
+                      'border-rose-500 bg-rose-50/70 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200';
+                  }
+                }
+                return (
+                  <button
+                    key={opt.wordKey}
+                    type="button"
+                    onClick={() => handleSelectChoice(opt)}
+                    className={`w-full rounded-xl border p-3.5 text-left text-sm font-medium transition ${cls}`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+
+              {selectedChoice === null && (
+                <button
+                  type="button"
+                  onClick={handleChoiceUnknown}
+                  className="w-full rounded-xl border border-dashed border-black/[0.12] bg-black/[0.02] p-3 text-center text-xs font-medium text-[#86868B] transition hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/[0.05] hover:text-[#D70015] dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-[#98989D] dark:hover:border-[#FF453A]/40 dark:hover:text-[#FF6961]"
+                >
+                  不认识 · 查看正确释义
+                </button>
+              )}
+            </div>
+
+            {choiceIsCorrect && (
+              <div className="mt-4 rounded-xl bg-[#34C759]/10 px-4 py-2.5 text-center text-xs font-semibold text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]">
+                {displayPassed >= required
+                  ? '本轮已过关！'
+                  : `第 1 关通过（${displayPassed}/${required}）· 稍后拼写 1 次即过关`}
+              </div>
+            )}
+
+            {selectedChoice !== null && !choiceIsCorrect && (
               <div className="mt-4 space-y-3 rounded-xl bg-[#FF3B30]/[0.07] p-4 text-xs dark:bg-[#FF453A]/15">
                 {currentItem.word.examples[0] && (
                   <div className="rounded-lg bg-white/80 p-2.5 text-[#1D1D1F] dark:bg-[#1C1C1E]/80 dark:text-[#F5F5F7]">
@@ -1078,105 +1133,157 @@ export function StudyPage() {
                     )}
                   </div>
                 )}
-                <div className="flex items-center justify-between text-[#D70015] dark:text-[#FF6961]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[#D70015] dark:text-[#FF6961]">
                   <span>
                     {selectedChoice === '__unknown__'
-                      ? '没关系，已标绿正确释义并排入稍后再测。'
-                      : '选错了，已重新排入队列稍后再测一次。'}
+                      ? '没关系，已标绿正确释义，隔几词再考一次。'
+                      : '选错了，隔几词再考一次，答对即可过关。'}
                   </span>
-                  <button
-                    type="button"
-                    onClick={advanceCleanly}
-                    className="btn-primary px-4 py-1.5 text-xs"
-                  >
-                    记住了，继续 →
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {canDefer && (
+                      <button
+                        type="button"
+                        onClick={handleDeferToughWord}
+                        className="rounded-full px-2.5 py-1 text-[11px] font-medium text-[#86868B] hover:text-[#1D1D1F] hover:underline dark:hover:text-white"
+                      >
+                        先标记薄弱，明天再战
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={advanceCleanly}
+                      className="btn-primary px-4 py-1.5 text-xs"
+                    >
+                      记住了，继续 →
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
-        </div>
-      )}
+          </div>
+        );
+      })()}
 
       {/* Mode 3: Spelling Reinforcement */}
-      {currentItem.kind === 'quiz_spelling' && (
-        <div key={currentItem.uid} className="surface-card animate-fade-up p-6 sm:p-8">
-          <div className="text-center">
-            <span className="inline-block rounded-md bg-paper-100 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-              本轮强化 · 拼写回忆
-            </span>
-            <p className="mt-4 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
-              {currentItem.word.meanings
-                .map((m) => `${m.pos ? `${m.pos} ` : ''}${m.zh}`)
-                .join('；')}
-            </p>
-            <div className="mt-2 flex items-center justify-center gap-3 text-xs text-neutral-400">
-              <button
-                type="button"
-                onClick={handlePlayWord}
-                className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-paper-50 px-2.5 py-1 text-neutral-600 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
-              >
-                <Volume2 className="h-3.5 w-3.5" />
-                听发音
-              </button>
-              <span className="font-mono">
-                {currentItem.word.word[0]}
-                {'_'.repeat(Math.max(1, currentItem.word.word.length - 1))} ({currentItem.word.word.length})
-              </span>
+      {currentItem.kind === 'quiz_spelling' && (() => {
+        const required = currentItem.requiredPasses ?? 1;
+        const basePassed = currentItem.passCount ?? 0;
+        const displayPassed = Math.min(
+          required,
+          basePassed + (spellingFeedback === 'correct' ? 1 : 0)
+        );
+        const canDefer = (currentItem.missCount ?? 0) >= 2;
+        return (
+          <div key={currentItem.uid} className="surface-card animate-fade-up p-6 sm:p-8">
+            <div className="text-center">
+              <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] px-3 py-1 text-[11px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]">
+                <span>{required >= 2 ? '第 2 关 · 拼写过关' : '拼写过关'}</span>
+                <span className="inline-flex items-center gap-1" aria-label={`过关进度 ${displayPassed}/${required}`}>
+                  {Array.from({ length: required }).map((_, idx) => (
+                    <span
+                      key={idx}
+                      className={`h-2 w-2 rounded-full transition-colors ${
+                        idx < displayPassed
+                          ? 'bg-[#34C759] dark:bg-[#30D158]'
+                          : 'bg-black/[0.15] dark:bg-white/[0.22]'
+                      }`}
+                    />
+                  ))}
+                </span>
+                <span className="font-mono text-[10.5px] tabular-nums">
+                  {displayPassed}/{required}
+                </span>
+              </div>
+              <p className="mt-4 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                {currentItem.word.meanings
+                  .map((m) => `${m.pos ? `${m.pos} ` : ''}${m.zh}`)
+                  .join('；')}
+              </p>
+              <div className="mt-2 flex items-center justify-center gap-3 text-xs text-neutral-400">
+                <button
+                  type="button"
+                  onClick={handlePlayWord}
+                  className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-paper-50 px-2.5 py-1 text-neutral-600 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
+                >
+                  <Volume2 className="h-3.5 w-3.5" />
+                  听发音
+                </button>
+                <span className="font-mono">
+                  {currentItem.word.word[0]}
+                  {'_'.repeat(Math.max(1, currentItem.word.word.length - 1))} ({currentItem.word.word.length})
+                </span>
+              </div>
             </div>
+
+            <form onSubmit={handleCheckSpelling} className="mt-6 space-y-3">
+              <input
+                type="text"
+                autoFocus
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={spellingInput}
+                onChange={(e) => {
+                  setSpellingInput(e.target.value);
+                  if (spellingFeedback !== 'idle') setSpellingFeedback('idle');
+                }}
+                placeholder="输入完整拼写后回车…"
+                className="input-field py-3 text-center font-mono text-lg tracking-wide"
+              />
+              <div className="flex gap-2">
+                {spellingFeedback === 'idle' && (
+                  <button
+                    type="button"
+                    onClick={handleSpellingUnknown}
+                    className="btn-secondary shrink-0 px-4 py-2.5 text-xs"
+                  >
+                    不认识
+                  </button>
+                )}
+                <button type="submit" className="btn-primary flex-1 py-2.5">
+                  核对
+                </button>
+                {spellingFeedback === 'wrong' && (
+                  <button
+                    type="button"
+                    onClick={advanceCleanly}
+                    className="btn-secondary"
+                  >
+                    继续
+                  </button>
+                )}
+              </div>
+            </form>
+
+            {spellingFeedback === 'correct' && (
+              <div className="mt-3 rounded-xl bg-[#34C759]/10 px-4 py-2.5 text-center text-xs font-semibold text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]">
+                {displayPassed >= required
+                  ? '拼写正确 · 本轮已过关！'
+                  : `拼写正确（${displayPassed}/${required}）· 稍后再巩固 1 次`}
+              </div>
+            )}
+            {spellingFeedback === 'wrong' && (
+              <div className="mt-3 space-y-2 rounded-xl bg-[#FF3B30]/[0.07] p-3.5 text-center text-xs text-[#D70015] dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
+                <div>
+                  正确拼写：<strong className="font-mono text-sm">{currentItem.word.word}</strong>
+                </div>
+                <div className="text-[11px] opacity-85">
+                  可以直接重输一遍加深印象，或点「继续」隔几词再考一次。
+                </div>
+                {canDefer && (
+                  <button
+                    type="button"
+                    onClick={handleDeferToughWord}
+                    className="text-[11px] font-medium text-[#86868B] underline hover:text-[#1D1D1F] dark:hover:text-white"
+                  >
+                    太难了？先标记薄弱，明天再战
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-
-          <form onSubmit={handleCheckSpelling} className="mt-6 space-y-3">
-            <input
-              type="text"
-              autoFocus
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={spellingInput}
-              onChange={(e) => {
-                setSpellingInput(e.target.value);
-                if (spellingFeedback !== 'idle') setSpellingFeedback('idle');
-              }}
-              placeholder="输入完整拼写后回车…"
-              className="input-field py-3 text-center font-mono text-lg tracking-wide"
-            />
-            <div className="flex gap-2">
-              {spellingFeedback === 'idle' && (
-                <button
-                  type="button"
-                  onClick={handleSpellingUnknown}
-                  className="btn-secondary shrink-0 px-4 py-2.5 text-xs"
-                >
-                  不认识
-                </button>
-              )}
-              <button type="submit" className="btn-primary flex-1 py-2.5">
-                核对
-              </button>
-              {spellingFeedback === 'wrong' && (
-                <button
-                  type="button"
-                  onClick={advanceCleanly}
-                  className="btn-secondary"
-                >
-                  继续
-                </button>
-              )}
-            </div>
-          </form>
-
-          {spellingFeedback === 'correct' && (
-            <p className="mt-3 text-center text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-              拼写正确
-            </p>
-          )}
-          {spellingFeedback === 'wrong' && (
-            <div className="mt-3 rounded-xl bg-rose-50/70 p-3 text-center text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
-              正确拼写：<strong className="font-mono text-sm">{currentItem.word.word}</strong>
-            </div>
-          )}
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

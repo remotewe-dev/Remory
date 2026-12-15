@@ -4,7 +4,8 @@
 // 3. /api/dict-lookup       -> fast free English-Chinese word lookup with phonetics
 // 4. /api/tts               -> reliable multi-source MP3 pronunciation stream (EN/ZH, Range-aware)
 // 5. /api/sync              -> E2E-encrypted cross-device sync backed by Cloudflare KV (SYNC_KV)
-// 6. All other routes       -> static SPA assets in ./dist
+// 6. /api/ai-free           -> Built-in free AI (optional Secret key -> Cloudflare Workers AI env.AI)
+// 7. All other routes       -> static SPA assets in ./dist
 
 interface KvNamespaceLike {
   get(key: string, type?: 'text'): Promise<string | null>;
@@ -12,11 +13,19 @@ interface KvNamespaceLike {
   delete(key: string): Promise<void>;
 }
 
+interface WorkersAiLike {
+  run(model: string, inputs: Record<string, unknown>): Promise<unknown>;
+}
+
 interface WorkerEnv {
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
   SYNC_KV?: KvNamespaceLike;
+  AI?: WorkersAiLike;
+  DEFAULT_AI_API_KEY?: string;
+  DEFAULT_AI_BASE_URL?: string;
+  DEFAULT_AI_MODEL?: string;
 }
 
 const PRIVATE_HOST_PATTERNS = [
@@ -625,11 +634,209 @@ async function handleCloudSync(request: Request, env: WorkerEnv): Promise<Respon
   });
 }
 
+const WORKERS_AI_ALLOWED_MODELS = [
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/meta/llama-3.1-8b-instruct-fp8',
+  '@cf/meta/llama-3.1-8b-instruct',
+  '@cf/google/gemma-3-12b-it',
+] as const;
+
+const WORKERS_AI_DEFAULT_CASCADE = [
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/meta/llama-3.1-8b-instruct-fp8',
+  '@cf/meta/llama-3.1-8b-instruct',
+] as const;
+
+function extractWorkersAiText(result: unknown): string {
+  if (!result || typeof result !== 'object') return '';
+  const obj = result as {
+    response?: unknown;
+    choices?: Array<{ message?: { content?: unknown } }>;
+  };
+  let text = '';
+  if (typeof obj.response === 'string') {
+    text = obj.response;
+  } else if (
+    Array.isArray(obj.choices) &&
+    typeof obj.choices[0]?.message?.content === 'string'
+  ) {
+    text = obj.choices[0].message.content;
+  }
+  return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+
+async function handleBuiltInFreeAi(request: Request, env: WorkerEnv): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  const jsonHeaders = {
+    ...CORS_HEADERS,
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  };
+
+  if (request.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
+      status: 405,
+      headers: jsonHeaders,
+    });
+  }
+
+  let body: {
+    model?: string;
+    messages?: Array<{ role?: string; content?: string }>;
+    temperature?: number;
+    max_tokens?: number;
+  };
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return new Response(JSON.stringify({ error: 'Invalid JSON request body' }), {
+      status: 400,
+      headers: jsonHeaders,
+    });
+  }
+
+  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 40) {
+    return new Response(JSON.stringify({ error: 'Invalid messages array' }), {
+      status: 400,
+      headers: jsonHeaders,
+    });
+  }
+
+  const sanitizedMessages = body.messages
+    .filter((m) => m && typeof m.content === 'string' && typeof m.role === 'string')
+    .map((m) => ({
+      role: m.role === 'system' || m.role === 'assistant' ? m.role : 'user',
+      content: (m.content ?? '').slice(0, 14000),
+    }));
+
+  if (sanitizedMessages.length === 0) {
+    return new Response(JSON.stringify({ error: 'Empty messages' }), {
+      status: 400,
+      headers: jsonHeaders,
+    });
+  }
+
+  const temperature =
+    typeof body.temperature === 'number'
+      ? Math.min(1.5, Math.max(0, body.temperature))
+      : 0.7;
+  const maxTokens =
+    typeof body.max_tokens === 'number'
+      ? Math.min(4096, Math.max(64, Math.round(body.max_tokens)))
+      : 2200;
+
+  // Tier 1 (optional): if owner configured a private Cloudflare Worker Secret DEFAULT_AI_API_KEY
+  if (env.DEFAULT_AI_API_KEY && env.DEFAULT_AI_API_KEY.trim()) {
+    try {
+      const base = (
+        env.DEFAULT_AI_BASE_URL ||
+        'https://generativelanguage.googleapis.com/v1beta/openai'
+      )
+        .trim()
+        .replace(/\/+$/, '');
+      const endpoint = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
+      validateTargetUrl(endpoint);
+      const secretModel = (env.DEFAULT_AI_MODEL || 'gemini-3.5-flash-lite').trim();
+      const upstream = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${env.DEFAULT_AI_API_KEY.trim()}`,
+        },
+        body: JSON.stringify({
+          model: secretModel,
+          messages: sanitizedMessages,
+          temperature,
+          max_tokens: maxTokens,
+        }),
+      });
+      if (upstream.ok) {
+        const text = await upstream.text();
+        return new Response(text, { status: 200, headers: jsonHeaders });
+      }
+    } catch {
+      // Fall through cleanly to zero-config Cloudflare Workers AI below
+    }
+  }
+
+  // Tier 2 (zero-config built-in): Cloudflare Workers AI free daily 10,000 Neurons
+  if (!env.AI) {
+    return new Response(
+      JSON.stringify({
+        error:
+          '当前环境未绑定 Cloudflare Workers AI（env.AI）。请部署到 Cloudflare Workers 或在设置中切换为自定义 API Key。',
+      }),
+      { status: 503, headers: jsonHeaders }
+    );
+  }
+
+  const requested = (body.model || 'auto').trim();
+  const candidates: string[] = [];
+  if (
+    requested !== 'auto' &&
+    (WORKERS_AI_ALLOWED_MODELS as readonly string[]).includes(requested)
+  ) {
+    candidates.push(requested);
+  }
+  for (const fallback of WORKERS_AI_DEFAULT_CASCADE) {
+    if (!candidates.includes(fallback)) {
+      candidates.push(fallback);
+    }
+  }
+
+  let lastErr = 'Workers AI 暂不可用';
+  for (const modelId of candidates) {
+    try {
+      const aiRes = await env.AI.run(modelId, {
+        messages: sanitizedMessages,
+        temperature,
+        max_tokens: maxTokens,
+      });
+      const content = extractWorkersAiText(aiRes);
+      if (content) {
+        return new Response(
+          JSON.stringify({
+            id: `cf-ai-${Date.now()}`,
+            model: modelId,
+            provider: 'cloudflare-workers-ai',
+            choices: [
+              {
+                index: 0,
+                message: {
+                  role: 'assistant',
+                  content,
+                },
+                finish_reason: 'stop',
+              },
+            ],
+          }),
+          { status: 200, headers: jsonHeaders }
+        );
+      }
+    } catch (err) {
+      lastErr = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  return new Response(
+    JSON.stringify({
+      error: `内置免费 AI 暂不可用（可能是今日免费额度已用完或节点繁忙）：${lastErr}`,
+    }),
+    { status: 502, headers: jsonHeaders }
+  );
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/api/ai-proxy') {
       return handleAiProxy(request);
+    }
+    if (url.pathname === '/api/ai-free') {
+      return handleBuiltInFreeAi(request, env);
     }
     if (url.pathname === '/api/wordbook-download') {
       return handleWordbookDownload(request);

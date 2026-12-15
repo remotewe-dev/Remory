@@ -32,10 +32,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   browserNotifications: false,
   settingsUpdatedAt: 0,
   ai: {
-    providerId: 'deepseek',
-    baseUrl: 'https://api.deepseek.com/v1',
+    providerId: 'builtin_free',
+    baseUrl: '/api/ai-free',
     apiKey: '',
-    model: 'deepseek-chat',
+    model: 'auto',
     useProxy: true,
     temperature: 0.7,
   },
@@ -113,23 +113,32 @@ export const useSettingsStore = create<SettingsState>()(
           },
         })),
       mergeImportedSettings: (safe) =>
-        set((state) => ({
-          settings: {
-            ...state.settings,
-            ...safe,
-            ai: {
-              ...state.settings.ai,
-              ...(safe.ai ?? {}),
-              apiKey: state.settings.ai.apiKey,
+        set((state) => {
+          const hasLocalAiKey = Boolean(state.settings.ai.apiKey.trim());
+          const incomingNeedsKey =
+            Boolean(safe.ai?.providerId) && safe.ai?.providerId !== 'builtin_free';
+          const nextAi =
+            incomingNeedsKey && !hasLocalAiKey
+              ? state.settings.ai
+              : {
+                  ...state.settings.ai,
+                  ...(safe.ai ?? {}),
+                  apiKey: state.settings.ai.apiKey,
+                };
+          return {
+            settings: {
+              ...state.settings,
+              ...safe,
+              ai: nextAi,
+              cloudTts: {
+                ...state.settings.cloudTts,
+                ...(safe.cloudTts ?? {}),
+                apiKey: state.settings.cloudTts.apiKey,
+              },
+              cloudSync: state.settings.cloudSync,
             },
-            cloudTts: {
-              ...state.settings.cloudTts,
-              ...(safe.cloudTts ?? {}),
-              apiKey: state.settings.cloudTts.apiKey,
-            },
-            cloudSync: state.settings.cloudSync,
-          },
-        })),
+          };
+        }),
     }),
     {
       name: 'lexiflow-settings-v1',
@@ -137,13 +146,20 @@ export const useSettingsStore = create<SettingsState>()(
         const persisted = persistedState as Partial<SettingsState> | undefined;
         const pSettings = persisted?.settings;
         if (!pSettings) return currentState;
+        const persistedAi = pSettings.ai;
+        const hadNoApiKeyAndLegacyDefault =
+          !persistedAi?.apiKey?.trim() &&
+          (!persistedAi?.providerId || persistedAi.providerId === 'deepseek');
+
         const mergedSettings: AppSettings = {
           ...DEFAULT_SETTINGS,
           ...pSettings,
-          ai: {
-            ...DEFAULT_SETTINGS.ai,
-            ...(pSettings.ai ?? {}),
-          },
+          ai: hadNoApiKeyAndLegacyDefault
+            ? { ...DEFAULT_SETTINGS.ai }
+            : {
+                ...DEFAULT_SETTINGS.ai,
+                ...(persistedAi ?? {}),
+              },
           cloudTts: {
             ...DEFAULT_SETTINGS.cloudTts,
             ...(pSettings.cloudTts ?? {}),

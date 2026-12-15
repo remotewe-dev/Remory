@@ -29,7 +29,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { generateContextSession, gradeUserWriting } from '../ai/client';
+import { generateContextSession, gradeUserWriting, isAiConfigured } from '../ai/client';
 import { createDemoPracticeSession } from '../ai/demoSession';
 import { getGenreMeta, STORY_GENRES } from '../ai/presets';
 import { ClickableText } from '../components/WordLookup';
@@ -274,8 +274,8 @@ export function ContextStudioPage() {
   };
 
   const handleGenerateSession = async () => {
-    if (!settings.ai.apiKey.trim()) {
-      showToast('请先在「设置」中配置大模型 API Key，或先点击右侧「体验 Demo」', 'error');
+    if (!isAiConfigured(settings.ai)) {
+      showToast('请先在「设置」中启用内置免费 AI 或配置 API Key，也可先点击「内置示例」', 'error');
       return;
     }
     if (activeBatchWords.length === 0) {
@@ -474,7 +474,7 @@ export function ContextStudioPage() {
     setGradingPromptId(prompt.id);
     try {
       let feedback: WritingFeedback;
-      if (settings.ai.apiKey.trim()) {
+      if (isAiConfigured(settings.ai)) {
         feedback = await gradeUserWriting({
           config: settings.ai,
           prompt,
@@ -573,7 +573,7 @@ export function ContextStudioPage() {
               <Play className="h-3.5 w-3.5 text-neutral-500" strokeWidth={1.75} />
               内置示例
             </button>
-            {!settings.ai.apiKey && (
+            {!isAiConfigured(settings.ai) && (
               <button
                 type="button"
                 onClick={() => navigate('settings')}
