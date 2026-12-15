@@ -6,25 +6,28 @@ import {
   type RawQwertyDictEntry,
 } from './cloudPure';
 import type { Wordbook } from '../types';
+import { isNativeApp, nativeAwareFetch } from '../utils/platform';
 
 export { CLOUD_WORDBOOK_CATALOG, parseQwertyDictEntries };
 export type { CloudWordbookCatalogItem, RawQwertyDictEntry };
 
 async function fetchRemoteDictJson(book: CloudWordbookCatalogItem): Promise<RawQwertyDictEntry[]> {
-  // 1. Primary path: same-origin Worker / serverless proxy (/api/wordbook-download)
-  try {
-    const proxyRes = await fetch(`/api/wordbook-download?id=${encodeURIComponent(book.id)}`);
-    if (proxyRes.ok) {
-      const data = (await proxyRes.json()) as RawQwertyDictEntry[];
-      if (Array.isArray(data) && data.length > 50) {
-        return data;
+  // 1. Web primary path: same-origin Worker / serverless proxy (/api/wordbook-download)
+  if (!isNativeApp()) {
+    try {
+      const proxyRes = await fetch(`/api/wordbook-download?id=${encodeURIComponent(book.id)}`);
+      if (proxyRes.ok) {
+        const data = (await proxyRes.json()) as RawQwertyDictEntry[];
+        if (Array.isArray(data) && data.length > 50) {
+          return data;
+        }
       }
+    } catch {
+      // Fall through to direct jsDelivr CDN fallback
     }
-  } catch {
-    // Fall through to direct jsDelivr CDN fallback
   }
 
-  // 2. Direct CDN fallback (jsDelivr allows browser CORS)
+  // 2. Direct CDN path (works natively in Android APK via CapacitorHttp & browser CORS)
   for (const file of book.candidateFiles) {
     const urls = [
       `https://cdn.jsdelivr.net/gh/RealKai42/qwerty-learner@master/public/dicts/${file}`,
@@ -33,9 +36,9 @@ async function fetchRemoteDictJson(book: CloudWordbookCatalogItem): Promise<RawQ
     ];
     for (const url of urls) {
       try {
-        const res = await fetch(url);
+        const res = await nativeAwareFetch(url);
         if (!res.ok) continue;
-        const data = (await res.json()) as RawQwertyDictEntry[];
+        const data = await res.json<RawQwertyDictEntry[]>();
         if (Array.isArray(data) && data.length > 50) {
           return data;
         }

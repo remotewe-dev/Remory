@@ -275,47 +275,53 @@ function devAiProxyPlugin(): Plugin {
   };
 }
 
+const isNativeBuild = process.env.BUILD_TARGET === 'android';
+
 export default defineConfig({
   plugins: [
     react(),
     devAiProxyPlugin(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['icons/icon.svg', 'wordbooks/*.json', 'phrases/*.json'],
-      manifest: {
-        name: 'Remory 遥记',
-        short_name: 'Remory',
-        description: '基于 FSRS 记忆曲线与语境短文练习的极简英语学习应用',
-        theme_color: '#F5F5F7',
-        background_color: '#F5F5F7',
-        display: 'standalone',
-        start_url: '/',
-        icons: [
-          {
-            src: '/icons/icon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any maskable',
-          },
-        ],
-      },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json}'],
-        navigateFallbackDenylist: [/^\/api\//],
-        runtimeCaching: [
-          {
-            urlPattern: /\/(wordbooks|phrases)\/.*\.json$/,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'lexiflow-wordbooks',
-              expiration: {
-                maxEntries: 20,
-                maxAgeSeconds: 60 * 60 * 24 * 30,
-              },
+    ...(!isNativeBuild
+      ? [
+          VitePWA({
+            registerType: 'autoUpdate',
+            includeAssets: ['icons/icon.svg', 'wordbooks/*.json', 'phrases/*.json'],
+            manifest: {
+              name: 'Remory 遥记',
+              short_name: 'Remory',
+              description: '基于 FSRS 记忆曲线与语境短文练习的极简英语学习应用',
+              theme_color: '#F5F5F7',
+              background_color: '#F5F5F7',
+              display: 'standalone',
+              start_url: '/',
+              icons: [
+                {
+                  src: '/icons/icon.svg',
+                  sizes: 'any',
+                  type: 'image/svg+xml',
+                  purpose: 'any maskable',
+                },
+              ],
             },
-          },
-        ],
-      },
-    }),
+            workbox: {
+              globPatterns: ['**/*.{js,css,html,svg,json}'],
+              navigateFallbackDenylist: [/^\/api\//],
+              runtimeCaching: [
+                {
+                  urlPattern: /\/(wordbooks|phrases)\/.*\.json$/,
+                  handler: 'CacheFirst',
+                  options: {
+                    cacheName: 'lexiflow-wordbooks',
+                    expiration: {
+                      maxEntries: 20,
+                      maxAgeSeconds: 60 * 60 * 24 * 30,
+                    },
+                  },
+                },
+              ],
+            },
+          }),
+        ]
+      : []),
   ],
 });

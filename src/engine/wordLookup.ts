@@ -2,6 +2,7 @@ import { explainWordInContext } from '../ai/client';
 import { db } from '../db/schema';
 import type { AiConfig, WordItem, WordMeaning } from '../types';
 import { normalizeWordKey } from '../utils/date';
+import { isNativeApp, nativeAwareFetch } from '../utils/platform';
 import { generateLemmaCandidates } from './lemma';
 
 export { generateLemmaCandidates };
@@ -56,27 +57,82 @@ async function queryFreeOnlineDict(word: string): Promise<{
   phoneticUk: string;
   enDef: string;
 } | null> {
-  try {
-    const res = await fetch(`/api/dict-lookup?word=${encodeURIComponent(word)}`);
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      word?: string;
-      explain?: string;
-      phoneticUs?: string;
-      phoneticUk?: string;
-      enDef?: string;
-    };
-    if (data.explain || data.enDef) {
-      return {
-        word: data.word || word,
-        explain: data.explain || '',
-        phoneticUs: data.phoneticUs || '',
-        phoneticUk: data.phoneticUk || '',
-        enDef: data.enDef || '',
-      };
+  if (isNativeApp()) {
+    // Inside Android/iOS APK, call Youdao + FreeDict directly via native CapacitorHttp (zero CORS, China-direct)
+    let explain = '';
+    let matchedWord = word;
+    let phoneticUs = '';
+    let phoneticUk = '';
+    let enDef = '';
+
+    await Promise.all([
+      nativeAwareFetch(
+        `https://dict.youdao.com/suggest?num=3&ver=3.0&doctype=json&cache=false&le=en&q=${encodeURIComponent(word)}`
+      )
+        .then(async (r) => {
+          if (!r.ok) return;
+          const d = await r.json<{
+            data?: { entries?: Array<{ entry?: string; explain?: string }> };
+          }>();
+          const entries = d.data?.entries ?? [];
+          const exact =
+            entries.find((e) => (e.entry || '').toLowerCase() === word.toLowerCase()) ??
+            entries[0];
+          if (exact?.explain) {
+            explain = exact.explain.trim();
+            matchedWord = exact.entry || word;
+          }
+        })
+        .catch(() => {}),
+      nativeAwareFetch(
+        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`
+      )
+        .then(async (r) => {
+          if (!r.ok) return;
+          const arr = await r.json<
+            Array<{
+              phonetic?: string;
+              phonetics?: Array<{ text?: string }>;
+              meanings?: Array<{ definitions?: Array<{ definition?: string }> }>;
+            }>
+          >();
+          const first = arr[0];
+          if (!first) return;
+          const ph = first.phonetic || first.phonetics?.find((p) => p.text)?.text || '';
+          phoneticUs = ph;
+          phoneticUk = ph;
+          enDef = first.meanings?.[0]?.definitions?.[0]?.definition || '';
+        })
+        .catch(() => {}),
+    ]);
+
+    if (explain || enDef) {
+      return { word: matchedWord, explain, phoneticUs, phoneticUk, enDef };
     }
-  } catch {
-    // Fallback below
+  } else {
+    try {
+      const res = await fetch(`/api/dict-lookup?word=${encodeURIComponent(word)}`);
+      if (res.ok) {
+        const data = (await res.json()) as {
+          word?: string;
+          explain?: string;
+          phoneticUs?: string;
+          phoneticUk?: string;
+          enDef?: string;
+        };
+        if (data.explain || data.enDef) {
+          return {
+            word: data.word || word,
+            explain: data.explain || '',
+            phoneticUs: data.phoneticUs || '',
+            phoneticUk: data.phoneticUk || '',
+            enDef: data.enDef || '',
+          };
+        }
+      }
+    } catch {
+      // Fallback below
+    }
   }
 
   // Browser direct fallback (Free Dictionary + MyMemory support CORS)

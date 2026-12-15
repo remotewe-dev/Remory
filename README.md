@@ -96,6 +96,11 @@ npm run build
 2. 项目已内置 `wrangler.jsonc` 与 `worker.ts`，构建命令填 `npm run build`，部署命令保持 `npx wrangler deploy`。
 3. 部署完成后在 **域** 页面开启 `*.workers.dev` 生产开关即可访问，`/api/*` 接口与前端静态资源将自动一同生效。
 
+### 方式 C：云端免费打包安卓 App（`Remory-Android.apk`，免域名免 VPN）
+1. 推送代码到 GitHub `main` 分支后，仓库自带的 GitHub Actions（`.github/workflows/build-android-apk.yml`）会自动在云端使用 Capacitor 7 + JDK 21 构建独立安卓安装包。
+2. 打开仓库顶部的 **Actions** → 点最新一次成功的 **`Build Remory Android APK`** → 页面底部 **Artifacts** 点 **`Remory-Android-APK`** 下载解压得到 `Remory-Android.apk`，传到安卓手机直接安装即可。
+3. 在安卓 App 内：打开背词、短语、拼写、有道 MP3 发音与查词全部免 VPN 直连；如将 AI 切换为 DeepSeek / 通义千问 / 硅基流动，则全功能 100% 国内免 VPN。
+
 ### 方式 B：Vercel
 1. 登录 [Vercel](https://vercel.com/) → `Add New Project` → 导入 GitHub 仓库。
 2. 构建命令 `npm run build`，输出目录 `dist`，`api/` 下的无状态接口会自动生效。

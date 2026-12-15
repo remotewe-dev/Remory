@@ -1,0 +1,13 @@
+{
+  "appId": "com.remory.app",
+  "appName": "Remory 遥记",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": false
+    }
+  }
+}

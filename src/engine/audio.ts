@@ -1,6 +1,7 @@
 import { db } from '../db/schema';
 import type { Accent, CloudTtsConfig } from '../types';
 import { normalizeWordKey } from '../utils/date';
+import { isNativeApp } from '../utils/platform';
 
 interface ScreenWakeLockHandle {
   released: boolean;
@@ -360,15 +361,19 @@ function buildTtsCandidateUrls(
   const encoded = encodeURIComponent(clean.slice(0, 240));
   const urls: string[] = [];
 
-  // 1. Same-origin /api/tts (Cloudflare Worker / Vercel / Vite dev: Youdao + Google TTS + Range support)
-  urls.push(`/api/tts?text=${encoded}&accent=${accent}&lang=${lang}`);
+  const youdaoUrl =
+    lang === 'en'
+      ? `https://dict.youdao.com/dictvoice?audio=${encoded}&type=${accent === 'uk' ? '1' : '2'}&le=eng`
+      : `https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`;
 
-  // 2. Direct HTTPS Youdao <audio> fallback (zero CORS required, works in China even without VPN when PWA cached)
-  if (lang === 'en') {
-    const youdaoType = accent === 'uk' ? '1' : '2';
-    urls.push(`https://dict.youdao.com/dictvoice?audio=${encoded}&type=${youdaoType}&le=eng`);
+  if (isNativeApp()) {
+    // Inside standalone APK there is no /api/tts server: go straight to China-direct Youdao MP3
+    urls.push(youdaoUrl);
   } else {
-    urls.push(`https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`);
+    // 1. Same-origin /api/tts (Cloudflare Worker / Vercel / Vite dev: Youdao + Google TTS + Range support)
+    urls.push(`/api/tts?text=${encoded}&accent=${accent}&lang=${lang}`);
+    // 2. Direct HTTPS Youdao <audio> fallback (zero CORS required, works in China even without VPN when PWA cached)
+    urls.push(youdaoUrl);
   }
 
   return urls;

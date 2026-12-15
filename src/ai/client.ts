@@ -17,6 +17,7 @@ import type {
   WritingPromptItem,
 } from '../types';
 import { getLocalDateKey } from '../utils/date';
+import { isNativeApp, nativeAwareFetch, type SimpleFetchResponse } from '../utils/platform';
 import { extractJsonFromLlm } from './jsonParser';
 import {
   buildBatchEnrichMessages,
@@ -84,10 +85,17 @@ export async function callLlmChat(
     headers['X-Title'] = 'Remory';
   }
 
-  const doFetch = async (): Promise<Response> => {
+  const doFetch = async (): Promise<SimpleFetchResponse> => {
+    if (isNativeApp()) {
+      return nativeAwareFetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      });
+    }
     if (config.useProxy) {
       validateProxyTargetUrl(endpoint);
-      return fetch('/api/ai-proxy', {
+      return nativeAwareFetch('/api/ai-proxy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -97,14 +105,14 @@ export async function callLlmChat(
         }),
       });
     }
-    return fetch(endpoint, {
+    return nativeAwareFetch(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
     });
   };
 
-  let res!: Response;
+  let res!: SimpleFetchResponse;
   let rawBody = '';
   const maxAttempts = 3;
 
