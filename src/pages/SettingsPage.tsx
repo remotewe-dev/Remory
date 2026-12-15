@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import {
   Bell,
   CalendarPlus,
@@ -21,7 +21,7 @@ import { testAiConnection } from '../ai/client';
 import { AI_PROVIDER_PRESETS } from '../ai/presets';
 import { exportBackupData, importBackupData } from '../db/backup';
 import { playWordAudio } from '../engine/audio';
-import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
+import { computeRatioReviewCap, useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type { AiProviderId, ThemeMode } from '../types';
 import { generateDailyReminderIcs, getLocalDateKey } from '../utils/date';
 
@@ -32,6 +32,45 @@ export function SettingsPage() {
 
   const [showApiKey, setShowApiKey] = useState(false);
   const [testingAi, setTestingAi] = useState(false);
+  const [newWordsDraft, setNewWordsDraft] = useState(String(settings.dailyNewWords));
+  const [reviewCapDraft, setReviewCapDraft] = useState(String(settings.dailyReviewCap));
+
+  useEffect(() => {
+    setNewWordsDraft(String(settings.dailyNewWords));
+  }, [settings.dailyNewWords]);
+
+  useEffect(() => {
+    setReviewCapDraft(String(settings.dailyReviewCap));
+  }, [settings.dailyReviewCap]);
+
+  const reviewCapMode = settings.reviewCapMode ?? 'ratio';
+  const reviewRatio = settings.reviewToNewRatio ?? 5;
+  const estDailyMinutes = Math.max(
+    3,
+    Math.round((settings.dailyNewWords * 16 + settings.dailyReviewCap * 6) / 60)
+  );
+
+  const commitNewWordsDraft = () => {
+    const parsed = Number.parseInt(newWordsDraft, 10);
+    if (!Number.isFinite(parsed) || parsed < 1) {
+      setNewWordsDraft(String(settings.dailyNewWords));
+      return;
+    }
+    const clamped = Math.max(1, Math.min(300, parsed));
+    setNewWordsDraft(String(clamped));
+    updateSettings({ dailyNewWords: clamped });
+  };
+
+  const commitReviewCapDraft = () => {
+    const parsed = Number.parseInt(reviewCapDraft, 10);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setReviewCapDraft(String(settings.dailyReviewCap));
+      return;
+    }
+    const clamped = Math.max(0, Math.min(1000, parsed));
+    setReviewCapDraft(String(clamped));
+    updateSettings({ reviewCapMode: 'custom', dailyReviewCap: clamped });
+  };
   const [testResult, setTestResult] = useState<{
     ok: boolean;
     message: string;
@@ -313,41 +352,179 @@ export function SettingsPage() {
         <section className="surface-card space-y-4 p-5">
           <h2 className="text-sm font-bold">FSRS 记忆计划与习惯</h2>
 
-          <label className="block space-y-1">
-            <div className="flex justify-between text-xs">
-              <span>每日新词数</span>
-              <strong className="text-brand-600 dark:text-brand-400">
-                {settings.dailyNewWords} 词/天
-              </strong>
+          {/* Daily New Words: Custom Numeric Input + Slider */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">每日新词数</span>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={newWordsDraft}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 3);
+                    setNewWordsDraft(digits);
+                    const n = Number.parseInt(digits, 10);
+                    if (Number.isFinite(n) && n >= 1 && n <= 300) {
+                      updateSettings({ dailyNewWords: n });
+                    }
+                  }}
+                  onBlur={commitNewWordsDraft}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.currentTarget.blur();
+                    }
+                  }}
+                  aria-label="自定义每日新词数"
+                  className="w-16 rounded-lg border border-black/[0.1] bg-[#F5F5F7] px-2 py-1 text-center font-mono text-xs font-bold text-[#0071E3] focus:border-[#0071E3] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-[#2C2C2E] dark:text-[#409CFF] dark:focus:bg-[#1C1C1E]"
+                />
+                <span className="text-[11px] text-[#86868B]">词/天</span>
+              </div>
             </div>
             <input
               type="range"
               min={5}
               max={100}
-              step={5}
-              value={settings.dailyNewWords}
+              step={1}
+              value={Math.min(100, Math.max(5, settings.dailyNewWords))}
               onChange={(e) => updateSettings({ dailyNewWords: Number(e.target.value) })}
-              className="w-full accent-[#0071E3] dark:accent-[#0A84FF]"
+              className="w-full cursor-pointer accent-[#0071E3] focus:outline-none dark:accent-[#0A84FF]"
             />
-          </label>
+          </div>
 
-          <label className="block space-y-1">
-            <div className="flex justify-between text-xs">
-              <span>每日到期复习上限（防堆积压力）</span>
-              <strong className="text-brand-600 dark:text-brand-400">
-                {settings.dailyReviewCap} 词/天
-              </strong>
+          {/* Daily Review Cap: Default Scientific FSRS Ratio + Custom Override */}
+          <div className="space-y-2.5 rounded-2xl bg-[#F5F5F7]/80 p-3.5 dark:bg-[#2C2C2E]/60">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span className="font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  每日到期复习上限
+                </span>
+                <span className="ml-1.5 text-[10.5px] text-[#86868B]">防堆积压力</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={reviewCapDraft}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 4);
+                    setReviewCapDraft(digits);
+                    const n = Number.parseInt(digits, 10);
+                    if (Number.isFinite(n) && n >= 0 && n <= 1000) {
+                      updateSettings({ reviewCapMode: 'custom', dailyReviewCap: n });
+                    }
+                  }}
+                  onBlur={commitReviewCapDraft}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.currentTarget.blur();
+                    }
+                  }}
+                  aria-label="自定义每日复习上限"
+                  className="w-16 rounded-lg border border-black/[0.1] bg-white px-2 py-1 text-center font-mono text-xs font-bold text-[#0071E3] focus:border-[#0071E3] focus:outline-none dark:border-white/[0.12] dark:bg-[#1C1C1E] dark:text-[#409CFF]"
+                />
+                <span className="text-[11px] text-[#86868B]">词/天</span>
+              </div>
             </div>
-            <input
-              type="range"
-              min={20}
-              max={200}
-              step={10}
-              value={settings.dailyReviewCap}
-              onChange={(e) => updateSettings({ dailyReviewCap: Number(e.target.value) })}
-              className="w-full accent-[#0071E3] dark:accent-[#0A84FF]"
-            />
-          </label>
+
+            <div className="apple-segment grid w-full grid-cols-2">
+              <button
+                type="button"
+                onClick={() =>
+                  updateSettings({
+                    reviewCapMode: 'ratio',
+                    dailyReviewCap: computeRatioReviewCap(settings.dailyNewWords, reviewRatio),
+                  })
+                }
+                className={
+                  reviewCapMode === 'ratio'
+                    ? 'apple-segment-item-active py-1.5'
+                    : 'apple-segment-item py-1.5'
+                }
+              >
+                科学配比（默认）
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSettings({ reviewCapMode: 'custom' })}
+                className={
+                  reviewCapMode === 'custom'
+                    ? 'apple-segment-item-active py-1.5'
+                    : 'apple-segment-item py-1.5'
+                }
+              >
+                自定义上限
+              </button>
+            </div>
+
+            {reviewCapMode === 'ratio' ? (
+              <div className="space-y-2">
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[
+                    { ratio: 4, label: '1 : 4', tag: '轻松减压' },
+                    { ratio: 5, label: '1 : 5', tag: 'FSRS 推荐' },
+                    { ratio: 6, label: '1 : 6', tag: '高留存' },
+                  ].map((opt) => {
+                    const active = reviewRatio === opt.ratio;
+                    return (
+                      <button
+                        key={opt.ratio}
+                        type="button"
+                        onClick={() =>
+                          updateSettings({
+                            reviewCapMode: 'ratio',
+                            reviewToNewRatio: opt.ratio,
+                          })
+                        }
+                        className={`rounded-xl border px-2 py-1.5 text-center transition ${
+                          active
+                            ? 'border-[#0071E3] bg-[#0071E3]/[0.08] text-[#0071E3] dark:border-[#0A84FF] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]'
+                            : 'border-black/[0.06] bg-white text-[#6E6E73] hover:text-[#1D1D1F] dark:border-white/[0.08] dark:bg-[#1C1C1E] dark:text-[#98989D]'
+                        }`}
+                      >
+                        <div className="font-mono text-xs font-bold">{opt.label}</div>
+                        <div className="text-[10px] opacity-80">{opt.tag}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] leading-relaxed text-[#6E6E73] dark:text-[#98989D]">
+                  按 FSRS-5 记忆稳态规律，每新学 1 词长期约产生 4～6 次复习：当前自动联动为{' '}
+                  <strong className="font-mono text-[#1D1D1F] dark:text-white">
+                    {settings.dailyNewWords} × {reviewRatio} = {settings.dailyReviewCap}
+                  </strong>{' '}
+                  词/天（稳态日均约 {estDailyMinutes} 分钟）。直接修改上方数字可随时切换自定义。
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <input
+                  type="range"
+                  min={0}
+                  max={400}
+                  step={5}
+                  value={Math.min(400, Math.max(0, settings.dailyReviewCap))}
+                  onChange={(e) =>
+                    updateSettings({
+                      reviewCapMode: 'custom',
+                      dailyReviewCap: Number(e.target.value),
+                    })
+                  }
+                  className="w-full cursor-pointer accent-[#0071E3] focus:outline-none dark:accent-[#0A84FF]"
+                />
+                <div className="flex items-center justify-between text-[11px] text-[#86868B]">
+                  <span>可拖动或直接输入 0～1000 任意整数</span>
+                  <button
+                    type="button"
+                    onClick={() => updateSettings({ reviewCapMode: 'ratio' })}
+                    className="font-medium text-[#0071E3] hover:underline dark:text-[#0A84FF]"
+                  >
+                    恢复 1:{reviewRatio} 配比
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="space-y-1.5 pt-1">
             <div className="flex items-center justify-between text-xs">

@@ -290,6 +290,7 @@ export interface SpeakingSession {
 
 export type StudyMode = 'scientific' | 'fast';
 export type NewWordOrder = 'random' | 'sequential';
+export type ReviewCapMode = 'ratio' | 'custom';
 export type Accent = 'us' | 'uk';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type AiProviderId =
@@ -322,6 +323,8 @@ export interface AppSettings {
   activeWordbookId: string;
   dailyNewWords: number;
   dailyReviewCap: number;
+  reviewCapMode: ReviewCapMode;
+  reviewToNewRatio: number;
   reviewOnlyMode: boolean;
   newWordOrder: NewWordOrder;
   studyMode: StudyMode;

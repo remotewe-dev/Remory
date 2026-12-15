@@ -27,6 +27,11 @@ export function DashboardPage() {
   const { settings, updateSettings } = useSettingsStore();
   const { navigate } = useAppStore();
   const [seeding, setSeeding] = useState(false);
+  const [newWordsInput, setNewWordsInput] = useState(String(settings.dailyNewWords));
+
+  useEffect(() => {
+    setNewWordsInput(String(settings.dailyNewWords));
+  }, [settings.dailyNewWords]);
 
   const now = new Date();
   const todayKey = getLocalDateKey(now);
@@ -167,26 +172,56 @@ export function DashboardPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    updateSettings({ dailyNewWords: Math.max(5, settings.dailyNewWords - 5) })
+                    updateSettings({ dailyNewWords: Math.max(1, settings.dailyNewWords - 5) })
                   }
                   className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.04] dark:bg-[#3A3A3C] dark:text-white"
                   title="减少 5 词"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span className="min-w-[2.5rem] text-center font-display text-xl font-semibold tabular-nums">
-                  {settings.dailyNewWords}
-                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={newWordsInput}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 3);
+                    setNewWordsInput(digits);
+                    const n = Number.parseInt(digits, 10);
+                    if (Number.isFinite(n) && n >= 1 && n <= 300) {
+                      updateSettings({ dailyNewWords: n });
+                    }
+                  }}
+                  onBlur={() => {
+                    const n = Number.parseInt(newWordsInput, 10);
+                    if (!Number.isFinite(n) || n < 1) {
+                      setNewWordsInput(String(settings.dailyNewWords));
+                    } else {
+                      const clamped = Math.max(1, Math.min(300, n));
+                      setNewWordsInput(String(clamped));
+                      updateSettings({ dailyNewWords: clamped });
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur();
+                  }}
+                  aria-label="自定义每日新词数"
+                  className="w-14 rounded-lg bg-white/80 py-0.5 text-center font-display text-xl font-semibold tabular-nums text-[#1D1D1F] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30 dark:bg-[#1C1C1E]/80 dark:text-white"
+                />
                 <button
                   type="button"
                   onClick={() =>
-                    updateSettings({ dailyNewWords: Math.min(100, settings.dailyNewWords + 5) })
+                    updateSettings({ dailyNewWords: Math.min(300, settings.dailyNewWords + 5) })
                   }
                   className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.04] dark:bg-[#3A3A3C] dark:text-white"
                   title="增加 5 词"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
+              </div>
+              <div className="mt-1.5 text-[10.5px] text-[#86868B]">
+                {(settings.reviewCapMode ?? 'ratio') === 'ratio'
+                  ? `配比复习上限 ${settings.dailyReviewCap} 词（1:${settings.reviewToNewRatio ?? 5}）`
+                  : `自定义复习上限 ${settings.dailyReviewCap} 词`}
               </div>
               <label className="mt-2.5 flex cursor-pointer items-center gap-1.5 text-[11px] text-[#6E6E73] dark:text-[#98989D]">
                 <input

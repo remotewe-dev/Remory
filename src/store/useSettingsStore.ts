@@ -2,10 +2,18 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AppPage, AppSettings, SpeakingSourceKind } from '../types';
 
+export function computeRatioReviewCap(dailyNewWords: number, ratio: number = 5): number {
+  const safeNew = Math.max(1, Math.min(300, Math.round(dailyNewWords)));
+  const safeRatio = Math.max(2, Math.min(10, Math.round(ratio)));
+  return Math.min(1000, Math.max(10, safeNew * safeRatio));
+}
+
 export const DEFAULT_SETTINGS: AppSettings = {
   activeWordbookId: 'oxford-3000',
   dailyNewWords: 15,
-  dailyReviewCap: 80,
+  dailyReviewCap: 75,
+  reviewCapMode: 'ratio',
+  reviewToNewRatio: 5,
   reviewOnlyMode: false,
   newWordOrder: 'random',
   studyMode: 'scientific',
@@ -51,9 +59,15 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       settings: DEFAULT_SETTINGS,
       updateSettings: (patch) =>
-        set((state) => ({
-          settings: { ...state.settings, ...patch },
-        })),
+        set((state) => {
+          const merged: AppSettings = { ...state.settings, ...patch };
+          const mode = merged.reviewCapMode ?? 'ratio';
+          const ratio = merged.reviewToNewRatio ?? 5;
+          if (mode === 'ratio') {
+            merged.dailyReviewCap = computeRatioReviewCap(merged.dailyNewWords, ratio);
+          }
+          return { settings: merged };
+        }),
       updateAiConfig: (patch) =>
         set((state) => ({
           settings: {
@@ -92,20 +106,27 @@ export const useSettingsStore = create<SettingsState>()(
         const persisted = persistedState as Partial<SettingsState> | undefined;
         const pSettings = persisted?.settings;
         if (!pSettings) return currentState;
+        const mergedSettings: AppSettings = {
+          ...DEFAULT_SETTINGS,
+          ...pSettings,
+          ai: {
+            ...DEFAULT_SETTINGS.ai,
+            ...(pSettings.ai ?? {}),
+          },
+          cloudTts: {
+            ...DEFAULT_SETTINGS.cloudTts,
+            ...(pSettings.cloudTts ?? {}),
+          },
+        };
+        if ((mergedSettings.reviewCapMode ?? 'ratio') === 'ratio') {
+          mergedSettings.dailyReviewCap = computeRatioReviewCap(
+            mergedSettings.dailyNewWords,
+            mergedSettings.reviewToNewRatio ?? 5
+          );
+        }
         return {
           ...currentState,
-          settings: {
-            ...DEFAULT_SETTINGS,
-            ...pSettings,
-            ai: {
-              ...DEFAULT_SETTINGS.ai,
-              ...(pSettings.ai ?? {}),
-            },
-            cloudTts: {
-              ...DEFAULT_SETTINGS.cloudTts,
-              ...(pSettings.cloudTts ?? {}),
-            },
-          },
+          settings: mergedSettings,
         };
       },
     }
