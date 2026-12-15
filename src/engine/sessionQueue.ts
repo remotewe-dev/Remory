@@ -1,4 +1,4 @@
-import type { FsrsRating, StudyMode, WordItem } from '../types';
+import type { FsrsRating, StudyMixMode, StudyMode, WordItem } from '../types';
 
 export type QueueItemKind = 'card' | 'quiz_choice' | 'quiz_spelling';
 
@@ -12,29 +12,55 @@ export interface StudyQueueItem {
 
 export function createInitialStudyQueue(
   dueReviews: WordItem[],
-  newWords: WordItem[]
+  newWords: WordItem[],
+  mixMode: StudyMixMode = 'mixed'
 ): StudyQueueItem[] {
+  const reviewItems: StudyQueueItem[] = dueReviews.map((word, index) => ({
+    uid: `rev-${word.wordKey}-${index}`,
+    word,
+    isNew: false,
+    kind: 'card',
+    attempt: 1,
+  }));
+
+  const newItems: StudyQueueItem[] = newWords.map((word, index) => ({
+    uid: `new-${word.wordKey}-${index}`,
+    word,
+    isNew: true,
+    kind: 'card',
+    attempt: 1,
+  }));
+
+  if (mixMode === 'new_first') {
+    return [...newItems, ...reviewItems];
+  }
+
+  if (mixMode === 'review_first') {
+    return [...reviewItems, ...newItems];
+  }
+
+  // 'mixed': proportionally interleave new words and due reviews across the whole session
   const queue: StudyQueueItem[] = [];
+  let rIdx = 0;
+  let nIdx = 0;
+  const totalR = reviewItems.length;
+  const totalN = newItems.length;
 
-  dueReviews.forEach((word, index) => {
-    queue.push({
-      uid: `rev-${word.wordKey}-${index}`,
-      word,
-      isNew: false,
-      kind: 'card',
-      attempt: 1,
-    });
-  });
-
-  newWords.forEach((word, index) => {
-    queue.push({
-      uid: `new-${word.wordKey}-${index}`,
-      word,
-      isNew: true,
-      kind: 'card',
-      attempt: 1,
-    });
-  });
+  while (rIdx < totalR || nIdx < totalN) {
+    if (rIdx >= totalR) {
+      queue.push(newItems[nIdx++]);
+    } else if (nIdx >= totalN) {
+      queue.push(reviewItems[rIdx++]);
+    } else {
+      const rProgress = rIdx / totalR;
+      const nProgress = nIdx / totalN;
+      if (nProgress <= rProgress) {
+        queue.push(newItems[nIdx++]);
+      } else {
+        queue.push(reviewItems[rIdx++]);
+      }
+    }
+  }
 
   return queue;
 }

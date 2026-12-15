@@ -14,6 +14,7 @@ const SILENT_WAV_DATA_URI =
   'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 let sharedAudio: HTMLAudioElement | null = null;
+let audioUnlocked = false;
 let currentObjectUrl: string | null = null;
 let activePlayToken = 0;
 let cancelPendingResolve: (() => void) | null = null;
@@ -53,24 +54,24 @@ function revokeObjectUrl(): void {
  * to unlock the singleton HTMLAudioElement on strict iOS Safari / mobile Chrome.
  */
 export function unlockAudioPlayback(): void {
+  if (audioUnlocked) return;
   const audio = getSharedAudio();
-  if (!audio) return;
+  if (!audio || !audio.paused) return;
   try {
-    if (!audio.src) {
-      audio.src = SILENT_WAV_DATA_URI;
-      audio.volume = 0.01;
-      const p = audio.play();
-      if (p) {
-        p.then(() => {
-          if (audio.src === SILENT_WAV_DATA_URI) {
-            audio.pause();
-            audio.currentTime = 0;
-          }
-          audio.volume = 1;
-        }).catch(() => {
-          audio.volume = 1;
-        });
-      }
+    audio.src = SILENT_WAV_DATA_URI;
+    audio.volume = 0.01;
+    const p = audio.play();
+    if (p) {
+      p.then(() => {
+        audioUnlocked = true;
+        if (audio.src === SILENT_WAV_DATA_URI) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
+        audio.volume = 1;
+      }).catch(() => {
+        audio.volume = 1;
+      });
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.getVoices();
@@ -78,6 +79,22 @@ export function unlockAudioPlayback(): void {
   } catch {
     // Ignore
   }
+}
+
+// Unlock singleton HTMLAudioElement on the very first user gesture so iOS Safari
+// allows automatic pronunciation when advancing to the next flashcard.
+if (typeof window !== 'undefined') {
+  const onFirstUserGesture = () => {
+    unlockAudioPlayback();
+    if (audioUnlocked) {
+      window.removeEventListener('pointerdown', onFirstUserGesture, true);
+      window.removeEventListener('touchstart', onFirstUserGesture, true);
+      window.removeEventListener('keydown', onFirstUserGesture, true);
+    }
+  };
+  window.addEventListener('pointerdown', onFirstUserGesture, { capture: true, passive: true });
+  window.addEventListener('touchstart', onFirstUserGesture, { capture: true, passive: true });
+  window.addEventListener('keydown', onFirstUserGesture, { capture: true, passive: true });
 }
 
 export function stopAllAudio(): void {
@@ -252,7 +269,8 @@ function playAudioSourceSync(
   url: string,
   rate: number,
   token: number,
-  isObjectUrl: boolean = false
+  isObjectUrl: boolean = false,
+  timeoutMs: number = 2800
 ): Promise<AudioPlayOutcome> {
   const audio = getSharedAudio();
   if (!audio) return Promise.resolve('error');
@@ -289,6 +307,7 @@ function playAudioSourceSync(
     const clampedRate = Math.min(1.5, Math.max(0.65, rate));
 
     audio.onplaying = () => {
+      audioUnlocked = true;
       if (loadTimer !== null) {
         globalThis.clearTimeout(loadTimer);
         loadTimer = null;
@@ -317,7 +336,7 @@ function playAudioSourceSync(
         }
       }
       cleanup('error');
-    }, 7000);
+    }, timeoutMs);
 
     try {
       audio.pause();
@@ -367,16 +386,41 @@ function buildTtsCandidateUrls(
       : `https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`;
 
   if (isNativeApp()) {
-    // Inside standalone APK there is no /api/tts server: go straight to China-direct Youdao MP3
+    // Inside standalone APK: direct China-fast Youdao MP3
     urls.push(youdaoUrl);
   } else {
-    // 1. Same-origin /api/tts (Cloudflare Worker / Vercel / Vite dev: Youdao + Google TTS + Range support)
-    urls.push(`/api/tts?text=${encoded}&accent=${accent}&lang=${lang}`);
-    // 2. Direct HTTPS Youdao <audio> fallback (zero CORS required, works in China even without VPN when PWA cached)
+    // Web: try direct Youdao CDN first (~50ms in China, zero CORS needed for <audio>),
+    // then fall back to same-origin /api/tts (Google TTS + FreeDict) if Youdao misses/fails
     urls.push(youdaoUrl);
+    urls.push(`/api/tts?text=${encoded}&accent=${accent}&lang=${lang}`);
   }
 
   return urls;
+}
+
+const preloadedUrls = new Set<string>();
+
+/**
+ * Quietly warms the browser HTTP cache for the next word's pronunciation MP3
+ * so flipping to the next flashcard plays with near-zero latency.
+ */
+export function preloadWordAudio(word: string, accent: Accent = 'us'): void {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+  const clean = word.trim();
+  if (!clean) return;
+  const youdaoType = accent === 'uk' ? '1' : '2';
+  const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&type=${youdaoType}&le=eng`;
+  if (preloadedUrls.has(url)) return;
+  if (preloadedUrls.size > 80) preloadedUrls.clear();
+  preloadedUrls.add(url);
+  try {
+    const pre = new Audio();
+    pre.preload = 'auto';
+    pre.src = url;
+    pre.load();
+  } catch {
+    // Ignore preload failures
+  }
 }
 
 function splitTextForTts(text: string, maxLen: number = 190): string[] {
@@ -421,9 +465,10 @@ async function playTextWithWaterfall(params: {
     let played = false;
     let blocked = false;
 
+    const chunkTimeoutMs = chunk.length <= 28 ? 2500 : 4500;
     for (const url of urls) {
       if (token !== activePlayToken) return;
-      const outcome = await playAudioSourceSync(url, rate, token, false);
+      const outcome = await playAudioSourceSync(url, rate, token, false, chunkTimeoutMs);
       if (outcome === 'ok' || outcome === 'cancelled') {
         played = true;
         break;
@@ -478,8 +523,8 @@ async function playBlob(blob: Blob, rate: number, token: number): Promise<AudioP
 /**
  * Reliable multi-tier pronunciation playback for English words:
  * 1. Optional Cloud TTS (when explicitly enabled by user)
- * 2. Instant same-origin /api/tts MP3 stream (synchronous play() preserving mobile/desktop user gesture)
- * 3. Direct HTTPS Youdao dictvoice <audio> fallback (works in China even without VPN)
+ * 2. Direct HTTPS Youdao dictvoice <audio> (~50ms in China, zero overseas proxy hops)
+ * 3. Same-origin /api/tts MP3 stream fallback (Google TTS + FreeDict)
  * 4. Fixed local-voice-first Web Speech API fallback (works 100% offline)
  */
 export function playWordAudio(params: {

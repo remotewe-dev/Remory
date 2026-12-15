@@ -131,9 +131,10 @@ export function scheduleCard(
       next.scheduledDays = 0;
       next.due = nowMs + 5 * MS_PER_MINUTE;
     } else if (rating === 3) {
-      next.state = 1;
-      next.scheduledDays = 0;
-      next.due = nowMs + 10 * MS_PER_MINUTE;
+      const ivl = nextIntervalDays(next.stability);
+      next.state = 2; // Graduated cleanly to spaced review
+      next.scheduledDays = ivl;
+      next.due = nowMs + ivl * MS_PER_DAY;
     } else {
       const ivl = nextIntervalDays(next.stability);
       next.state = 2; // Review
@@ -300,6 +301,16 @@ export function buildDailyStudyPlan(params: {
 
   const dueCandidates: Array<{ word: WordItem; priority: number }> = [];
   const unseenCandidates: WordItem[] = [];
+  const studiedTodayKeys = new Set<string>([
+    ...(todayLog?.newLearnedWords ?? []),
+    ...(todayLog?.reviewedWords ?? []),
+  ]);
+
+  // Day-level cutoff: any review due before the end of today (local 23:59:59) is ready
+  // from morning onward, while words already studied today will not loop back as fake reviews.
+  const endOfToday = new Date(nowMs);
+  endOfToday.setHours(23, 59, 59, 999);
+  const dueCutoffMs = endOfToday.getTime();
 
   for (const word of bookWords) {
     const progress = progressMap.get(word.wordKey);
@@ -308,7 +319,11 @@ export function buildDailyStudyPlan(params: {
       continue;
     }
 
-    if (progress.fsrsCard.due <= nowMs) {
+    if (studiedTodayKeys.has(word.wordKey)) {
+      continue;
+    }
+
+    if (progress.fsrsCard.due <= dueCutoffMs) {
       // Lower priority number = study sooner
       const stateBias =
         progress.fsrsCard.state === 3 || progress.fsrsCard.state === 1 ? -100 : 0;

@@ -18,7 +18,9 @@ import { Heatmap } from '../components/Heatmap';
 import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
 import { buildDailyStudyPlan, classifyMastery } from '../engine/fsrs';
+import { getSavedStudySessionSummary } from '../engine/studySessionStorage';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
+import type { StudyMixMode } from '../types';
 import { calculateStreak, getLocalDateKey } from '../utils/date';
 
 const WEEKDAYS_ZH = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -121,6 +123,26 @@ export function DashboardPage() {
   const revDoneToday = stats.todayLog?.reviewedWords.length ?? 0;
   const contextDoneToday = Boolean(stats.todayLog?.completedContextStudio);
   const totalBook = Math.max(1, bookWords.length);
+  const studyMixMode: StudyMixMode = settings.studyMixMode ?? 'mixed';
+
+  const savedSession = useMemo(
+    () =>
+      getSavedStudySessionSummary({
+        date: todayKey,
+        wordbookId: settings.activeWordbookId,
+        mixMode: studyMixMode,
+        newWordOrder: settings.newWordOrder ?? 'random',
+        reviewOnlyMode: settings.reviewOnlyMode,
+      }),
+    [
+      todayKey,
+      settings.activeWordbookId,
+      studyMixMode,
+      settings.newWordOrder,
+      settings.reviewOnlyMode,
+      allLogs,
+    ]
+  );
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -235,15 +257,48 @@ export function DashboardPage() {
             </div>
           </div>
 
+          {/* Study Order Selector before starting */}
+          {!settings.reviewOnlyMode && (
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <span className="text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">
+                每日顺序
+              </span>
+              <div className="apple-segment inline-grid grid-cols-3">
+                {(
+                  [
+                    { id: 'mixed', label: '新词复习混合' },
+                    { id: 'new_first', label: '先新词后复习' },
+                    { id: 'review_first', label: '先复习后新词' },
+                  ] as Array<{ id: StudyMixMode; label: string }>
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => updateSettings({ studyMixMode: opt.id })}
+                    className={
+                      studyMixMode === opt.id
+                        ? 'apple-segment-item-active px-3 py-1'
+                        : 'apple-segment-item px-3 py-1'
+                    }
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Apple Pill Action Row */}
-          <div className="mt-7 flex flex-wrap gap-2.5">
+          <div className="mt-5 flex flex-wrap gap-2.5">
             <button
               type="button"
               disabled={seeding}
               onClick={() => navigate('study')}
               className="btn-primary px-6"
             >
-              开始今日背词
+              {savedSession
+                ? `继续今日背词（${savedSession.currentIndex}/${savedSession.total}）`
+                : '开始今日背词'}
               <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
             </button>
             <button type="button" onClick={() => navigate('phrases')} className="btn-secondary">

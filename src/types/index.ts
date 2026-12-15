@@ -290,6 +290,7 @@ export interface SpeakingSession {
 
 export type StudyMode = 'scientific' | 'fast';
 export type NewWordOrder = 'random' | 'sequential';
+export type StudyMixMode = 'mixed' | 'new_first' | 'review_first';
 export type ReviewCapMode = 'ratio' | 'custom';
 export type Accent = 'us' | 'uk';
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -327,6 +328,7 @@ export interface AppSettings {
   reviewToNewRatio: number;
   reviewOnlyMode: boolean;
   newWordOrder: NewWordOrder;
+  studyMixMode: StudyMixMode;
   studyMode: StudyMode;
   blindListenFirst: boolean;
   autoPlayPronunciation: boolean;

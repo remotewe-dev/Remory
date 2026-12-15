@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUpDown,
   BookOpen,
   CheckCircle2,
   Ear,
@@ -22,8 +23,14 @@ import {
 import { ClickableText } from '../components/WordLookup';
 import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
-import { recordWordReview } from '../db/studyActions';
-import { playSentenceAudio, playWordAudio, stopAllAudio } from '../engine/audio';
+import { recordReinforcementPass, recordWordReview } from '../db/studyActions';
+import {
+  playSentenceAudio,
+  playWordAudio,
+  preloadWordAudio,
+  stopAllAudio,
+  unlockAudioPlayback,
+} from '../engine/audio';
 import { buildDailyStudyPlan, createEmptyCard, previewRatings } from '../engine/fsrs';
 import {
   advanceQueueAfterCardRating,
@@ -33,10 +40,24 @@ import {
   type QuizChoiceOption,
   type StudyQueueItem,
 } from '../engine/sessionQueue';
+import {
+  clearStudySessionCheckpoint,
+  loadStudySessionCheckpoint,
+  saveStudySessionCheckpoint,
+  type StudySessionMatchCriteria,
+} from '../engine/studySessionStorage';
 import { enrichSingleWordMnemonic } from '../ai/client';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
-import type { FsrsRating, UserWordProgress, WordItem } from '../types';
+import type { FsrsRating, StudyMixMode, UserWordProgress, WordItem } from '../types';
 import { formatIntervalZh, getLocalDateKey } from '../utils/date';
+
+const STUDY_MIX_META: Record<StudyMixMode, { short: string; toast: string }> = {
+  mixed: { short: '混合', toast: '已切换为：新词与复习穿插学习' },
+  new_first: { short: '先新词', toast: '已切换为：先学新词，再做复习' },
+  review_first: { short: '先复习', toast: '已切换为：先做复习，再学新词' },
+};
+
+const STUDY_MIX_CYCLE: StudyMixMode[] = ['mixed', 'new_first', 'review_first'];
 
 const RATING_META: Array<{
   rating: FsrsRating;
@@ -46,7 +67,7 @@ const RATING_META: Array<{
 }> = [
   {
     rating: 1,
-    label: '忘记',
+    label: '不认识',
     keyHint: '1',
     style:
       'border-black/[0.06] bg-[#FF3B30]/[0.07] text-[#D70015] hover:bg-[#FF3B30]/[0.13] dark:border-white/[0.08] dark:bg-[#FF453A]/15 dark:text-[#FF6961] dark:hover:bg-[#FF453A]/25',
@@ -82,8 +103,10 @@ export function StudyPage() {
   const [bookWords, setBookWords] = useState<WordItem[]>([]);
   const [progressMap, setProgressMap] = useState<Map<string, UserWordProgress>>(new Map());
   const [queue, setQueue] = useState<StudyQueueItem[]>([]);
+  const [sessionId, setSessionId] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [pendingRating, setPendingRating] = useState<FsrsRating | null>(null);
   const [sessionStats, setSessionStats] = useState({
     reviewed: 0,
     newLearned: 0,
@@ -98,10 +121,28 @@ export function StudyPage() {
   const [enrichingMnemonic, setEnrichingMnemonic] = useState(false);
 
   const cardStartTimeRef = useRef<number>(Date.now());
+  const submittingRef = useRef(false);
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
+  const queueRef = useRef<StudyQueueItem[]>([]);
+  const bookWordsRef = useRef<WordItem[]>([]);
+  const currentIndexRef = useRef<number>(0);
+  const sessionCriteriaRef = useRef<StudySessionMatchCriteria | null>(null);
+
+  queueRef.current = queue;
+  bookWordsRef.current = bookWords;
+  currentIndexRef.current = currentIndex;
+
+  const clearAutoAdvanceTimer = useCallback(() => {
+    if (autoAdvanceTimerRef.current !== null) {
+      globalThis.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  }, []);
 
   const loadStudySession = useCallback(
     async (extraPracticeBatch: boolean = false) => {
       setLoading(true);
+      clearAutoAdvanceTimer();
       stopAllAudio();
       try {
         await ensureWordbookLoaded(settings.activeWordbookId);
@@ -111,7 +152,18 @@ export function StudyPage() {
           .sortBy('frequencyRank');
         const allProgress = await db.userWordProgress.toArray();
         const pMap = new Map(allProgress.map((p) => [p.wordKey, p]));
-        const todayLog = await db.dailyLogs.get(getLocalDateKey());
+        const todayKey = getLocalDateKey();
+        const todayLog = await db.dailyLogs.get(todayKey);
+        const mixMode: StudyMixMode = settings.studyMixMode ?? 'mixed';
+        const newWordOrder = settings.newWordOrder ?? 'random';
+        const criteria: StudySessionMatchCriteria = {
+          date: todayKey,
+          wordbookId: settings.activeWordbookId,
+          mixMode,
+          newWordOrder,
+          reviewOnlyMode: settings.reviewOnlyMode,
+        };
+        sessionCriteriaRef.current = criteria;
 
         const plan = buildDailyStudyPlan({
           bookWords: words,
@@ -122,17 +174,50 @@ export function StudyPage() {
             : settings.dailyNewWords,
           dailyReviewCap: settings.dailyReviewCap,
           reviewOnlyMode: extraPracticeBatch ? false : settings.reviewOnlyMode,
-          newWordOrder: settings.newWordOrder ?? 'random',
+          newWordOrder,
         });
 
         setBookWords(words);
         setProgressMap(pMap);
-        setQueue(createInitialStudyQueue(plan.dueReviews, plan.newWords));
-        setCurrentIndex(0);
+
+        const restored = extraPracticeBatch
+          ? null
+          : loadStudySessionCheckpoint({
+              criteria,
+              bookWords: words,
+              extraPlanNewWords: plan.newWords,
+            });
+
+        if (restored) {
+          setQueue(restored.queue);
+          setCurrentIndex(restored.currentIndex);
+          setSessionStats(restored.sessionStats);
+          if (restored.currentIndex > 0) {
+            showToast(
+              `已接续上次进度（第 ${restored.currentIndex + 1} / ${restored.queue.length} 词）`,
+              'info'
+            );
+          }
+        } else {
+          clearStudySessionCheckpoint();
+          const freshQueue = createInitialStudyQueue(plan.dueReviews, plan.newWords, mixMode);
+          setQueue(freshQueue);
+          setCurrentIndex(0);
+          setSessionStats({
+            reviewed: 0,
+            newLearned: 0,
+            reinforced: 0,
+            weakFlagged: 0,
+          });
+        }
+
+        setSessionId((n) => n + 1);
         setRevealed(false);
+        setPendingRating(null);
         setSelectedChoice(null);
         setSpellingInput('');
         setSpellingFeedback('idle');
+        submittingRef.current = false;
         cardStartTimeRef.current = Date.now();
       } catch (err) {
         showToast(err instanceof Error ? err.message : '加载词库失败', 'error');
@@ -146,42 +231,76 @@ export function StudyPage() {
       settings.dailyReviewCap,
       settings.reviewOnlyMode,
       settings.newWordOrder,
+      settings.studyMixMode,
       showToast,
+      clearAutoAdvanceTimer,
     ]
   );
 
   useEffect(() => {
     void loadStudySession(false);
-    return () => stopAllAudio();
-  }, [loadStudySession]);
+    return () => {
+      clearAutoAdvanceTimer();
+      stopAllAudio();
+    };
+  }, [loadStudySession, clearAutoAdvanceTimer]);
+
+  // Persist in-progress queue & index so exiting mid-session always resumes right where you left off
+  useEffect(() => {
+    if (loading || !sessionCriteriaRef.current) return;
+    if (queue.length === 0 || currentIndex >= queue.length) {
+      clearStudySessionCheckpoint();
+      return;
+    }
+    saveStudySessionCheckpoint({
+      criteria: sessionCriteriaRef.current,
+      queue,
+      currentIndex,
+      sessionStats,
+    });
+  }, [loading, queue, currentIndex, sessionStats]);
 
   const currentItem = queue[currentIndex];
+  const currentUid = currentItem?.uid ?? null;
   const isFinished = !loading && queue.length > 0 && currentIndex >= queue.length;
   const isEmptyPlan = !loading && queue.length === 0;
 
+  // Trigger ONLY when advancing to a different card/quiz (sessionId or currentUid changes),
+  // NEVER when queue mutates in place (e.g. re-queuing a failed quiz or enriching mnemonic).
   useEffect(() => {
-    if (!currentItem) return;
+    if (!currentUid) return;
+    const idx = currentIndexRef.current;
+    const item = queueRef.current[idx];
+    if (!item || item.uid !== currentUid) return;
+
     cardStartTimeRef.current = Date.now();
     setRevealed(false);
+    setPendingRating(null);
     setSelectedChoice(null);
     setSpellingInput('');
     setSpellingFeedback('idle');
 
-    if (currentItem.kind === 'quiz_choice') {
-      setChoiceOptions(buildMultipleChoiceOptions(currentItem.word, bookWords));
+    if (item.kind === 'quiz_choice') {
+      setChoiceOptions(buildMultipleChoiceOptions(item.word, bookWordsRef.current));
     }
 
     if (settings.autoPlayPronunciation) {
       void playWordAudio({
-        word: currentItem.word.word,
+        word: item.word.word,
         accent: settings.accent,
         rate: settings.speechRate,
         cloudTts: settings.cloudTts,
       });
     }
+
+    // Preload next card's audio so the next word sounds instant
+    const nextItem = queueRef.current[idx + 1];
+    if (nextItem) {
+      preloadWordAudio(nextItem.word.word, settings.accent);
+    }
   }, [
-    currentItem,
-    bookWords,
+    sessionId,
+    currentUid,
     settings.autoPlayPronunciation,
     settings.accent,
     settings.speechRate,
@@ -207,40 +326,79 @@ export function StudyPage() {
 
   const handleRateCard = useCallback(
     async (rating: FsrsRating) => {
-      if (!currentItem || currentItem.kind !== 'card') return;
+      if (!currentItem || currentItem.kind !== 'card' || submittingRef.current) return;
+      submittingRef.current = true;
+      unlockAudioPlayback();
       const elapsedSec = Math.max(1, (Date.now() - cardStartTimeRef.current) / 1000);
 
-      const updated = await recordWordReview({
-        wordKey: currentItem.word.wordKey,
-        rating,
-        isNewWord: currentItem.isNew,
-        elapsedSeconds: elapsedSec,
-      });
+      try {
+        const updated = await recordWordReview({
+          wordKey: currentItem.word.wordKey,
+          rating,
+          isNewWord: currentItem.isNew,
+          elapsedSeconds: elapsedSec,
+        });
 
-      setProgressMap((prev) => {
-        const next = new Map(prev);
-        next.set(updated.wordKey, updated);
-        return next;
-      });
+        setProgressMap((prev) => {
+          const next = new Map(prev);
+          next.set(updated.wordKey, updated);
+          return next;
+        });
 
-      setSessionStats((prev) => ({
-        ...prev,
-        newLearned: prev.newLearned + (currentItem.isNew ? 1 : 0),
-        reviewed: prev.reviewed + (currentItem.isNew ? 0 : 1),
-        weakFlagged: prev.weakFlagged + (rating === 1 || rating === 2 ? 1 : 0),
-      }));
+        setSessionStats((prev) => ({
+          ...prev,
+          newLearned: prev.newLearned + (currentItem.isNew ? 1 : 0),
+          reviewed: prev.reviewed + (currentItem.isNew ? 0 : 1),
+          weakFlagged: prev.weakFlagged + (rating === 1 || rating === 2 ? 1 : 0),
+        }));
 
-      const nextQueue = advanceQueueAfterCardRating({
-        queue,
-        currentIndex,
-        rating,
-        studyMode: settings.studyMode,
-      });
-      setQueue(nextQueue);
-      setCurrentIndex((idx) => idx + 1);
+        const nextQueue = advanceQueueAfterCardRating({
+          queue,
+          currentIndex,
+          rating,
+          studyMode: settings.studyMode,
+        });
+        // Synchronously reset card UI state BEFORE incrementing index so next card never flashes revealed
+        setRevealed(false);
+        setPendingRating(null);
+        setSelectedChoice(null);
+        setSpellingInput('');
+        setSpellingFeedback('idle');
+        setQueue(nextQueue);
+        setCurrentIndex((idx) => idx + 1);
+      } finally {
+        submittingRef.current = false;
+      }
     },
     [currentItem, currentIndex, queue, settings.studyMode]
   );
+
+  const handleFrontRatingClick = useCallback(
+    (rating: FsrsRating) => {
+      if (!currentItem || currentItem.kind !== 'card') return;
+      unlockAudioPlayback();
+      if (rating === 4) {
+        // Already mastered: commit and move straight to next word
+        void handleRateCard(4);
+        return;
+      }
+      // Show meaning / mnemonic / examples first, then confirm to advance
+      setPendingRating(rating);
+      setRevealed(true);
+    },
+    [currentItem, handleRateCard]
+  );
+
+  const advanceCleanly = useCallback(() => {
+    clearAutoAdvanceTimer();
+    unlockAudioPlayback();
+    setRevealed(false);
+    setPendingRating(null);
+    setSelectedChoice(null);
+    setSpellingInput('');
+    setSpellingFeedback('idle');
+    setCurrentIndex((idx) => idx + 1);
+  }, [clearAutoAdvanceTimer]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -250,43 +408,95 @@ export function StudyPage() {
 
       if (e.code === 'Space') {
         e.preventDefault();
-        if (!revealed) setRevealed(true);
+        if (!revealed) {
+          setRevealed(true);
+        } else if (pendingRating !== null) {
+          void handleRateCard(pendingRating);
+        }
+      } else if (e.key === 'Enter' && revealed && pendingRating !== null) {
+        e.preventDefault();
+        void handleRateCard(pendingRating);
       } else if (e.key.toLowerCase() === 'r') {
         e.preventDefault();
         handlePlayWord();
-      } else if (revealed && ['1', '2', '3', '4'].includes(e.key)) {
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
         e.preventDefault();
-        void handleRateCard(Number(e.key) as FsrsRating);
+        const r = Number(e.key) as FsrsRating;
+        if (!revealed) {
+          handleFrontRatingClick(r);
+        } else {
+          void handleRateCard(r);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentItem, revealed, handlePlayWord, handleRateCard]);
+  }, [currentItem, revealed, pendingRating, handlePlayWord, handleRateCard, handleFrontRatingClick]);
 
   const handleSelectChoice = (opt: QuizChoiceOption) => {
     if (selectedChoice !== null) return;
+    unlockAudioPlayback();
     setSelectedChoice(opt.wordKey);
     if (opt.isCorrect) {
       setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
-      globalThis.setTimeout(() => setCurrentIndex((idx) => idx + 1), 650);
+      if (currentItem) {
+        void recordReinforcementPass(currentItem.word.wordKey).then((updated) => {
+          if (updated) {
+            setProgressMap((prev) => {
+              const next = new Map(prev);
+              next.set(updated.wordKey, updated);
+              return next;
+            });
+          }
+        });
+      }
+      clearAutoAdvanceTimer();
+      autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 650);
     } else {
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
     }
   };
 
+  const handleChoiceUnknown = () => {
+    if (selectedChoice !== null) return;
+    unlockAudioPlayback();
+    setSelectedChoice('__unknown__');
+    setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
+    handlePlayWord();
+  };
+
   const handleCheckSpelling = (e: FormEvent) => {
     e.preventDefault();
     if (!currentItem) return;
+    unlockAudioPlayback();
     const expected = currentItem.word.word.trim().toLowerCase();
     const actual = spellingInput.trim().toLowerCase();
     if (actual === expected) {
       setSpellingFeedback('correct');
       setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
-      globalThis.setTimeout(() => setCurrentIndex((idx) => idx + 1), 700);
+      void recordReinforcementPass(currentItem.word.wordKey).then((updated) => {
+        if (updated) {
+          setProgressMap((prev) => {
+            const next = new Map(prev);
+            next.set(updated.wordKey, updated);
+            return next;
+          });
+        }
+      });
+      clearAutoAdvanceTimer();
+      autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 700);
     } else {
       setSpellingFeedback('wrong');
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
     }
+  };
+
+  const handleSpellingUnknown = () => {
+    if (!currentItem || spellingFeedback !== 'idle') return;
+    unlockAudioPlayback();
+    setSpellingFeedback('wrong');
+    setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
+    handlePlayWord();
   };
 
   const handleAiEnrichWord = async () => {
@@ -445,7 +655,24 @@ export function StudyPage() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {!settings.reviewOnlyMode && (
+            <button
+              type="button"
+              onClick={() => {
+                const currentMode: StudyMixMode = settings.studyMixMode ?? 'mixed';
+                const nextMode =
+                  STUDY_MIX_CYCLE[(STUDY_MIX_CYCLE.indexOf(currentMode) + 1) % STUDY_MIX_CYCLE.length];
+                updateSettings({ studyMixMode: nextMode });
+                showToast(STUDY_MIX_META[nextMode].toast, 'info');
+              }}
+              className="inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2.5 py-1.5 text-xs font-medium text-[#1D1D1F] transition hover:bg-black/[0.08] dark:bg-white/[0.09] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14]"
+              title="切换每日顺序：混合穿插 / 先新词后复习 / 先复习后新词"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5 text-[#0071E3] dark:text-[#409CFF]" strokeWidth={1.75} />
+              {STUDY_MIX_META[settings.studyMixMode ?? 'mixed'].short}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -536,7 +763,7 @@ export function StudyPage() {
 
       {/* Mode 1: Minimalist Active Recall Card */}
       {currentItem.kind === 'card' && (
-        <div className="surface-card animate-fade-up overflow-hidden">
+        <div key={currentItem.uid} className="surface-card animate-fade-up overflow-hidden">
           <div className="p-6 sm:p-9">
             <div className="flex flex-col items-center text-center">
               {settings.blindListenFirst && !revealed ? (
@@ -574,18 +801,35 @@ export function StudyPage() {
             </div>
 
             {!revealed ? (
-              <div className="mt-10 flex flex-col items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setRevealed(true)}
-                  className="btn-primary w-full max-w-xs py-3"
-                >
-                  显示释义
-                </button>
-                <span className="hidden items-center gap-1.5 text-[11px] text-neutral-400 sm:inline-flex">
-                  <Keyboard className="h-3 w-3" />
-                  空格翻面 · 1–4 评分 · R 重听
-                </span>
+              <div className="mt-10 space-y-3">
+                <p className="text-center text-xs text-[#86868B]">
+                  先回忆中文意思，点击下方按钮查看释义或直接跳过
+                </p>
+                <div className="grid grid-cols-4 gap-2">
+                  {RATING_META.map((item) => {
+                    const previewCard = ratingPreviews?.[item.rating];
+                    const nextLabel = previewCard ? formatIntervalZh(previewCard.due) : '';
+                    return (
+                      <button
+                        key={item.rating}
+                        type="button"
+                        onClick={() => handleFrontRatingClick(item.rating)}
+                        className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 transition active:scale-[0.98] ${item.style}`}
+                      >
+                        <span className="text-sm font-semibold">{item.label}</span>
+                        <span className="mt-0.5 font-mono text-[10px] opacity-70">
+                          {item.rating === 4 ? nextLabel : '看释义'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="hidden justify-center sm:flex">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-[#86868B]">
+                    <Keyboard className="h-3 w-3" />
+                    1–4 直接选择 · 空格翻面 · R 重听
+                  </span>
+                </div>
               </div>
             ) : (
               <div className="mt-7 animate-fade-up space-y-5 border-t border-neutral-100 pt-6 dark:border-neutral-800/80">
@@ -688,27 +932,77 @@ export function StudyPage() {
                   </div>
                 )}
 
-                {/* Minimal 4-Level Rating Bar */}
+                {/* Bottom Action Bar after Revealing Meaning */}
                 <div className="pt-2">
-                  <div className="grid grid-cols-4 gap-2">
-                    {RATING_META.map((item) => {
-                      const previewCard = ratingPreviews?.[item.rating];
-                      const nextLabel = previewCard ? formatIntervalZh(previewCard.due) : '';
-                      return (
-                        <button
-                          key={item.rating}
-                          type="button"
-                          onClick={() => void handleRateCard(item.rating)}
-                          className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 transition active:scale-[0.98] ${item.style}`}
-                        >
-                          <span className="text-sm font-semibold">{item.label}</span>
-                          <span className="mt-0.5 font-mono text-[10px] opacity-70">
-                            {nextLabel}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {pendingRating !== null ? (
+                    <div className="space-y-2.5">
+                      <div className="flex gap-2">
+                        {pendingRating === 3 ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void handleRateCard(1)}
+                              className="btn-secondary flex-1 py-3 text-xs text-[#D70015] dark:text-[#FF6961]"
+                            >
+                              记错了 · 标为不认识
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleRateCard(3)}
+                              className="btn-primary flex-[1.5] py-3 text-sm"
+                            >
+                              确认认识 · 下一个
+                              <ArrowRight className="h-4 w-4" />
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void handleRateCard(pendingRating)}
+                            className="btn-primary w-full py-3 text-sm"
+                          >
+                            {pendingRating === 1
+                              ? settings.studyMode === 'scientific'
+                                ? '记住了，下一个（稍后再强化）'
+                                : '记住了，下一个'
+                              : '看清楚了，下一个'}
+                            <ArrowRight className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                      {pendingRating !== 3 && (
+                        <div className="flex justify-center">
+                          <button
+                            type="button"
+                            onClick={() => void handleRateCard(3)}
+                            className="text-[11px] text-[#86868B] hover:text-[#0071E3] hover:underline dark:hover:text-[#0A84FF]"
+                          >
+                            点错了？其实认识，直接过
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-4 gap-2">
+                      {RATING_META.map((item) => {
+                        const previewCard = ratingPreviews?.[item.rating];
+                        const nextLabel = previewCard ? formatIntervalZh(previewCard.due) : '';
+                        return (
+                          <button
+                            key={item.rating}
+                            type="button"
+                            onClick={() => void handleRateCard(item.rating)}
+                            className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 transition active:scale-[0.98] ${item.style}`}
+                          >
+                            <span className="text-sm font-semibold">{item.label}</span>
+                            <span className="mt-0.5 font-mono text-[10px] opacity-70">
+                              {nextLabel}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -718,7 +1012,7 @@ export function StudyPage() {
 
       {/* Mode 2: Choice Reinforcement */}
       {currentItem.kind === 'quiz_choice' && (
-        <div className="surface-card animate-fade-up p-6 sm:p-8">
+        <div key={currentItem.uid} className="surface-card animate-fade-up p-6 sm:p-8">
           <div className="text-center">
             <span className="inline-block rounded-md bg-paper-100 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
               本轮强化 · 选择释义
@@ -759,19 +1053,45 @@ export function StudyPage() {
                 </button>
               );
             })}
+
+            {selectedChoice === null && (
+              <button
+                type="button"
+                onClick={handleChoiceUnknown}
+                className="w-full rounded-xl border border-dashed border-black/[0.12] bg-black/[0.02] p-3 text-center text-xs font-medium text-[#86868B] transition hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/[0.05] hover:text-[#D70015] dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-[#98989D] dark:hover:border-[#FF453A]/40 dark:hover:text-[#FF6961]"
+              >
+                不认识 · 查看正确释义
+              </button>
+            )}
           </div>
 
           {selectedChoice !== null &&
             !choiceOptions.find((o) => o.wordKey === selectedChoice)?.isCorrect && (
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-rose-50/80 px-4 py-3 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
-                <span>已重新排入队列稍后再测一次。</span>
-                <button
-                  type="button"
-                  onClick={() => setCurrentIndex((idx) => idx + 1)}
-                  className="font-semibold underline"
-                >
-                  继续 →
-                </button>
+              <div className="mt-4 space-y-3 rounded-xl bg-[#FF3B30]/[0.07] p-4 text-xs dark:bg-[#FF453A]/15">
+                {currentItem.word.examples[0] && (
+                  <div className="rounded-lg bg-white/80 p-2.5 text-[#1D1D1F] dark:bg-[#1C1C1E]/80 dark:text-[#F5F5F7]">
+                    <div className="font-serif text-[13px]">{currentItem.word.examples[0].en}</div>
+                    {currentItem.word.examples[0].zh && (
+                      <div className="mt-0.5 text-[11px] text-[#86868B]">
+                        {currentItem.word.examples[0].zh}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-[#D70015] dark:text-[#FF6961]">
+                  <span>
+                    {selectedChoice === '__unknown__'
+                      ? '没关系，已标绿正确释义并排入稍后再测。'
+                      : '选错了，已重新排入队列稍后再测一次。'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={advanceCleanly}
+                    className="btn-primary px-4 py-1.5 text-xs"
+                  >
+                    记住了，继续 →
+                  </button>
+                </div>
               </div>
             )}
         </div>
@@ -779,7 +1099,7 @@ export function StudyPage() {
 
       {/* Mode 3: Spelling Reinforcement */}
       {currentItem.kind === 'quiz_spelling' && (
-        <div className="surface-card animate-fade-up p-6 sm:p-8">
+        <div key={currentItem.uid} className="surface-card animate-fade-up p-6 sm:p-8">
           <div className="text-center">
             <span className="inline-block rounded-md bg-paper-100 px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
               本轮强化 · 拼写回忆
@@ -821,13 +1141,22 @@ export function StudyPage() {
               className="input-field py-3 text-center font-mono text-lg tracking-wide"
             />
             <div className="flex gap-2">
+              {spellingFeedback === 'idle' && (
+                <button
+                  type="button"
+                  onClick={handleSpellingUnknown}
+                  className="btn-secondary shrink-0 px-4 py-2.5 text-xs"
+                >
+                  不认识
+                </button>
+              )}
               <button type="submit" className="btn-primary flex-1 py-2.5">
                 核对
               </button>
               {spellingFeedback === 'wrong' && (
                 <button
                   type="button"
-                  onClick={() => setCurrentIndex((idx) => idx + 1)}
+                  onClick={advanceCleanly}
                   className="btn-secondary"
                 >
                   继续

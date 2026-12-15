@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reviewToNewRatio: 5,
   reviewOnlyMode: false,
   newWordOrder: 'random',
+  studyMixMode: 'mixed',
   studyMode: 'scientific',
   blindListenFirst: false,
   autoPlayPronunciation: true,

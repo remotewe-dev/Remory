@@ -22,7 +22,7 @@ import { AI_PROVIDER_PRESETS } from '../ai/presets';
 import { exportBackupData, importBackupData } from '../db/backup';
 import { playWordAudio } from '../engine/audio';
 import { computeRatioReviewCap, useAppStore, useSettingsStore } from '../store/useSettingsStore';
-import type { AiProviderId, ThemeMode } from '../types';
+import type { AiProviderId, StudyMixMode, ThemeMode } from '../types';
 import { generateDailyReminderIcs, getLocalDateKey } from '../utils/date';
 
 export function SettingsPage() {
@@ -524,6 +524,41 @@ export function SettingsPage() {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="space-y-1.5 pt-1">
+            <div className="flex items-center justify-between text-xs">
+              <span>每日学习顺序</span>
+              <span className="text-[11px] text-[#86868B]">
+                {(settings.studyMixMode ?? 'mixed') === 'mixed'
+                  ? '新词与复习按比例均匀穿插'
+                  : settings.studyMixMode === 'new_first'
+                    ? '先学完今日新词，再清复习'
+                    : '先清完到期复习，再学新词'}
+              </span>
+            </div>
+            <div className="apple-segment grid w-full grid-cols-3">
+              {(
+                [
+                  { id: 'mixed', label: '混合穿插' },
+                  { id: 'new_first', label: '先新词后复习' },
+                  { id: 'review_first', label: '先复习后新词' },
+                ] as Array<{ id: StudyMixMode; label: string }>
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => updateSettings({ studyMixMode: opt.id })}
+                  className={
+                    (settings.studyMixMode ?? 'mixed') === opt.id
+                      ? 'apple-segment-item-active py-1.5'
+                      : 'apple-segment-item py-1.5'
+                  }
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="space-y-1.5 pt-1">

@@ -72,6 +72,42 @@ export async function recordWordReview(params: {
   return updatedProgress;
 }
 
+/**
+ * Called when a user passes an in-session reinforcement quiz (choice or spelling)
+ * for a Learning/Relearning word so it cleanly graduates to tomorrow's FSRS review.
+ */
+export async function recordReinforcementPass(
+  wordKey: string,
+  nowMs: number = Date.now()
+): Promise<UserWordProgress | null> {
+  const normalized = normalizeWordKey(wordKey);
+  if (!normalized) return null;
+
+  let updated: UserWordProgress | null = null;
+  await db.transaction('rw', db.userWordProgress, async () => {
+    const existing = await db.userWordProgress.get(normalized);
+    if (!existing) return;
+    if (existing.fsrsCard.state !== 1 && existing.fsrsCard.state !== 3) {
+      updated = existing;
+      return;
+    }
+    const nextCard = {
+      ...existing.fsrsCard,
+      state: 2 as const,
+      scheduledDays: Math.max(1, existing.fsrsCard.scheduledDays || 1),
+      due: nowMs + 24 * 60 * 60 * 1000,
+      lastReview: nowMs,
+    };
+    updated = {
+      ...existing,
+      fsrsCard: nextCard,
+      lastReviewedAt: nowMs,
+    };
+    await db.userWordProgress.put(updated);
+  });
+  return updated;
+}
+
 export async function recordWeaknessFromDrills(wrongWordKeys: string[]): Promise<void> {
   if (wrongWordKeys.length === 0) return;
   const dateKey = getLocalDateKey();
