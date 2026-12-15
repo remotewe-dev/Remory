@@ -2,8 +2,14 @@ import type {
   AiConfig,
   CefrLevel,
   GrammarDrillItem,
+  PhraseItem,
+  PhraseTrack,
+  PhraseUnit,
   PracticeSession,
   RawWordSeedItem,
+  SpeakingHintOption,
+  SpeakingMessage,
+  SpeakingTurnFeedback,
   StoryData,
   StoryGenre,
   WordItem,
@@ -15,7 +21,11 @@ import { extractJsonFromLlm } from './jsonParser';
 import {
   buildBatchEnrichMessages,
   buildContextStudioMessages,
+  buildEnrichPhrasesMessages,
+  buildGeneratePhraseUnitMessages,
   buildSingleMnemonicMessages,
+  buildSpeakingStartMessages,
+  buildSpeakingTurnMessages,
   buildTopicWordbookMessages,
   buildWritingGradeMessages,
   type ChatMessage,
@@ -399,5 +409,222 @@ export async function enrichSingleWordMnemonic(
     collocations: Array.isArray(res.collocations) ? res.collocations : [],
     exampleEn: res.exampleEn ?? '',
     exampleZh: res.exampleZh ?? '',
+  };
+}
+
+export async function generateAiPhraseUnit(params: {
+  config: AiConfig;
+  track: PhraseTrack;
+  unitNumber: number;
+  topic?: string;
+  cefrLevel: CefrLevel;
+  existingPhrases: string[];
+}): Promise<PhraseUnit> {
+  const { config, track, unitNumber, topic, cefrLevel, existingPhrases } = params;
+  const messages = buildGeneratePhraseUnitMessages({
+    track,
+    unitNumber,
+    topic,
+    cefrLevel,
+    existingPhrases,
+  });
+
+  const raw = await callLlmForJson<{
+    title?: string;
+    subtitle?: string;
+    cefrLevel?: CefrLevel;
+    items?: Array<{
+      phrase?: string;
+      pattern?: string;
+      zh?: string;
+      usageTip?: string;
+      cefrLevel?: CefrLevel;
+      examples?: Array<{ en?: string; zh?: string }>;
+    }>;
+  }>(config, messages, {
+    temperature: 0.65,
+    maxTokens: 3200,
+  });
+
+  const rawItems = Array.isArray(raw.items) ? raw.items : [];
+  const now = Date.now();
+  const unitId = `ai-${track}-u${unitNumber}-${now}`;
+  const items: PhraseItem[] = rawItems
+    .filter((i) => typeof i.phrase === 'string' && i.phrase.trim())
+    .slice(0, 12)
+    .map((item, idx) => ({
+      id: `${unitId}-${idx + 1}`,
+      phrase: item.phrase!.trim(),
+      pattern: item.pattern?.trim() || item.phrase!.trim(),
+      zh: item.zh?.trim() || '实用短语表达',
+      usageTip: item.usageTip?.trim() || undefined,
+      cefrLevel: item.cefrLevel || cefrLevel,
+      examples: Array.isArray(item.examples)
+        ? item.examples
+            .filter((e) => e.en?.trim())
+            .slice(0, 2)
+            .map((e) => ({ en: e.en!.trim(), zh: e.zh?.trim() || '' }))
+        : [],
+    }));
+
+  if (items.length === 0) {
+    throw new Error('未能生成有效的短语课程，请稍后重试。');
+  }
+
+  return {
+    id: unitId,
+    track,
+    unitNumber,
+    title: raw.title?.trim() || (topic ? `${topic}核心短语` : `进阶短语单元 ${unitNumber}`),
+    subtitle:
+      raw.subtitle?.trim() ||
+      `AI 定制扩展单元 · 共 ${items.length} 条精选表达`,
+    cefrLevel: raw.cefrLevel || cefrLevel,
+    items,
+    isBuiltin: false,
+    createdAt: now,
+  };
+}
+
+export async function enrichImportedPhraseItems(
+  config: AiConfig,
+  items: PhraseItem[]
+): Promise<PhraseItem[]> {
+  const batch = items.slice(0, 12);
+  if (batch.length === 0) return items;
+
+  const messages = buildEnrichPhrasesMessages(batch.map((i) => i.phrase));
+  const rawList = await callLlmForJson<
+    Array<{
+      phrase?: string;
+      pattern?: string;
+      zh?: string;
+      usageTip?: string;
+      examples?: Array<{ en?: string; zh?: string }>;
+    }>
+  >(config, messages, { temperature: 0.3, maxTokens: 3200 });
+
+  const byKey = new Map(
+    (Array.isArray(rawList) ? rawList : [])
+      .filter((r) => r.phrase)
+      .map((r) => [r.phrase!.trim().toLowerCase(), r])
+  );
+
+  return items.map((orig) => {
+    const match = byKey.get(orig.phrase.trim().toLowerCase());
+    if (!match) return orig;
+    return {
+      ...orig,
+      pattern: match.pattern?.trim() || orig.pattern,
+      zh:
+        orig.zh && orig.zh !== '（待补全释义）'
+          ? orig.zh
+          : match.zh?.trim() || orig.zh,
+      usageTip: orig.usageTip || match.usageTip?.trim() || undefined,
+      examples:
+        orig.examples.length > 0
+          ? orig.examples
+          : Array.isArray(match.examples)
+            ? match.examples
+                .filter((e) => e.en?.trim())
+                .slice(0, 2)
+                .map((e) => ({ en: e.en!.trim(), zh: e.zh?.trim() || '' }))
+            : [],
+    };
+  });
+}
+
+export async function startAiSpeakingSession(params: {
+  config: AiConfig;
+  scenarioTitle: string;
+  scenarioPrompt: string;
+  cefrLevel: CefrLevel;
+  targetExpressions: string[];
+}): Promise<{
+  replyEn: string;
+  replyZh: string;
+  hints: SpeakingHintOption[];
+}> {
+  const messages = buildSpeakingStartMessages(params);
+  const raw = await callLlmForJson<{
+    replyEn?: string;
+    replyZh?: string;
+    hints?: SpeakingHintOption[];
+  }>(params.config, messages, { temperature: 0.7, maxTokens: 650 });
+
+  if (!raw.replyEn?.trim()) {
+    throw new Error('AI 未返回有效开场白，请重试。');
+  }
+
+  return {
+    replyEn: raw.replyEn.trim(),
+    replyZh: raw.replyZh?.trim() || '',
+    hints: Array.isArray(raw.hints)
+      ? raw.hints
+          .filter((h) => h.enSuggestion?.trim())
+          .slice(0, 2)
+          .map((h) => ({
+            zhIdea: h.zhIdea?.trim() || '参考思路',
+            enSuggestion: h.enSuggestion.trim(),
+            targetUsed: h.targetUsed?.trim() || undefined,
+          }))
+      : [],
+  };
+}
+
+export async function sendAiSpeakingTurn(params: {
+  config: AiConfig;
+  scenarioTitle: string;
+  scenarioPrompt: string;
+  cefrLevel: CefrLevel;
+  targetExpressions: string[];
+  unusedTargets: string[];
+  history: SpeakingMessage[];
+  userText: string;
+}): Promise<{
+  feedback: Omit<SpeakingTurnFeedback, 'matchedTargets'>;
+  replyEn: string;
+  replyZh: string;
+  hints: SpeakingHintOption[];
+}> {
+  const messages = buildSpeakingTurnMessages(params);
+  const raw = await callLlmForJson<{
+    feedback?: {
+      score?: number;
+      corrected?: string;
+      nativeUpgrade?: string;
+      commentZh?: string;
+    };
+    replyEn?: string;
+    replyZh?: string;
+    hints?: SpeakingHintOption[];
+  }>(params.config, messages, { temperature: 0.65, maxTokens: 950 });
+
+  if (!raw.replyEn?.trim()) {
+    throw new Error('AI 回复异常，请重试一次。');
+  }
+
+  return {
+    feedback: {
+      score:
+        typeof raw.feedback?.score === 'number'
+          ? Math.max(0, Math.min(100, Math.round(raw.feedback.score)))
+          : 85,
+      corrected: raw.feedback?.corrected?.trim() || undefined,
+      nativeUpgrade: raw.feedback?.nativeUpgrade?.trim() || params.userText,
+      commentZh: raw.feedback?.commentZh?.trim() || '表达自然清晰，继续保持开口节奏！',
+    },
+    replyEn: raw.replyEn.trim(),
+    replyZh: raw.replyZh?.trim() || '',
+    hints: Array.isArray(raw.hints)
+      ? raw.hints
+          .filter((h) => h.enSuggestion?.trim())
+          .slice(0, 2)
+          .map((h) => ({
+            zhIdea: h.zhIdea?.trim() || '参考回复',
+            enSuggestion: h.enSuggestion.trim(),
+            targetUsed: h.targetUsed?.trim() || undefined,
+          }))
+      : [],
   };
 }

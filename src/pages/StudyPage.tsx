@@ -12,6 +12,7 @@ import {
   Keyboard,
   Lightbulb,
   ListOrdered,
+  MessageSquare,
   Plus,
   RefreshCw,
   Shuffle,
@@ -372,6 +373,14 @@ export function StudyPage() {
               <Feather className="h-4 w-4" strokeWidth={1.75} />
               进入语境短文巩固
               <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('speaking')}
+              className="btn-secondary"
+            >
+              <MessageSquare className="h-4 w-4 text-[#0071E3] dark:text-[#0A84FF]" strokeWidth={1.75} />
+              语音实战对练
             </button>
             <button
               type="button"

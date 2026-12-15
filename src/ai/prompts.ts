@@ -1,4 +1,10 @@
-import type { CefrLevel, StoryGenre, WordItem } from '../types';
+import type {
+  CefrLevel,
+  PhraseTrack,
+  SpeakingMessage,
+  StoryGenre,
+  WordItem,
+} from '../types';
 import { getGenreMeta } from './presets';
 
 export interface ChatMessage {
@@ -257,6 +263,203 @@ Return STRICT JSON:
   "collocations": ["...", "...", "..."],
   "exampleEn": "...",
   "exampleZh": "..."
+}`,
+    },
+  ];
+}
+
+export function buildGeneratePhraseUnitMessages(params: {
+  track: PhraseTrack;
+  unitNumber: number;
+  topic?: string;
+  cefrLevel: CefrLevel;
+  existingPhrases: string[];
+}): ChatMessage[] {
+  const { track, unitNumber, topic, cefrLevel, existingPhrases } = params;
+  const trackLabel =
+    track === 'daily'
+      ? 'Daily Spoken English & Workplace Idiomatic Chunks (日常地道口语与职场高频短语)'
+      : 'Chinese Exam & Academic High-Score Collocations (四六级/考研/雅思/托福阅读与写作高频搭配)';
+  const excludeSlice = existingPhrases.slice(-160).join(', ');
+
+  return [
+    {
+      role: 'system',
+      content:
+        'You are an expert English curriculum designer for Chinese learners. Return ONLY a strict valid JSON object with no markdown fences.',
+    },
+    {
+      role: 'user',
+      content: `Design Unit ${unitNumber} for the "${trackLabel}" track at CEFR ${cefrLevel} level.
+${topic ? `Specific theme requested by learner: "${topic}".` : 'Choose a fresh, practical, cohesive theme that naturally continues the curriculum.'}
+Generate exactly 10 high-value, authentic English phrases/collocations.
+DO NOT repeat ANY of these existing phrases:
+${excludeSlice || '(none)'}
+
+Return STRICT JSON:
+{
+  "title": "6-12个汉字的简洁单元标题",
+  "subtitle": "一句话说明本单元适用场景",
+  "cefrLevel": "${cefrLevel}",
+  "items": [
+    {
+      "phrase": "core English phrase",
+      "pattern": "grammar skeleton, e.g. look forward to + n./doing",
+      "zh": "精准简明的中文释义",
+      "usageTip": "一句实用避坑或用法提示（中文）",
+      "cefrLevel": "${cefrLevel}",
+      "examples": [
+        { "en": "Natural example sentence 1.", "zh": "对应中文翻译 1。" },
+        { "en": "Natural example sentence 2.", "zh": "对应中文翻译 2。" }
+      ]
+    }
+  ]
+}`,
+    },
+  ];
+}
+
+export function buildEnrichPhrasesMessages(phrases: string[]): ChatMessage[] {
+  return [
+    {
+      role: 'system',
+      content:
+        'You are a concise English phrase dictionary API for Chinese learners. Return ONLY a strict JSON array.',
+    },
+    {
+      role: 'user',
+      content: `Enrich these English phrases with structural pattern, Chinese meaning, 1 concise Chinese usage tip, and 2 natural bilingual example sentences:
+${phrases.join('\n')}
+
+Return STRICT JSON array:
+[
+  {
+    "phrase": "exact input phrase",
+    "pattern": "structural pattern",
+    "zh": "中文释义",
+    "usageTip": "实用避坑提示",
+    "examples": [
+      { "en": "Natural sentence 1.", "zh": "中文翻译 1。" },
+      { "en": "Natural sentence 2.", "zh": "中文翻译 2。" }
+    ]
+  }
+]`,
+    },
+  ];
+}
+
+export function buildSpeakingStartMessages(params: {
+  scenarioTitle: string;
+  scenarioPrompt: string;
+  cefrLevel: CefrLevel;
+  targetExpressions: string[];
+}): ChatMessage[] {
+  const { scenarioTitle, scenarioPrompt, cefrLevel, targetExpressions } = params;
+  const targetsNote =
+    targetExpressions.length > 0
+      ? `Target words/phrases the learner wants to practice naturally during this chat:\n${targetExpressions.map((t) => `- ${t}`).join('\n')}`
+      : 'This is a free-flow scenario chat without fixed target vocabulary.';
+
+  return [
+    {
+      role: 'system',
+      content: `You are a warm, natural native English conversation partner and coach for a Chinese learner at CEFR ${cefrLevel} level.
+Keep your English replies concise (1-2 natural spoken sentences), friendly, and always end with an easy, concrete follow-up question so the learner never feels stuck.
+Return ONLY a strict valid JSON object.`,
+    },
+    {
+      role: 'user',
+      content: `Start a realistic spoken roleplay for scenario: "${scenarioTitle}" (${scenarioPrompt}).
+${targetsNote}
+
+Return STRICT JSON:
+{
+  "replyEn": "Your friendly opening line in natural spoken English (1-2 sentences ending with an easy question).",
+  "replyZh": "上面这句英文的自然中文翻译。",
+  "hints": [
+    {
+      "zhIdea": "给学习者的中文回复思路 1（简短自然）",
+      "enSuggestion": "Natural example English reply 1 (weave in one target word/phrase if applicable).",
+      "targetUsed": "optional target word/phrase used here"
+    },
+    {
+      "zhIdea": "给学习者的中文回复思路 2（另一种角度）",
+      "enSuggestion": "Natural example English reply 2.",
+      "targetUsed": "optional target word/phrase used here"
+    }
+  ]
+}`,
+    },
+  ];
+}
+
+export function buildSpeakingTurnMessages(params: {
+  scenarioTitle: string;
+  scenarioPrompt: string;
+  cefrLevel: CefrLevel;
+  targetExpressions: string[];
+  unusedTargets: string[];
+  history: SpeakingMessage[];
+  userText: string;
+}): ChatMessage[] {
+  const {
+    scenarioTitle,
+    scenarioPrompt,
+    cefrLevel,
+    targetExpressions,
+    unusedTargets,
+    history,
+    userText,
+  } = params;
+
+  const recentTranscript = history
+    .slice(-8)
+    .map((m) => `${m.role === 'assistant' ? 'Partner' : 'Learner'}: ${m.textEn}`)
+    .join('\n');
+
+  return [
+    {
+      role: 'system',
+      content: `You are a warm, encouraging native English conversation partner and speaking coach for a Chinese learner at CEFR ${cefrLevel} level.
+You do TWO jobs in one strict JSON response:
+1. Give brief, kind, actionable coaching feedback on the learner's latest reply (score 0-100, gentle grammar fix if needed, one more natural Native upgrade sentence, and 1-2 sentences of Chinese coaching).
+2. Continue the roleplay naturally in 1-2 spoken English sentences (ending with an easy question) and provide 2 optional rescue reply ideas for the learner's next turn.
+Return ONLY valid JSON with no markdown fences.`,
+    },
+    {
+      role: 'user',
+      content: `Scenario: "${scenarioTitle}" (${scenarioPrompt})
+All target words/phrases: ${targetExpressions.length > 0 ? targetExpressions.join(', ') : '(free conversation)'}
+Still unused targets (gently guide toward these in hints): ${unusedTargets.length > 0 ? unusedTargets.join(', ') : '(all used or free chat)'}
+
+Recent conversation:
+${recentTranscript}
+
+Learner's latest reply:
+"${userText}"
+
+Return STRICT JSON:
+{
+  "feedback": {
+    "score": 88,
+    "corrected": "Grammatically fixed version of learner's sentence (or exact sentence if already accurate)",
+    "nativeUpgrade": "A smoother, more idiomatic native speaker way to express the learner's exact idea",
+    "commentZh": "1-2句中文口语教练点评：先肯定说得好的地方，再点出1个最关键的发音/用词/语法优化点"
+  },
+  "replyEn": "Your natural in-character reply in 1-2 spoken sentences ending with an easy follow-up question.",
+  "replyZh": "回复的中文翻译。",
+  "hints": [
+    {
+      "zhIdea": "下一轮可参考的中文回复思路 1",
+      "enSuggestion": "Natural English reply idea 1 (try weaving in an unused target if natural).",
+      "targetUsed": "optional target word/phrase used"
+    },
+    {
+      "zhIdea": "下一轮可参考的中文回复思路 2",
+      "enSuggestion": "Natural English reply idea 2.",
+      "targetUsed": "optional target word/phrase used"
+    }
+  ]
 }`,
     },
   ];

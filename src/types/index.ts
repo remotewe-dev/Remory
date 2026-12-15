@@ -1,6 +1,8 @@
 export type AppPage =
   | 'dashboard'
   | 'study'
+  | 'phrases'
+  | 'speaking'
   | 'spelling'
   | 'autoplay'
   | 'context'
@@ -45,6 +47,91 @@ export interface Wordbook {
   totalWords: number;
   isBuiltin: boolean;
   sourceFile?: string;
+  createdAt: number;
+}
+
+export type PhraseTrack = 'daily' | 'exam';
+
+export interface PhraseItem {
+  id: string;
+  phrase: string;
+  /** Structural pattern highlight, e.g. "look forward to + n./doing" */
+  pattern: string;
+  zh: string;
+  usageTip?: string;
+  examples: WordExample[];
+  cefrLevel: CefrLevel;
+}
+
+export interface PhraseUnit {
+  id: string;
+  track: PhraseTrack;
+  unitNumber: number;
+  title: string;
+  subtitle: string;
+  cefrLevel: CefrLevel;
+  items: PhraseItem[];
+  isBuiltin: boolean;
+  createdAt: number;
+}
+
+export interface UserPhraseProgress {
+  phraseId: string;
+  unitId: string;
+  track: PhraseTrack;
+  fsrsCard: FsrsCard;
+  weakScore: number;
+  isLeech: boolean;
+  lastReviewedAt?: number;
+  firstLearnedDate?: string;
+}
+
+export type SpeakingScenarioId =
+  | 'cafe'
+  | 'interview'
+  | 'travel'
+  | 'workplace'
+  | 'daily_help'
+  | 'ielts'
+  | 'custom';
+
+export type SpeakingSourceKind = 'today_words' | 'phrase_unit' | 'free';
+
+export interface SpeakingTurnFeedback {
+  score: number;
+  corrected?: string;
+  nativeUpgrade: string;
+  commentZh: string;
+  matchedTargets: string[];
+}
+
+export interface SpeakingHintOption {
+  zhIdea: string;
+  enSuggestion: string;
+  targetUsed?: string;
+}
+
+export interface SpeakingMessage {
+  id: string;
+  role: 'assistant' | 'user';
+  textEn: string;
+  textZh?: string;
+  feedback?: SpeakingTurnFeedback;
+  hints?: SpeakingHintOption[];
+  createdAt: number;
+}
+
+export interface SpeakingSession {
+  id: string;
+  date: string;
+  scenarioId: SpeakingScenarioId;
+  scenarioTitle: string;
+  cefrLevel: CefrLevel;
+  sourceKind: SpeakingSourceKind;
+  targetExpressions: string[];
+  usedExpressions: string[];
+  messages: SpeakingMessage[];
+  isDemo?: boolean;
   createdAt: number;
 }
 
@@ -198,6 +285,91 @@ export interface PracticeSession {
       feedback?: WritingFeedback;
     }
   >;
+  createdAt: number;
+}
+
+export type PhraseTrack = 'daily' | 'exam';
+
+export interface PhraseItem {
+  id: string;
+  phrase: string;
+  /** Structural pattern highlight, e.g. "look forward to + n./doing" */
+  pattern: string;
+  zh: string;
+  usageTip?: string;
+  examples: WordExample[];
+  cefrLevel: CefrLevel;
+}
+
+export interface PhraseUnit {
+  id: string;
+  track: PhraseTrack;
+  unitNumber: number;
+  title: string;
+  subtitle: string;
+  cefrLevel: CefrLevel;
+  items: PhraseItem[];
+  isBuiltin: boolean;
+  createdAt: number;
+}
+
+export interface UserPhraseProgress {
+  phraseId: string;
+  unitId: string;
+  track: PhraseTrack;
+  fsrsCard: FsrsCard;
+  weakScore: number;
+  isLeech: boolean;
+  lastReviewedAt?: number;
+  firstLearnedDate?: string;
+}
+
+export type SpeakingScenarioId =
+  | 'cafe'
+  | 'interview'
+  | 'travel'
+  | 'workplace'
+  | 'daily_help'
+  | 'ielts'
+  | 'custom';
+
+export type SpeakingSourceKind = 'today_words' | 'phrase_unit' | 'free';
+
+export interface SpeakingTurnFeedback {
+  score: number;
+  corrected?: string;
+  nativeUpgrade: string;
+  commentZh: string;
+  matchedTargets: string[];
+}
+
+export interface SpeakingHintOption {
+  zhIdea: string;
+  enSuggestion: string;
+  targetUsed?: string;
+}
+
+export interface SpeakingMessage {
+  id: string;
+  role: 'assistant' | 'user';
+  textEn: string;
+  textZh?: string;
+  feedback?: SpeakingTurnFeedback;
+  hints?: SpeakingHintOption[];
+  createdAt: number;
+}
+
+export interface SpeakingSession {
+  id: string;
+  date: string;
+  scenarioId: SpeakingScenarioId;
+  scenarioTitle: string;
+  cefrLevel: CefrLevel;
+  sourceKind: SpeakingSourceKind;
+  targetExpressions: string[];
+  usedExpressions: string[];
+  messages: SpeakingMessage[];
+  isDemo?: boolean;
   createdAt: number;
 }
 

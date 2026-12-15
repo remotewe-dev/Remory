@@ -1,0 +1,1542 @@
+[
+  {
+    "id": "exam-u1",
+    "track": "exam",
+    "unitNumber": 1,
+    "title": "因果逻辑与归因高分词组",
+    "subtitle": "告别只会写 because 和 so，阅读写作核心因果骨架",
+    "cefrLevel": "B1",
+    "items": [
+      {
+        "id": "exam-u1-01",
+        "phrase": "give rise to",
+        "pattern": "A gives rise to B (原因引发结果)",
+        "zh": "引起；导致；催生",
+        "usageTip": "四六级与雅思大作文高频替换 cause，后面常接问题、担忧或新现象。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Rapid urbanization has given rise to serious housing shortages.", "zh": "快速城市化引发了严重的住房短缺。" },
+          { "en": "Unclear policies often give rise to public misunderstanding.", "zh": "不明确的政策常常引起公众误解。" }
+        ]
+      },
+      {
+        "id": "exam-u1-02",
+        "phrase": "attribute to",
+        "pattern": "attribute A(结果) to B(原因) / be attributed to",
+        "zh": "把……归因于……",
+        "usageTip": "千万别把因果写反！A 是结果，to 后面才是原因。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Researchers attribute the decline in sleep quality to late-night screen use.", "zh": "研究人员将睡眠质量下降归因于深夜看屏幕。" },
+          { "en": "Her rapid progress can be attributed to consistent daily review.", "zh": "她的快速进步归功于每天坚持复习。" }
+        ]
+      },
+      {
+        "id": "exam-u1-03",
+        "phrase": "stem from",
+        "pattern": "结果 stems from 根源",
+        "zh": "源于；由……造成",
+        "usageTip": "不用被动语态！直接用主动形式 A stems from B，阅读高频同义替换 arise from。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Many workplace conflicts stem from poor communication.", "zh": "许多职场冲突源于沟通不畅。" },
+          { "en": "His confidence stems from thorough preparation.", "zh": "他的自信源自充分的准备。" }
+        ]
+      },
+      {
+        "id": "exam-u1-04",
+        "phrase": "result in",
+        "pattern": "原因 results in 结果 (对比：result from)",
+        "zh": "导致；造成（某种结果）",
+        "usageTip": "完形填空必考辨析：result in 后接结果，result from 后接原因！",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Prolonged stress can result in lower immunity.", "zh": "长期压力会导致免疫力下降。" },
+          { "en": "The delay resulted from an unexpected signal failure.", "zh": "这次延误是由突发信号故障引起的。" }
+        ]
+      },
+      {
+        "id": "exam-u1-05",
+        "phrase": "lead to",
+        "pattern": "lead to + n. / doing",
+        "zh": "通向；导致",
+        "usageTip": "注意 to 是介词，后面接名词或动名词（lead to losing...），不可接动词原形。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Skipping breakfast regularly may lead to poor concentration.", "zh": "经常不吃早饭可能导致注意力不集中。" },
+          { "en": "Small daily improvements lead to remarkable long-term gains.", "zh": "每天微小的进步会带来显著的长期收获。" }
+        ]
+      },
+      {
+        "id": "exam-u1-06",
+        "phrase": "account for",
+        "pattern": "account for + 比例 / 原因",
+        "zh": "占（一定比例）；解释说明（原因）",
+        "usageTip": "雅思小作文图表题（占百分比）和阅读理解（解释原因）双料王牌词组！",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Renewable energy accounted for 35 percent of total output last year.", "zh": "去年可再生能源占总发电量的 35%。" },
+          { "en": "How do you account for the sudden drop in attendance?", "zh": "你如何解释出勤率的突然下降？" }
+        ]
+      },
+      {
+        "id": "exam-u1-07",
+        "phrase": "contribute to",
+        "pattern": "contribute to + n. / doing",
+        "zh": "有助于；促成；是……的原因之一",
+        "usageTip": "中性偏正向，既可用于“促成成功”，也可用于“加剧污染”，to 后接 doing。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Regular exercise contributes to both physical and mental health.", "zh": "规律运动有助于身心健康。" },
+          { "en": "Heavy traffic contributes to urban air pollution.", "zh": "繁忙的交通加剧了城市空气污染。" }
+        ]
+      },
+      {
+        "id": "exam-u1-08",
+        "phrase": "owing to",
+        "pattern": "Owing to + n. / doing, + 主句",
+        "zh": "由于；因为",
+        "usageTip": "比 because of 更正式书面，放句首显得论证严谨，后不能直接接从句。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Owing to severe weather, the outdoor concert was postponed.", "zh": "由于恶劣天气，露天音乐会延期了。" },
+          { "en": "The project succeeded largely owing to strong teamwork.", "zh": "项目成功很大程度上归功于紧密的团队协作。" }
+        ]
+      },
+      {
+        "id": "exam-u1-09",
+        "phrase": "on account of",
+        "pattern": "on account of + n.",
+        "zh": "由于；鉴于",
+        "usageTip": "考研与六级阅读高频介词短语，等价于 because of / due to。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Flights were diverted on account of dense fog.", "zh": "由于浓雾，航班改降其他机场。" },
+          { "en": "She declined the offer on account of family commitments.", "zh": "考虑到家庭责任，她婉拒了这份工作。" }
+        ]
+      },
+      {
+        "id": "exam-u1-10",
+        "phrase": "as a consequence",
+        "pattern": "As a consequence (of + n.), + 句子",
+        "zh": "因此；结果",
+        "usageTip": "写作高分替换 therefore / so，带 of 时后面接名词短语。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Funding was cut; as a consequence, two labs had to close.", "zh": "经费被削减，因此两间实验室不得不关闭。" },
+          { "en": "As a consequence of overfishing, local fish stocks shrank sharply.", "zh": "由于过度捕捞，当地鱼类资源锐减。" }
+        ]
+      },
+      {
+        "id": "exam-u1-11",
+        "phrase": "trigger off",
+        "pattern": "trigger (off) + 连锁反应/争论",
+        "zh": "触发；引发",
+        "usageTip": "常与 debate、crisis、reaction 搭配，画面感强于 cause。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "The new regulation triggered a heated debate across campuses.", "zh": "这项新规在各大校园引发了激烈争论。" },
+          { "en": "A minor rumor can trigger off panic buying online.", "zh": "一条小谣言就可能在网上引发抢购潮。" }
+        ]
+      },
+      {
+        "id": "exam-u1-12",
+        "phrase": "derive from",
+        "pattern": "A derives from B / be derived from",
+        "zh": "源于；从……中获得",
+        "usageTip": "学术英语高频词，常指词源、数据、收益或灵感来源。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Many English medical terms are derived from Latin and Greek.", "zh": "许多英语医学术语源自拉丁语和希腊语。" },
+          { "en": "Students derive genuine satisfaction from mastering tough concepts.", "zh": "学生从攻克难题中获得真正的成就感。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-u2",
+    "track": "exam",
+    "unitNumber": 2,
+    "title": "对比转折与让步衔接",
+    "subtitle": "阅读抓作者真正立场、写作写出思辨层次的关键路标",
+    "cefrLevel": "B1",
+    "items": [
+      {
+        "id": "exam-u2-01",
+        "phrase": "in contrast to",
+        "pattern": "In contrast to A, B ...",
+        "zh": "与……形成鲜明对比",
+        "usageTip": "注意搭配介词 to 或 with；单独放句首用 By contrast, / In contrast,。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "In contrast to last winter, temperatures this year have been unusually mild.", "zh": "与去年冬天形成对比，今年气温异常温和。" },
+          { "en": "Print sales fell sharply; by contrast, audiobook subscriptions doubled.", "zh": "纸质书销量大跌，相比之下有声书订阅量翻了一倍。" }
+        ]
+      },
+      {
+        "id": "exam-u2-02",
+        "phrase": "regardless of",
+        "pattern": "regardless of + n. / whether...",
+        "zh": "不管；不顾；无论",
+        "usageTip": "后接名词或宾语从句，不可直接接完整陈述句（如不能说 regardless of it rains）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Quality education should be accessible to all, regardless of background.", "zh": "无论出身背景如何，优质教育都应人人可及。" },
+          { "en": "She sticks to her reading habit regardless of how busy she gets.", "zh": "不管多忙，她都坚持阅读习惯。" }
+        ]
+      },
+      {
+        "id": "exam-u2-03",
+        "phrase": "on the contrary",
+        "pattern": "否定句；On the contrary, + 相反事实",
+        "zh": "恰恰相反",
+        "usageTip": "常跟在否定陈述后彻底推翻前文误解，不同于只做两面对比的 on the other hand。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "The exam was not easier this year; on the contrary, it required deeper analysis.", "zh": "今年考试并没有变简单，恰恰相反，它需要更深入的分析。" },
+          { "en": "He did not resent the criticism; on the contrary, he welcomed it.", "zh": "他没有反感批评，反而欣然接受。" }
+        ]
+      },
+      {
+        "id": "exam-u2-04",
+        "phrase": "in spite of",
+        "pattern": "in spite of + n. / doing (= despite)",
+        "zh": "尽管；虽然",
+        "usageTip": "经典考坑：despite 后面绝对不能加 of！要加 of 就用 in spite of。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "In spite of limited funding, the researchers delivered a breakthrough.", "zh": "尽管经费有限，研究人员依然取得了突破。" },
+          { "en": "They completed the marathon in spite of the heavy rain.", "zh": "尽管下着大雨，他们还是跑完了马拉松。" }
+        ]
+      },
+      {
+        "id": "exam-u2-05",
+        "phrase": "whereas",
+        "pattern": "分句 A, whereas + 对比分句 B",
+        "zh": "然而；鉴于（引导对比从句）",
+        "usageTip": "雅思小作文和议论文对比两组数据或观点的顶级连词。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Online courses offer flexibility, whereas classroom learning fosters direct interaction.", "zh": "网课提供灵活性，而课堂学习则促进面对面互动。" },
+          { "en": "Urban areas saw rapid growth, whereas rural populations declined.", "zh": "城市地区快速增长，而农村人口则有所下降。" }
+        ]
+      },
+      {
+        "id": "exam-u2-06",
+        "phrase": "nevertheless",
+        "pattern": "句子 A; nevertheless, + 转折句 B",
+        "zh": "尽管如此；然而",
+        "usageTip": "副词而非连词！两句之间要用句号或分号隔开，不要只用逗号粘连。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "The plan carries certain risks; nevertheless, it is worth pursuing.", "zh": "该方案存在一定风险；尽管如此，仍值得一试。" },
+          { "en": "She was exhausted, yet she nevertheless finished reviewing her notes.", "zh": "她筋疲力尽，但依然复习完了笔记。" }
+        ]
+      },
+      {
+        "id": "exam-u2-07",
+        "phrase": "rather than",
+        "pattern": "do A rather than (do) B",
+        "zh": "而不是；宁可……也不",
+        "usageTip": "注意前后词性平行对齐！放句首时后接动词原形或 -ing。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Students should learn words in context rather than memorize isolated lists.", "zh": "学生应在语境中记词，而不是死记孤立词表。" },
+          { "en": "Rather than complaining, she proposed a practical alternative.", "zh": "她没有抱怨，而是提出了一个务实的替代方案。" }
+        ]
+      },
+      {
+        "id": "exam-u2-08",
+        "phrase": "as opposed to",
+        "pattern": "A, as opposed to B",
+        "zh": "与……相反；而非",
+        "usageTip": "学术写作中精准界定概念边界的利器，后接名词或动名词。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "The study focused on long-term retention as opposed to short-term cramming.", "zh": "这项研究关注长期记忆留存，而非短期突击。" },
+          { "en": "We prefer steady growth as opposed to risky expansion.", "zh": "我们更倾向稳健增长，而不是冒进扩张。" }
+        ]
+      },
+      {
+        "id": "exam-u2-09",
+        "phrase": "even so",
+        "pattern": "让步句。Even so, + 主句",
+        "zh": "即便如此；尽管这样",
+        "usageTip": "简洁有力的书面转折，常承接前一句的合理理由再亮出自己坚持的立场。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "AI tools can draft essays quickly. Even so, critical thinking remains irreplaceable.", "zh": "AI 工具能快速起草文章；即便如此，批判性思维仍无可替代。" },
+          { "en": "The ticket price was steep; even so, the hall sold out in an hour.", "zh": "票价不菲，但即便如此，一小时内还是售罄了。" }
+        ]
+      },
+      {
+        "id": "exam-u2-10",
+        "phrase": "compared with",
+        "pattern": "Compared with A, B ...",
+        "zh": "与……相比",
+        "usageTip": "放句首作状语时用过去分词 Compared with（主语 B 是被拿来比较的对象）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Compared with traditional textbooks, interactive apps give instant feedback.", "zh": "与传统教材相比，交互式应用能提供即时反馈。" },
+          { "en": "Energy consumption fell by 18 percent compared with the previous year.", "zh": "与前一年相比，能耗下降了 18%。" }
+        ]
+      },
+      {
+        "id": "exam-u2-11",
+        "phrase": "conversely",
+        "pattern": "Conversely, + 反向推论",
+        "zh": "相反地；反过来说",
+        "usageTip": "雅思/托福议论文中做双向对称论证的高阶衔接副词。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Clear goals boost motivation; conversely, vague targets often breed procrastination.", "zh": "清晰的目标能提升动力；反之，模糊的目标往往滋生拖延。" },
+          { "en": "Higher interest rates cool inflation; conversely, they may slow investment.", "zh": "加息能抑制通胀；反过来，也可能放缓投资。" }
+        ]
+      },
+      {
+        "id": "exam-u2-12",
+        "phrase": "notwithstanding",
+        "pattern": "Notwithstanding + n., + 主句",
+        "zh": "尽管；虽然（正式书面）",
+        "usageTip": "考研与托福阅读高频“拦路虎”，记住它基本等价于 despite 就秒懂。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Notwithstanding early skepticism, the vaccine proved highly effective.", "zh": "尽管初期存在质疑，疫苗仍被证明非常有效。" },
+          { "en": "The conference went ahead as planned, the storm notwithstanding.", "zh": "尽管遭遇风暴，会议仍按计划如期举行。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-u3",
+    "track": "exam",
+    "unitNumber": 3,
+    "title": "阅读完形高频动词短语（上）",
+    "subtitle": "历年四六级、考研完形填空反复命题的核心动作搭配",
+    "cefrLevel": "B1",
+    "items": [
+      {
+        "id": "exam-u3-01",
+        "phrase": "carry out",
+        "pattern": "carry out + research / survey / plan / experiment",
+        "zh": "执行；实施；开展（研究/计划）",
+        "usageTip": "学术文章中搭配 survey / experiment / reform 的第一高频动词短语。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Scientists carried out a five-year study on sleep patterns.", "zh": "科学家开展了一项为期五年的睡眠模式研究。" },
+          { "en": "The city plans to carry out major transit upgrades next year.", "zh": "该市计划明年实施重大公共交通升级。" }
+        ]
+      },
+      {
+        "id": "exam-u3-02",
+        "phrase": "bring about",
+        "pattern": "bring about + change / reform / crisis",
+        "zh": "带来；引起；促成（重大变化）",
+        "usageTip": "常与 change / transformation / improvement 搭配，比 cause 更强调“促成转变”。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Digital tools have brought about a revolution in distance learning.", "zh": "数字工具在远程学习领域带来了一场变革。" },
+          { "en": "Small policy tweaks can bring about noticeable social benefits.", "zh": "微小的政策调整就能带来显著的社会效益。" }
+        ]
+      },
+      {
+        "id": "exam-u3-03",
+        "phrase": "put forward",
+        "pattern": "put forward + proposal / theory / argument",
+        "zh": "提出（建议、理论、论点）",
+        "usageTip": "同义替换 propose，阅读中引出学者观点的超级高频词组。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Economists have put forward several proposals to curb inflation.", "zh": "经济学家提出了多项抑制通胀的建议。" },
+          { "en": "The theory she put forward challenged long-held assumptions.", "zh": "她提出的理论挑战了由来已久的假设。" }
+        ]
+      },
+      {
+        "id": "exam-u3-04",
+        "phrase": "take into account",
+        "pattern": "take + sth. + into account (= take into consideration)",
+        "zh": "把……考虑在内",
+        "usageTip": "宾语较长时可放最后：take into account the environmental costs。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Policy makers must take local traditions into account.", "zh": "政策制定者必须将当地传统考虑在内。" },
+          { "en": "When judging progress, we should take individual starting points into account.", "zh": "评估进步时，我们应考虑每个人的起点差异。" }
+        ]
+      },
+      {
+        "id": "exam-u3-05",
+        "phrase": "call for",
+        "pattern": "call for + action / reform / patience",
+        "zh": "呼吁；要求；需要",
+        "usageTip": "新闻和外刊极高频，既表“公开呼吁”，也表“某项任务需要某种素质”。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Environmental groups are calling for stricter emissions standards.", "zh": "环保组织正呼吁制定更严格的排放标准。" },
+          { "en": "Mastering academic writing calls for patience and steady feedback.", "zh": "掌握学术写作需要耐心和持续反馈。" }
+        ]
+      },
+      {
+        "id": "exam-u3-06",
+        "phrase": "turn down",
+        "pattern": "turn down + offer / request / volume",
+        "zh": "拒绝（提议/邀请）；调低（音量）",
+        "usageTip": "完形常考一词多义：拒绝工作/请求常考 turn down。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "He turned down a high-paying job to pursue a master's degree.", "zh": "他婉拒了一份高薪工作，去攻读硕士学位。" },
+          { "en": "The committee turned down the request due to insufficient evidence.", "zh": "由于证据不足，委员会驳回了该申请。" }
+        ]
+      },
+      {
+        "id": "exam-u3-07",
+        "phrase": "set up",
+        "pattern": "set up + organization / system / fund",
+        "zh": "建立；设立；搭建",
+        "usageTip": "等价于 establish，用于成立机构、基金或配置系统。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "The university set up a scholarship fund for first-generation students.", "zh": "这所大学为一代大学生设立了奖学金。" },
+          { "en": "We set up an automated reminder to track daily reviews.", "zh": "我们设置了一个自动提醒来追踪每日复习。" }
+        ]
+      },
+      {
+        "id": "exam-u3-08",
+        "phrase": "rule out",
+        "pattern": "rule out + possibility / option",
+        "zh": "排除（可能性）；否决",
+        "usageTip": "阅读理解判断作者态度题高频：cannot rule out = 不能排除。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Doctors ran extra tests to rule out an infection.", "zh": "医生做了进一步检查以排除感染可能。" },
+          { "en": "The central bank has not ruled out another rate cut.", "zh": "央行尚未排除再次降息的可能。" }
+        ]
+      },
+      {
+        "id": "exam-u3-09",
+        "phrase": "cut down on",
+        "pattern": "cut down on + 消耗品 / 开支 / 碳排放",
+        "zh": "削减；减少……的用量",
+        "usageTip": "环保和健康类作文高频搭配：cut down on plastic waste / sugar intake。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Supermarkets are encouraging shoppers to cut down on single-use bags.", "zh": "超市正鼓励顾客减少使用一次性塑料袋。" },
+          { "en": "Cutting down on caffeine improved her sleep dramatically.", "zh": "减少咖啡因摄入大幅改善了她的睡眠。" }
+        ]
+      },
+      {
+        "id": "exam-u3-10",
+        "phrase": "keep pace with",
+        "pattern": "keep pace with + 变化 / 科技发展",
+        "zh": "与……并驾齐驱；跟上……的步伐",
+        "usageTip": "科技与教育类作文替换 keep up with 的高分书面升级版。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Curricula must evolve to keep pace with rapid technological change.", "zh": "课程体系必须演进，以跟上飞速的科技变革。" },
+          { "en": "Wages have struggled to keep pace with rising living costs.", "zh": "工资涨幅难以跟上不断攀升的生活成本。" }
+        ]
+      },
+      {
+        "id": "exam-u3-11",
+        "phrase": "make use of",
+        "pattern": "make (full / good) use of + 资源/机会",
+        "zh": "充分利用……",
+        "usageTip": "中间常插入 full / effective / optimal 增强写作表现力。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Learners should make full use of commuting time for listening practice.", "zh": "学习者应充分利用通勤时间练听力。" },
+          { "en": "Modern libraries make effective use of digital archives.", "zh": "现代图书馆高效利用了数字档案资源。" }
+        ]
+      },
+      {
+        "id": "exam-u3-12",
+        "phrase": "draw on",
+        "pattern": "draw on + experience / data / resources",
+        "zh": "利用；借鉴；动用",
+        "usageTip": "外刊和雅思高频词，表示“从过往经验或已有资源中汲取力量/依据”。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "The report draws on interviews with over two hundred teachers.", "zh": "这份报告借鉴了对两百多位教师的访谈。" },
+          { "en": "In a crisis, leaders draw on years of practical experience.", "zh": "危机时刻，领导者会倚重多年的实战经验。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-u4",
+    "track": "exam",
+    "unitNumber": 4,
+    "title": "阅读完形高频动词短语（下）",
+    "subtitle": "搞定完形易混介词辨析与长难句主干动词词组",
+    "cefrLevel": "B2",
+    "items": [
+      {
+        "id": "exam-u4-01",
+        "phrase": "cope with",
+        "pattern": "cope with + stress / challenge / crisis",
+        "zh": "妥善应对；克服（困难/压力）",
+        "usageTip": "比 deal with 更强调“成功扛住棘手挑战或压力”。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Cities need smarter drainage systems to cope with extreme rainfall.", "zh": "城市需要更智能的排水系统来应对极端降雨。" },
+          { "en": "Mindfulness helps students cope with exam anxiety.", "zh": "正念练习有助于学生应对考试焦虑。" }
+        ]
+      },
+      {
+        "id": "exam-u4-02",
+        "phrase": "give way to",
+        "pattern": "A gives way to B",
+        "zh": "让位于；被……取代；屈服于",
+        "usageTip": "考研阅读高频表达：旧事物逐渐让位于新事物。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Traditional paper tickets have largely given way to mobile passes.", "zh": "传统纸质票已基本让位于电子通行证。" },
+          { "en": "Initial doubts soon gave way to genuine enthusiasm.", "zh": "最初的疑虑很快被由衷的热情取代。" }
+        ]
+      },
+      {
+        "id": "exam-u4-03",
+        "phrase": "fall short of",
+        "pattern": "fall short of + expectations / target / standard",
+        "zh": "未达到（预期/标准）；辜负",
+        "usageTip": "新闻财报和议论文高频负面评价词组。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Quarterly sales fell short of analysts' expectations.", "zh": "季度销售额未能达到分析师预期。" },
+          { "en": "Temporary fixes often fall short of solving the root cause.", "zh": "权宜之计往往无法解决根本问题。" }
+        ]
+      },
+      {
+        "id": "exam-u4-04",
+        "phrase": "refer to ... as",
+        "pattern": "refer to A as B / be referred to as B",
+        "zh": "将 A 称为 B",
+        "usageTip": "注意：单独 refer to 表示“提及/查阅”；加上 as 才是“称之为”。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "This era is often referred to as the information age.", "zh": "这个时代常被称为信息时代。" },
+          { "en": "You may refer to the glossary at the back of the book.", "zh": "你可以查阅书后的词汇表。" }
+        ]
+      },
+      {
+        "id": "exam-u4-05",
+        "phrase": "phase out",
+        "pattern": "phase out + 旧技术/政策",
+        "zh": "逐步淘汰；分阶段退出",
+        "usageTip": "环保与产业升级阅读必背词（如 phase out coal / fossil fuels）。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Several countries have pledged to phase out gas-powered cars by 2035.", "zh": "多个国家承诺在 2035 年前逐步淘汰燃油车。" },
+          { "en": "The company is phasing out legacy software over the next year.", "zh": "该公司计划在未来一年逐步停用旧版软件。" }
+        ]
+      },
+      {
+        "id": "exam-u4-06",
+        "phrase": "stem the tide of",
+        "pattern": "stem the tide of + 负面趋势",
+        "zh": "遏制……的势头/浪潮",
+        "usageTip": "注意这里的 stem 是动词“堵住/遏制”，不同于 stem from（源于）！",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Strict fact-checking helps stem the tide of online misinformation.", "zh": "严格的事实核查有助于遏制网络虚假信息的蔓延。" },
+          { "en": "Local incentives aim to stem the tide of talent leaving small towns.", "zh": "地方激励政策旨在遏制小城人才外流的趋势。" }
+        ]
+      },
+      {
+        "id": "exam-u4-07",
+        "phrase": "comply with",
+        "pattern": "comply with + rules / regulations / standards",
+        "zh": "遵守；符合（法规/标准）",
+        "usageTip": "比 obey / follow 更具法律和行业规范感，固定配介词 with。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "All imported goods must comply with national safety standards.", "zh": "所有进口商品必须符合国家安全标准。" },
+          { "en": "Firms that fail to comply with privacy laws face heavy fines.", "zh": "违反隐私法规的企业将面临巨额罚款。" }
+        ]
+      },
+      {
+        "id": "exam-u4-08",
+        "phrase": "stand out",
+        "pattern": "stand out (from + 群体 / as + 特色)",
+        "zh": "脱颖而出；显眼突出",
+        "usageTip": "申请文书、雅思口语和阅读评价皆高频。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Clear logic makes an essay stand out from hundreds of papers.", "zh": "清晰的逻辑能让一篇文章在数百份试卷中脱颖而出。" },
+          { "en": "Two findings stood out in the annual report.", "zh": "年度报告中有两项发现尤为引人注目。" }
+        ]
+      },
+      {
+        "id": "exam-u4-09",
+        "phrase": "rely on",
+        "pattern": "rely heavily on + n. / doing",
+        "zh": "依赖；依靠",
+        "usageTip": "中间加 heavily / overly 就能写出地道的批判性表达“过度依赖”。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Over-relying on translation tools can slow down language intuition.", "zh": "过度依赖翻译工具会拖慢语感养成。" },
+          { "en": "Coastal economies rely heavily on tourism and shipping.", "zh": "沿海经济高度依赖旅游业和航运业。" }
+        ]
+      },
+      {
+        "id": "exam-u4-10",
+        "phrase": "live up to",
+        "pattern": "live up to + expectations / reputation / standards",
+        "zh": "不辜负；符合（期望/盛名）",
+        "usageTip": "与 fall short of 刚好互为反义词，成对记效率翻倍！",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "The sequel fully lived up to the high expectations of fans.", "zh": "这部续集完全不负粉丝们的高度期待。" },
+          { "en": "It is not easy to live up to such a prestigious reputation.", "zh": "要配得上如此显赫的声誉并不容易。" }
+        ]
+      },
+      {
+        "id": "exam-u4-11",
+        "phrase": "fade away",
+        "pattern": "记忆/传统/影响 fades away",
+        "zh": "逐渐消退；慢慢消失",
+        "usageTip": "文化传承、记忆曲线类文章的优美表达。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Without spaced repetition, newly learned words quickly fade away.", "zh": "没有间隔复习，新学单词会很快淡忘。" },
+          { "en": "Many traditional crafts risk fading away without young apprentices.", "zh": "没有年轻学徒传承，许多传统手艺面临失传风险。" }
+        ]
+      },
+      {
+        "id": "exam-u4-12",
+        "phrase": "bridge the gap",
+        "pattern": "bridge the gap between A and B",
+        "zh": "弥合……之间的鸿沟/差距",
+        "usageTip": "教育、贫富差距、代沟、数字鸿沟类作文必背满分组块！",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "High-speed internet helps bridge the gap between rural and urban schools.", "zh": "高速网络有助于弥合城乡学校间的差距。" },
+          { "en": "Context reading bridges the gap between knowing a word and using it.", "zh": "语境阅读弥合了“认识词”与“会用词”之间的鸿沟。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-u5",
+    "track": "exam",
+    "unitNumber": 5,
+    "title": "议论文万能开头与立场句型",
+    "subtitle": "四六级、考研、雅思大作文首段与分论点提分骨架",
+    "cefrLevel": "B2",
+    "items": [
+      {
+        "id": "exam-u5-01",
+        "phrase": "it is widely acknowledged that",
+        "pattern": "It is widely acknowledged that + 完整句子",
+        "zh": "人们普遍公认……",
+        "usageTip": "议论文开头引出共识的黄金句型，高级替换 Everyone knows that。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "It is widely acknowledged that lifelong learning is essential in a fast-changing world.", "zh": "人们普遍公认，在瞬息万变的时代终身学习至关重要。" },
+          { "en": "It is widely acknowledged that early childhood shapes future habits.", "zh": "普遍认为童年早期塑造了未来的习惯。" }
+        ]
+      },
+      {
+        "id": "exam-u5-02",
+        "phrase": "when it comes to",
+        "pattern": "When it comes to + n. / doing, + 主句",
+        "zh": "当谈到……时；一说到……",
+        "usageTip": "超级高频易错点：to 是介词，后面必须跟名词或动词 -ing！",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "When it comes to learning English, active output matters more than passive exposure.", "zh": "一说到学英语，主动输出比被动浏览更重要。" },
+          { "en": "When it comes to public transit, punctuality comes first.", "zh": "谈到公共交通，准点率排在第一位。" }
+        ]
+      },
+      {
+        "id": "exam-u5-03",
+        "phrase": "there is no denying that",
+        "pattern": "There is no denying that + 完整句子",
+        "zh": "不可否认的是……",
+        "usageTip": "常用于让步段开头：先承认对方合理之处，再引出转折立场。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "There is no denying that smartphones have made daily life vastly more convenient.", "zh": "不可否认，智能手机让日常生活便捷了许多。" },
+          { "en": "There is no denying that remote work brings new management challenges.", "zh": "不可否认，远程办公带来了新的管理挑战。" }
+        ]
+      },
+      {
+        "id": "exam-u5-04",
+        "phrase": "from the perspective of",
+        "pattern": "From the perspective of + 群体/维度, + 主句",
+        "zh": "从……的角度来看",
+        "usageTip": "展开多维度论证（社会/经济/个人视角）的神器。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "From the perspective of public health, walkable cities reduce chronic illness.", "zh": "从公共卫生的角度看，适合步行的城市能减少慢性病。" },
+          { "en": "From an economic perspective, investing in green energy creates jobs.", "zh": "从经济角度来看，投资绿色能源能创造就业。" }
+        ]
+      },
+      {
+        "id": "exam-u5-05",
+        "phrase": "hold the view that",
+        "pattern": "sb. holds the view that + 从句",
+        "zh": "持有……的观点",
+        "usageTip": "作文引出正反方观点时替换 think / say，正式且自然。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Some educators hold the view that standardized tests limit creativity.", "zh": "一些教育者认为标准化考试限制了创造力。" },
+          { "en": "I hold the view that technology should assist rather than replace teachers.", "zh": "我认为技术应当辅助而非取代教师。" }
+        ]
+      },
+      {
+        "id": "exam-u5-06",
+        "phrase": "it goes without saying that",
+        "pattern": "It goes without saying that + 完整句子",
+        "zh": "不言而喻的是……",
+        "usageTip": "引出显而易见的前提事实时使用，切忌整篇滥用，用一次最出彩。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "It goes without saying that clean water is fundamental to human survival.", "zh": "不言而喻，洁净水源是人类生存的根本。" },
+          { "en": "It goes without saying that adequate sleep supports memory consolidation.", "zh": "不言而喻，充足的睡眠有助于记忆巩固。" }
+        ]
+      },
+      {
+        "id": "exam-u5-07",
+        "phrase": "spark a heated debate",
+        "pattern": "sth. has sparked a heated debate over + 话题",
+        "zh": "引发关于……的热烈争论",
+        "usageTip": "双边讨论型作文（Discuss both views）开头引入争议的满分模板。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "The rise of generative AI has sparked a heated debate over copyright.", "zh": "生成式 AI 的兴起引发了关于版权的激烈争论。" },
+          { "en": "Short-video platforms have sparked a heated debate on attention spans.", "zh": "短视频平台引发了关于注意力时长的热议。" }
+        ]
+      },
+      {
+        "id": "exam-u5-08",
+        "phrase": "in light of",
+        "pattern": "In light of + 事实/数据, + 主句",
+        "zh": "鉴于；考虑到",
+        "usageTip": "比 considering 更具学术分量，常用于结论段或对策段开头。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "In light of the aging population, pension reforms are urgently needed.", "zh": "鉴于人口老龄化趋势，养老金改革迫在眉睫。" },
+          { "en": "In light of recent evidence, experts revised the dietary guidelines.", "zh": "鉴于最新证据，专家修订了膳食指南。" }
+        ]
+      },
+      {
+        "id": "exam-u5-09",
+        "phrase": "be inclined to",
+        "pattern": "be inclined to + 动词原形",
+        "zh": "倾向于……",
+        "usageTip": "议论文表达个人立场时比 I totally agree 更客观克制（学术写作最爱）。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "I am inclined to believe that balanced regulation fosters healthy innovation.", "zh": "我倾向于认为适度监管能促进良性创新。" },
+          { "en": "Consumers are more inclined to trust transparent brands.", "zh": "消费者更倾向于信任公开透明的品牌。" }
+        ]
+      },
+      {
+        "id": "exam-u5-10",
+        "phrase": "take a balanced view",
+        "pattern": "take a balanced view of + 问题",
+        "zh": "客观看待；持平衡态度",
+        "usageTip": "结尾段升华总结时的利器，体现辩证思维。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Society needs to take a balanced view of automation's benefits and risks.", "zh": "社会需要客观看待自动化带来的益处与风险。" },
+          { "en": "Taking a balanced view helps us avoid extreme conclusions.", "zh": "持平衡视角有助于我们避免走向极端结论。" }
+        ]
+      },
+      {
+        "id": "exam-u5-11",
+        "phrase": "a double-edged sword",
+        "pattern": "sth. is a double-edged sword",
+        "zh": "一把双刃剑（利弊并存）",
+        "usageTip": "科技、社交网络、全球化等利弊分析类作文高频意象表达。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Social media is a double-edged sword that connects people yet fuels comparison.", "zh": "社交媒体是一把双刃剑，既连接了人们，又助长了攀比。" },
+          { "en": "Algorithmic recommendations act as a double-edged sword for readers.", "zh": "算法推荐对读者而言是一把双刃剑。" }
+        ]
+      },
+      {
+        "id": "exam-u5-12",
+        "phrase": "all things considered",
+        "pattern": "All things considered, + 总结句",
+        "zh": "综合各方面考虑；总而言之",
+        "usageTip": "结尾段高级替换 In conclusion / In a word，优雅不套路。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "All things considered, the benefits of bilingual education clearly outweigh its drawbacks.", "zh": "综合考量，双语教育的益处显然大于弊端。" },
+          { "en": "All things considered, hybrid work seems likely to stay.", "zh": "综合各方面来看，混合办公很可能会长期延续。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-u6",
+    "track": "exam",
+    "unitNumber": 6,
+    "title": "影响作用与利弊分析搭配",
+    "subtitle": "把「重要」「有影响」「有利有弊」写得地道高分",
+    "cefrLevel": "B2",
+    "items": [
+      {
+        "id": "exam-u6-01",
+        "phrase": "play a pivotal role in",
+        "pattern": "play a pivotal / vital role in + n. / doing",
+        "zh": "在……中发挥关键作用",
+        "usageTip": "比 play an important role 更亮眼，pivotal / crucial 都是高分形容词。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Public libraries play a pivotal role in promoting community literacy.", "zh": "公共图书馆在提升社区阅读素养方面发挥着关键作用。" },
+          { "en": "Sleep plays a pivotal role in turning short-term memory into long-term knowledge.", "zh": "睡眠在将短期记忆转化为长期知识方面起着核心作用。" }
+        ]
+      },
+      {
+        "id": "exam-u6-02",
+        "phrase": "exert a profound impact on",
+        "pattern": "exert a profound / lasting impact on + n.",
+        "zh": "对……产生深远影响",
+        "usageTip": "动词用 exert（施加）而非普通的 have，瞬间提升作文词汇档次。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Mentors often exert a profound impact on a student's career choices.", "zh": "导师往往对学生的职业选择产生深远影响。" },
+          { "en": "Climate patterns exert a direct impact on global food supply.", "zh": "气候模式对全球粮食供应产生直接影响。" }
+        ]
+      },
+      {
+        "id": "exam-u6-03",
+        "phrase": "pose a threat to",
+        "pattern": "pose a (serious) threat / challenge to + n.",
+        "zh": "对……构成威胁/挑战",
+        "usageTip": "固定搭配动词 pose，不要写成 make a threat to。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Plastic pollution poses a severe threat to marine ecosystems.", "zh": "塑料污染对海洋生态系统构成严重威胁。" },
+          { "en": "Data leaks pose a growing threat to personal privacy.", "zh": "数据泄露对个人隐私构成日益严峻的威胁。" }
+        ]
+      },
+      {
+        "id": "exam-u6-04",
+        "phrase": "at the expense of",
+        "pattern": "do sth. at the expense of + 代价/牺牲项",
+        "zh": "以牺牲……为代价",
+        "usageTip": "写经济发展与环保、效率与健康矛盾时的满分短语！",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Economic growth should never come at the expense of the environment.", "zh": "经济增长绝不应以牺牲环境为代价。" },
+          { "en": "He chased quick promotions at the expense of his health.", "zh": "他以牺牲健康为代价追逐快速晋升。" }
+        ]
+      },
+      {
+        "id": "exam-u6-05",
+        "phrase": "outweigh the drawbacks",
+        "pattern": "The benefits (far) outweigh the drawbacks.",
+        "zh": "利大于弊（优势超过缺点）",
+        "usageTip": "雅思最常考题型（Do advantages outweigh disadvantages?）的核心表达。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "For most commuters, the convenience of e-bikes outweighs the drawbacks.", "zh": "对大多数通勤者而言，电动车的便利性利大于弊。" },
+          { "en": "In the long run, the rewards of discipline far outweigh the discomfort.", "zh": "长远来看，自律的回报远远超过过程中的不适。" }
+        ]
+      },
+      {
+        "id": "exam-u6-06",
+        "phrase": "take a toll on",
+        "pattern": "take a (heavy) toll on + 健康/经济/关系",
+        "zh": "对……造成严重损耗/负面打击",
+        "usageTip": "外刊（经济学人/NYT）超高频地道动词词组，替换 hurt / harm。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Chronic sleep deprivation takes a heavy toll on decision-making.", "zh": "长期睡眠不足会严重损害决策能力。" },
+          { "en": "Repeated droughts have taken a toll on local farmers.", "zh": "连年干旱让当地农民损失惨重。" }
+        ]
+      },
+      {
+        "id": "exam-u6-07",
+        "phrase": "be conducive to",
+        "pattern": "be conducive to + n. / doing",
+        "zh": "有益于；有助于营造……",
+        "usageTip": "高级替换 be good for，注意 to 是介词！",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "A clutter-free workspace is conducive to deep focus.", "zh": "整洁无杂物的工作区有助于深度专注。" },
+          { "en": "Open feedback is conducive to building high-trust teams.", "zh": "坦诚的反馈有助于打造高信任度团队。" }
+        ]
+      },
+      {
+        "id": "exam-u6-08",
+        "phrase": "be detrimental to",
+        "pattern": "be detrimental to + n.",
+        "zh": "对……有害的；不利于",
+        "usageTip": "be conducive to 的完美反义词，高级替换 be bad for / harmful to。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Excessive noise exposure is detrimental to cardiovascular health.", "zh": "过度暴露在噪音中对心血管健康有害。" },
+          { "en": "Short-sighted cost cutting can be detrimental to product quality.", "zh": "短视的削减成本可能损害产品质量。" }
+        ]
+      },
+      {
+        "id": "exam-u6-09",
+        "phrase": "yield fruitful results",
+        "pattern": "yield fruitful / tangible results",
+        "zh": "产生丰硕/切实的成果",
+        "usageTip": "动词 yield 在学术语境里专指“产出成果、数据或收益”。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Cross-disciplinary collaboration often yields fruitful results.", "zh": "跨学科合作常常结出丰硕成果。" },
+          { "en": "Years of conservation efforts have finally yielded tangible results.", "zh": "多年的生态保护努力终于取得了切实成效。" }
+        ]
+      },
+      {
+        "id": "exam-u6-10",
+        "phrase": "do more harm than good",
+        "pattern": "sth. does more harm than good",
+        "zh": "弊大于利；适得其反",
+        "usageTip": "简洁有力，口语和作文反驳某项举措时都很自然。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Cramming all night before an exam usually does more harm than good.", "zh": "考前通宵突击通常弊大于利。" },
+          { "en": "Overprotective parenting can do more harm than good in the long run.", "zh": "从长远看，过度保护式的育儿往往弊大于利。" }
+        ]
+      },
+      {
+        "id": "exam-u6-11",
+        "phrase": "leave a lasting impression",
+        "pattern": "leave a lasting impression on + sb.",
+        "zh": "给某人留下持久深刻的印象",
+        "usageTip": "记叙文、文化旅游类雅思口语和写作均常用。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "The museum's architecture left a lasting impression on every visitor.", "zh": "这座博物馆的建筑给每位参观者留下了深刻印象。" },
+          { "en": "Small acts of kindness often leave the most lasting impression.", "zh": "微小的善举往往留下最持久的印象。" }
+        ]
+      },
+      {
+        "id": "exam-u6-12",
+        "phrase": "foster a sense of",
+        "pattern": "foster a sense of + belonging / responsibility / community",
+        "zh": "培养……感（归属感/责任感）",
+        "usageTip": "教育、社区与团队类议论文的高分搭配动词 foster。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Volunteering fosters a strong sense of civic responsibility.", "zh": "志愿服务能培养强烈的公民责任感。" },
+          { "en": "Shared rituals foster a sense of belonging among remote employees.", "zh": "共同的仪式感能增强远程员工的归属感。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-u7",
+    "track": "exam",
+    "unitNumber": 7,
+    "title": "举例论证、解释与递进衔接",
+    "subtitle": "让段落展开丝滑连贯，告别生硬的 First / Second",
+    "cefrLevel": "B2",
+    "items": [
+      {
+        "id": "exam-u7-01",
+        "phrase": "pave the way for",
+        "pattern": "pave the way for + 突破/改革/成功",
+        "zh": "为……铺平道路；创造条件",
+        "usageTip": "写科技发展、历史演进或基础铺垫时的绝佳意象短语。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Advances in battery tech have paved the way for affordable electric cars.", "zh": "电池技术的进步为平价电动车铺平了道路。" },
+          { "en": "Mastering core phrases paves the way for fluent speaking.", "zh": "掌握核心短语为流利口语打下基础。" }
+        ]
+      },
+      {
+        "id": "exam-u7-02",
+        "phrase": "shed light on",
+        "pattern": "shed (new) light on + 谜题/现象/机制",
+        "zh": "阐明；使……更清楚；为……提供新视角",
+        "usageTip": "科研科普类阅读超高频表达，意思是“揭示、解释清楚”。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Recent brain scans shed new light on how spaced memory works.", "zh": "最新脑部扫描揭示了间隔记忆运作的新机制。" },
+          { "en": "The unearthed diaries shed light on daily life two centuries ago.", "zh": "出土的日记让我们得以窥见两百年前的日常生活。" }
+        ]
+      },
+      {
+        "id": "exam-u7-03",
+        "phrase": "in terms of",
+        "pattern": "in terms of + 维度/指标",
+        "zh": "就……而言；在……方面",
+        "usageTip": "限定讨论维度超级好用（如 in terms of cost / efficiency / quality）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "The two models are similar in terms of speed, but differ in battery life.", "zh": "这两款机型速度相近，但续航有所不同。" },
+          { "en": "In terms of long-term retention, active recall clearly wins.", "zh": "就长期记忆效果而言，主动回忆明显胜出。" }
+        ]
+      },
+      {
+        "id": "exam-u7-04",
+        "phrase": "a prime example of",
+        "pattern": "A is a prime example of B",
+        "zh": "……的典型范例",
+        "usageTip": "作文举例论证时，用 A is a prime example of... 比硬写 For example 更高级。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Bike-sharing is a prime example of green urban mobility.", "zh": "共享单车是绿色城市出行的典型范例。" },
+          { "en": "Her career is a prime example of how curiosity drives growth.", "zh": "她的职业生涯充分体现了好奇心如何驱动成长。" }
+        ]
+      },
+      {
+        "id": "exam-u7-05",
+        "phrase": "what is more",
+        "pattern": "What is more, + 递进论点",
+        "zh": "此外；更重要的是",
+        "usageTip": "递进衔接词，比 besides / moreover 更具强调语气。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Cycling saves money. What is more, it cuts daily carbon emissions.", "zh": "骑车省钱；更重要的是，它能减少日常碳排放。" },
+          { "en": "The app is free; what is more, it works completely offline.", "zh": "这款应用免费，而且还能完全离线使用。" }
+        ]
+      },
+      {
+        "id": "exam-u7-06",
+        "phrase": "not only ... but also",
+        "pattern": "not only + A + but also + B (放句首需部分倒装)",
+        "zh": "不仅……而且……",
+        "usageTip": "写作冲高分必杀技：Not only does it save time, but it also boosts accuracy!",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Reading widely not only expands vocabulary but also sharpens empathy.", "zh": "广泛阅读不仅能扩大词汇量，还能增强共情力。" },
+          { "en": "Not only did the project finish early, but it also stayed under budget.", "zh": "项目不仅提前完成，而且控制在预算之内。" }
+        ]
+      },
+      {
+        "id": "exam-u7-07",
+        "phrase": "in addition to",
+        "pattern": "In addition to + n. / doing, + 主句",
+        "zh": "除……之外（还有）",
+        "usageTip": "注意：in addition 单独作副词加逗号；带 to 后面必须接名词或动名词。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "In addition to memorizing meanings, learners should practice pronunciation.", "zh": "除了记释义，学习者还应该练习发音。" },
+          { "en": "In addition to grants, the center offers free mentoring.", "zh": "除了资助金，该中心还提供免费导师辅导。" }
+        ]
+      },
+      {
+        "id": "exam-u7-08",
+        "phrase": "to put it simply",
+        "pattern": "To put it simply, + 精炼总结",
+        "zh": "简而言之；简单来说",
+        "usageTip": "阐述复杂概念后用一句通俗总结点题，考官读起来极其清爽。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "To put it simply, you remember best what you retrieve actively.", "zh": "简单来说，主动提取过的知识记得最牢。" },
+          { "en": "To put it simply, prevention costs far less than treatment.", "zh": "简而言之，预防的成本远低于治疗。" }
+        ]
+      },
+      {
+        "id": "exam-u7-09",
+        "phrase": "as a matter of fact",
+        "pattern": "As a matter of fact, + 事实",
+        "zh": "事实上；其实",
+        "usageTip": "比 in fact 更有强调真实性的书面节奏感。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "As a matter of fact, most everyday conversations rely on just 2,000 core words.", "zh": "事实上，绝大多数日常对话只用到大约两千个核心词。" },
+          { "en": "As a matter of fact, productivity rose after the team shortened meetings.", "zh": "事实上，精简会议后团队效率反而提高了。" }
+        ]
+      },
+      {
+        "id": "exam-u7-10",
+        "phrase": "case in point",
+        "pattern": "A is a case in point. / A case in point is ...",
+        "zh": "一个恰当的例子；明证",
+        "usageTip": "经济学人与雅思 8 分范文最爱的举例句式。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Small habit changes can transform industries; contactless payment is a case in point.", "zh": "微小的习惯改变能重塑行业，移动支付就是明证。" },
+          { "en": "A case in point is Denmark's rapid shift toward wind power.", "zh": "丹麦迅速转向风力发电就是一个绝佳例子。" }
+        ]
+      },
+      {
+        "id": "exam-u7-11",
+        "phrase": "to a large extent",
+        "pattern": "To a large extent, + 句子",
+        "zh": "在很大程度上",
+        "usageTip": "学术写作忌绝对化，加上 to a large / certain extent 立刻严谨专业。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Career satisfaction depends to a large extent on a supportive culture.", "zh": "职业满意度在很大程度上取决于支持性的团队文化。" },
+          { "en": "To a certain extent, mild pressure can sharpen focus.", "zh": "在一定程度上，适度压力能提高专注力。" }
+        ]
+      },
+      {
+        "id": "exam-u7-12",
+        "phrase": "in essence",
+        "pattern": "In essence, + 本质判断",
+        "zh": "本质上；实质上",
+        "usageTip": "一语道破现象本质的高阶浓缩短语。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "In essence, language learning is a skill built through use rather than cramming.", "zh": "本质上，语言学习是通过使用练成的技能，而非死记硬背。" },
+          { "en": "The proposal is, in essence, an investment in future resilience.", "zh": "这项提案实质上是对未来韧性的投资。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-u8",
+    "track": "exam",
+    "unitNumber": 8,
+    "title": "建议对策与措施解决搭配",
+    "subtitle": "写好问题解决型作文与结尾行动呼吁的黄金词组",
+    "cefrLevel": "B2",
+    "items": [
+      {
+        "id": "exam-u8-01",
+        "phrase": "strike a balance between",
+        "pattern": "strike a balance between A and B",
+        "zh": "在 A 与 B 之间取得平衡",
+        "usageTip": "动词一定用 strike！几乎能套进 80% 的议论文结尾段。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Parents should strike a balance between guiding children and granting independence.", "zh": "父母应在引导孩子与给予独立空间之间取得平衡。" },
+          { "en": "Cities must strike a balance between preserving heritage and modernizing infrastructure.", "zh": "城市必须在保护历史遗产与基础设施现代化之间找到平衡。" }
+        ]
+      },
+      {
+        "id": "exam-u8-02",
+        "phrase": "attach great importance to",
+        "pattern": "attach great importance to + n. / doing",
+        "zh": "高度重视……",
+        "usageTip": "to 是介词，后面接名词或动名词，高级替换 pay attention to。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Modern employers attach great importance to adaptability and communication.", "zh": "现代雇主高度重视适应力与沟通能力。" },
+          { "en": "Schools should attach equal importance to mental health and academic grades.", "zh": "学校应当同等重视心理健康与学业成绩。" }
+        ]
+      },
+      {
+        "id": "exam-u8-03",
+        "phrase": "take effective measures to",
+        "pattern": "take effective / concrete measures to + 动词原形",
+        "zh": "采取有效/切实措施以……",
+        "usageTip": "注意 measures 用复数，后面接不定式 to do 表示目的。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Governments must take concrete measures to curb food waste.", "zh": "政府必须采取切实措施遏制食物浪费。" },
+          { "en": "Platforms should take effective measures to protect minors online.", "zh": "平台应采取有效措施保护未成年人上网安全。" }
+        ]
+      },
+      {
+        "id": "exam-u8-04",
+        "phrase": "lay the foundation for",
+        "pattern": "lay a solid foundation for + n.",
+        "zh": "为……奠定坚实基础",
+        "usageTip": "注意动词过去式是 laid（lay → laid → laid），千万别拼成 layed！",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Early phonics training lays a solid foundation for confident reading.", "zh": "早期的自然拼读训练为自信阅读打下坚实基础。" },
+          { "en": "Transparent rules lay the foundation for fair competition.", "zh": "透明的规则为公平竞争奠定基础。" }
+        ]
+      },
+      {
+        "id": "exam-u8-05",
+        "phrase": "raise public awareness of",
+        "pattern": "raise public awareness of + 议题",
+        "zh": "提高公众对……的意识",
+        "usageTip": "环保、健康、网络安全类建议段几乎百搭。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Documentaries help raise public awareness of ocean conservation.", "zh": "纪录片有助于提高公众对海洋保护的意识。" },
+          { "en": "Community workshops raised awareness of cyber fraud among seniors.", "zh": "社区讲座提升了老年人防范网络诈骗的意识。" }
+        ]
+      },
+      {
+        "id": "exam-u8-06",
+        "phrase": "address the root cause",
+        "pattern": "address / tackle the root cause of + 问题",
+        "zh": "从根源上解决……",
+        "usageTip": "比 solve the problem 精准高级得多，address / tackle 都是高分动词。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Fines alone cannot address the root cause of traffic congestion.", "zh": "单靠罚款无法从根源上解决交通拥堵。" },
+          { "en": "Effective policy should tackle the root causes of regional inequality.", "zh": "有效的政策应直击区域不平衡的根源。" }
+        ]
+      },
+      {
+        "id": "exam-u8-07",
+        "phrase": "make concerted efforts to",
+        "pattern": "make concerted / joint efforts to + 动词原形",
+        "zh": "齐心协力；共同努力去……",
+        "usageTip": "呼吁政府、企业与个人多方协同行动时的满分表达。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Nations must make concerted efforts to slow global warming.", "zh": "各国必须齐心协力减缓全球变暖。" },
+          { "en": "Teachers and parents should make joint efforts to nurture reading habits.", "zh": "老师和家长应共同努力培养孩子的阅读习惯。" }
+        ]
+      },
+      {
+        "id": "exam-u8-08",
+        "phrase": "allocate resources to",
+        "pattern": "allocate (more) resources / funds to + n. / doing",
+        "zh": "把资源/资金分配给……",
+        "usageTip": "雅思政府财政类话题最高频核心搭配，to 为介词。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Authorities should allocate more funding to primary healthcare.", "zh": "相关部门应向基层医疗倾斜更多资金。" },
+          { "en": "Allocating resources to preventive care saves billions later.", "zh": "将资源投入预防医疗能在未来节省巨额开支。" }
+        ]
+      },
+      {
+        "id": "exam-u8-09",
+        "phrase": "impose restrictions on",
+        "pattern": "impose strict restrictions / regulations on + n.",
+        "zh": "对……施加限制/监管",
+        "usageTip": "比 make rules for 正式规范，常配介词 on。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Several cities have imposed restrictions on private cars in historic centers.", "zh": "多座城市已对历史老城区的私家车实施限行。" },
+          { "en": "Regulators imposed stricter rules on misleading health ads.", "zh": "监管机构对误导性健康广告实施了更严格的限制。" }
+        ]
+      },
+      {
+        "id": "exam-u8-10",
+        "phrase": "cultivate the habit of",
+        "pattern": "cultivate / develop the habit of + doing",
+        "zh": "养成……的习惯",
+        "usageTip": "cultivate 原意“耕耘培育”，用于培养好习惯、品格极显文采。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Students should cultivate the habit of questioning sources critically.", "zh": "学生应养成批判性质疑信息来源的习惯。" },
+          { "en": "Cultivating the habit of daily reflection accelerates personal growth.", "zh": "养成每日复盘的习惯能加速个人成长。" }
+        ]
+      },
+      {
+        "id": "exam-u8-11",
+        "phrase": "spare no effort to",
+        "pattern": "spare no effort to + 动词原形",
+        "zh": "不遗余力地……",
+        "usageTip": "注意 effort 在此短语中通常用单数（不加 s）。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Volunteers spared no effort to restore the damaged trails.", "zh": "志愿者不遗余力地修复了受损的步道。" },
+          { "en": "We should spare no effort to preserve endangered dialects.", "zh": "我们应不遗余力地保护濒危方言。" }
+        ]
+      },
+      {
+        "id": "exam-u8-12",
+        "phrase": "turn into reality",
+        "pattern": "turn + vision / blueprint + into reality",
+        "zh": "将（愿景/蓝图）变为现实",
+        "usageTip": "结尾展望未来时自然有力，也可写成 become a reality。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Consistent execution is what turns ambitious plans into reality.", "zh": "持之以恒的执行力才能将宏伟计划变为现实。" },
+          { "en": "Clean fusion energy may eventually turn into reality.", "zh": "清洁核聚变能源终有一天可能成为现实。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-u9",
+    "track": "exam",
+    "unitNumber": 9,
+    "title": "学术阅读高频形容词与介词搭配",
+    "subtitle": "秒懂考研、雅思、托福阅读长难句的核心固定介词结构",
+    "cefrLevel": "B2",
+    "items": [
+      {
+        "id": "exam-u9-01",
+        "phrase": "be susceptible to",
+        "pattern": "be susceptible to + 疾病/偏见/影响",
+        "zh": "易受……影响的；容易感染……",
+        "usageTip": "考研与托福阅读超级高频词，同义替换 be vulnerable to。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Sleep-deprived learners are more susceptible to careless errors.", "zh": "睡眠不足的学习者更容易犯粗心错误。" },
+          { "en": "Young trees are especially susceptible to late spring frost.", "zh": "幼树尤其容易受到倒春寒冻害。" }
+        ]
+      },
+      {
+        "id": "exam-u9-02",
+        "phrase": "be bound to",
+        "pattern": "be bound to + 动词原形",
+        "zh": "一定会；必然会",
+        "usageTip": "表达极具把握的预测，比 will definitely 更地道书面。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "If you review consistently, your vocabulary is bound to grow.", "zh": "只要坚持复习，你的词汇量必然增长。" },
+          { "en": "Such rapid expansion is bound to attract regulatory scrutiny.", "zh": "如此迅猛的扩张必然会引来监管审查。" }
+        ]
+      },
+      {
+        "id": "exam-u9-03",
+        "phrase": "in the wake of",
+        "pattern": "In the wake of + 重大事件, + 主句",
+        "zh": "紧随……之后；作为……的后果",
+        "usageTip": "外刊报道危机、变革或政策出台后的标志性介词短语。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "In the wake of the power outage, the hospital installed backup generators.", "zh": "停电事件之后，医院安装了备用发电机。" },
+          { "en": "Remote tools boomed in the wake of the global shift in work habits.", "zh": "随着全球工作习惯转变，远程协作工具蓬勃发展。" }
+        ]
+      },
+      {
+        "id": "exam-u9-04",
+        "phrase": "with respect to",
+        "pattern": "with respect to + 话题/方面",
+        "zh": "关于；至于；在……方面",
+        "usageTip": "正式学术写法，等价于 regarding / concerning。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "The two regions differ sharply with respect to climate policies.", "zh": "这两个地区在气候政策方面差异显著。" },
+          { "en": "With respect to data privacy, all keys stay solely on your device.", "zh": "关于数据隐私，所有密钥仅保存在你的本地设备。" }
+        ]
+      },
+      {
+        "id": "exam-u9-05",
+        "phrase": "be prone to",
+        "pattern": "be prone to + n. / doing",
+        "zh": "易于……的；有……倾向的（多指不利情况）",
+        "usageTip": "注意 to 是介词，后面接名词或动名词（如 prone to making mistakes）。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Rushed decisions are prone to overlooking hidden costs.", "zh": "仓促做出的决定很容易忽略隐性成本。" },
+          { "en": "Low-lying coastal towns are prone to seasonal flooding.", "zh": "地势低洼的沿海城镇容易遭遇季节性洪涝。" }
+        ]
+      },
+      {
+        "id": "exam-u9-06",
+        "phrase": "be integral to",
+        "pattern": "be integral to + 系统/成功",
+        "zh": "是……不可或缺的组成部分",
+        "usageTip": "高级替换 be very important for，学术写作极受考官青睐。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Listening practice is integral to developing natural pronunciation.", "zh": "听力练习是培养地道发音不可或缺的一环。" },
+          { "en": "Peer review is integral to maintaining scientific rigor.", "zh": "同行评审是维护科研严谨性的核心环节。" }
+        ]
+      },
+      {
+        "id": "exam-u9-07",
+        "phrase": "be compatible with",
+        "pattern": "be compatible with + n.",
+        "zh": "与……兼容；与……协调一致",
+        "usageTip": "既可用于科技设备兼容，也可用于理念、目标相融不冲突。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Economic vitality is fully compatible with ecological protection.", "zh": "经济活力与生态保护完全可以并行不悖。" },
+          { "en": "The new app is compatible with both desktop and mobile browsers.", "zh": "这款新应用同时兼容电脑和手机浏览器。" }
+        ]
+      },
+      {
+        "id": "exam-u9-08",
+        "phrase": "in accordance with",
+        "pattern": "in accordance with + 规定/原则",
+        "zh": "依照；符合；按照",
+        "usageTip": "法律、合同与考研阅读高频介词短语。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "The review schedule adapts in accordance with your memory curve.", "zh": "复习计划会根据你的记忆曲线动态调整。" },
+          { "en": "Funds were distributed in accordance with the published guidelines.", "zh": "资金严格依照公开准则进行了分配。" }
+        ]
+      },
+      {
+        "id": "exam-u9-09",
+        "phrase": "be reluctant to",
+        "pattern": "be reluctant to + 动词原形",
+        "zh": "不情愿；勉强去做",
+        "usageTip": "阅读理解人物态度题的高频词（替换 unwilling）。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Many consumers remain reluctant to share biometric data.", "zh": "许多消费者依然不愿分享生物识别数据。" },
+          { "en": "Traditional retailers were initially reluctant to embrace e-commerce.", "zh": "传统零售商最初并不情愿拥抱电商。" }
+        ]
+      },
+      {
+        "id": "exam-u9-10",
+        "phrase": "at odds with",
+        "pattern": "be at odds with + 观点/事实/人",
+        "zh": "与……不一致；与……有分歧",
+        "usageTip": "外刊和考研阅读最爱用它表达两派观点冲突。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "The new survey findings are at odds with earlier predictions.", "zh": "新的调查结果与先前的预测相左。" },
+          { "en": "Short-term profit targets are often at odds with sustainability.", "zh": "短期利润目标常常与可持续发展相冲突。" }
+        ]
+      },
+      {
+        "id": "exam-u9-11",
+        "phrase": "be indicative of",
+        "pattern": "A is indicative of B",
+        "zh": "表明；预示着；是……的迹象",
+        "usageTip": "数据分析与科研结论句的高分替换 show / suggest。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "High repeat error rates are indicative of fragile memory traces.", "zh": "高重复出错率表明记忆痕迹仍然薄弱。" },
+          { "en": "Rising library visits are indicative of renewed interest in print books.", "zh": "图书馆到访量上升预示着纸质书兴趣回暖。" }
+        ]
+      },
+      {
+        "id": "exam-u9-12",
+        "phrase": "in pursuit of",
+        "pattern": "in pursuit of + 目标/效率/幸福",
+        "zh": "追求；为了追寻……",
+        "usageTip": "写人生目标、社会价值类作文极具感染力。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Millions moved to megacities in pursuit of better opportunities.", "zh": "数百万人为了追寻更好的机遇迁往大都市。" },
+          { "en": "In pursuit of perfection, beginners sometimes fear making any mistake.", "zh": "为了追求完美，初学者有时会害怕犯任何错误。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-u10",
+    "track": "exam",
+    "unitNumber": 10,
+    "title": "高分强调、否定与外刊修辞",
+    "subtitle": "冲刺雅思 7.5+、考研高分与托福写作的压轴精炼表达",
+    "cefrLevel": "C1",
+    "items": [
+      {
+        "id": "exam-u10-01",
+        "phrase": "by no means",
+        "pattern": "be by no means + adj./n. (放句首需倒装)",
+        "zh": "绝不；一点也不",
+        "usageTip": "放句首触发部分倒装：By no means should we ignore...（语法与写作双加分！）",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Success is by no means guaranteed without steady effort.", "zh": "没有持之以恒的努力，成功绝无保障。" },
+          { "en": "By no means should convenience override user privacy.", "zh": "便利性绝不应凌驾于用户隐私之上。" }
+        ]
+      },
+      {
+        "id": "exam-u10-02",
+        "phrase": "have a bearing on",
+        "pattern": "have a direct / significant bearing on + n.",
+        "zh": "与……有关；对……产生影响",
+        "usageTip": "考研阅读高频熟词僻义（bearing 这里不是“熊/方位”，而是“关联、影响”）。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Early reading habits have a direct bearing on later academic fluency.", "zh": "早期的阅读习惯与日后的学术流利度直接相关。" },
+          { "en": "Supply-chain resilience has a major bearing on consumer prices.", "zh": "供应链韧性对消费价格有重大影响。" }
+        ]
+      },
+      {
+        "id": "exam-u10-03",
+        "phrase": "far from",
+        "pattern": "be far from + adj. / doing",
+        "zh": "远非；远远谈不上",
+        "usageTip": "委婉而有力地否定某事（如 far from perfect / far from being solved）。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "The transition to clean energy is far from complete.", "zh": "向清洁能源的转型还远远没有完成。" },
+          { "en": "Far from replacing human creativity, good tools amplify it.", "zh": "好工具非但不会取代人类创造力，反而会将其放大。" }
+        ]
+      },
+      {
+        "id": "exam-u10-04",
+        "phrase": "second to none",
+        "pattern": "be second to none (in + 领域)",
+        "zh": "首屈一指；不亚于任何人",
+        "usageTip": "高度评价品质、服务或实力时的经典高分修辞。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "The region's high-speed rail network is second to none.", "zh": "该地区的高铁网络首屈一指。" },
+          { "en": "Her dedication to craft is truly second to none.", "zh": "她对工艺细节的执着无人能出其右。" }
+        ]
+      },
+      {
+        "id": "exam-u10-05",
+        "phrase": "stand the test of time",
+        "pattern": "stand the test of time",
+        "zh": "经得起时间的考验",
+        "usageTip": "评论文学经典、建筑、方法论历久弥新时的绝妙表达。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Spaced repetition has stood the test of time in cognitive science.", "zh": "间隔重复在认知科学中经受住了时间的考验。" },
+          { "en": "Timeless minimalist design stands the test of time.", "zh": "历久弥新的极简设计经得起时间检验。" }
+        ]
+      },
+      {
+        "id": "exam-u10-06",
+        "phrase": "at stake",
+        "pattern": "sth. is at stake",
+        "zh": "处于危急关头；攸关成败",
+        "usageTip": "强调某项议题利害攸关、不容轻视（如 Public trust is at stake）。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "With coastal cities rising in temperature, millions of livelihoods are at stake.", "zh": "随着沿海城市升温，数百万人的生计岌岌可危。" },
+          { "en": "Credibility is at stake whenever news outlets rush unverified claims.", "zh": "每当媒体仓促发布未经核实的消息，公信力便岌岌可危。" }
+        ]
+      },
+      {
+        "id": "exam-u10-07",
+        "phrase": "on the verge of",
+        "pattern": "be on the verge of + n. / doing",
+        "zh": "濒临；即将（发生突破或危机）",
+        "usageTip": "既可用于正向“即将突破”，也可用于负向“濒临灭绝/崩溃”。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Medicine appears to be on the verge of a new era of personalized care.", "zh": "医学似乎正处于个性化医疗新时代的门槛上。" },
+          { "en": "Several rare wetlands were on the verge of disappearing.", "zh": "多处珍稀湿地曾一度濒临消失。" }
+        ]
+      },
+      {
+        "id": "exam-u10-08",
+        "phrase": "by virtue of",
+        "pattern": "by virtue of + 优势/身份/品质",
+        "zh": "凭借；依靠；由于",
+        "usageTip": "正式书面语，比 because of 更凸显依靠某种内在优势。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "The city thrived by virtue of its strategic harbor.", "zh": "这座城市凭借得天独厚的港口位置而繁荣。" },
+          { "en": "She earned respect by virtue of her calm judgment under pressure.", "zh": "她凭借压力下冷静的判断力赢得了尊重。" }
+        ]
+      },
+      {
+        "id": "exam-u10-09",
+        "phrase": "leave much to be desired",
+        "pattern": "sth. leaves much to be desired",
+        "zh": "仍有很大改进空间；差强人意",
+        "usageTip": "外刊最地道的委婉批评表达，比 is very bad 高级优雅得多。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "While the interface looks sleek, the search speed still leaves much to be desired.", "zh": "虽然界面很漂亮，但搜索速度仍有很大提升空间。" },
+          { "en": "Rural broadband coverage in remote valleys leaves much to be desired.", "zh": "偏远山谷的农村宽带覆盖仍不尽如人意。" }
+        ]
+      },
+      {
+        "id": "exam-u10-10",
+        "phrase": "a far cry from",
+        "pattern": "A is a far cry from B",
+        "zh": "与……相去甚远；大相径庭",
+        "usageTip": "描述今昔巨变或理想与现实落差时的地道高级词组。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "Today's pocket translators are a far cry from bulky paper dictionaries.", "zh": "如今的随身翻译工具与厚重的纸质词典已不可同日而语。" },
+          { "en": "Rote memorization is a far cry from genuine communicative fluency.", "zh": "死记硬背离真正的流利交际相去甚远。" }
+        ]
+      },
+      {
+        "id": "exam-u10-11",
+        "phrase": "cannot be overstated",
+        "pattern": "The importance of sth. cannot be overstated.",
+        "zh": "……的重要性怎么强调都不为过",
+        "usageTip": "双重否定表极强肯定，雅思与考研大作文强调核心观点必背句。",
+        "cefrLevel": "C1",
+        "examples": [
+          { "en": "The role of consistent daily input cannot be overstated.", "zh": "每日坚持输入的重要性怎么强调都不为过。" },
+          { "en": "The value of honest feedback in learning cannot be overstated.", "zh": "学习中坦诚反馈的价值再怎么强调也不为过。" }
+        ]
+      },
+      {
+        "id": "exam-u10-12",
+        "phrase": "come into play",
+        "pattern": "因素 comes into play",
+        "zh": "开始起作用；发挥影响",
+        "usageTip": "分析复杂问题背后多种因素交织时的地道表达。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "When memorizing long texts, rhythm and emotion both come into play.", "zh": "记忆长文本时，节奏感与情绪都会发挥作用。" },
+          { "en": "Cultural nuances come into play during cross-border negotiations.", "zh": "跨国谈判中，文化细微差异会发挥重要作用。" }
+        ]
+      }
+    ]
+  }
+]

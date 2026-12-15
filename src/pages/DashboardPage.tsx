@@ -9,6 +9,8 @@ import {
   Feather,
   Headphones,
   Keyboard,
+  Layers,
+  MessageSquare,
   Minus,
   Plus,
 } from 'lucide-react';
@@ -208,6 +210,14 @@ export function DashboardPage() {
             >
               开始今日背词
               <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
+            </button>
+            <button type="button" onClick={() => navigate('phrases')} className="btn-secondary">
+              <Layers className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
+              短语课程
+            </button>
+            <button type="button" onClick={() => navigate('speaking')} className="btn-secondary">
+              <MessageSquare className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
+              语音对练
             </button>
             <button type="button" onClick={() => navigate('context')} className="btn-secondary">
               <Feather className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />

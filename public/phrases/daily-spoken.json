@@ -1,0 +1,1542 @@
+[
+  {
+    "id": "daily-u1",
+    "track": "daily",
+    "unitNumber": 1,
+    "title": "零基础高频动词短语",
+    "subtitle": "日常对话里出现频率最高的 12 个起手动词搭配",
+    "cefrLevel": "A2",
+    "items": [
+      {
+        "id": "daily-u1-01",
+        "phrase": "figure out",
+        "pattern": "figure out + n. / how to do",
+        "zh": "弄明白；想出办法",
+        "usageTip": "比 understand 更地道，常用于解决具体问题或摸清原因。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I finally figured out how to connect the printer.", "zh": "我终于弄明白怎么连接打印机了。" },
+          { "en": "Give me a minute to figure this out.", "zh": "给我一分钟把这事理清楚。" }
+        ]
+      },
+      {
+        "id": "daily-u1-02",
+        "phrase": "make sure",
+        "pattern": "make sure (that) + 从句 / of + n.",
+        "zh": "确保；务必确认",
+        "usageTip": "口语高频提醒句型，that 通常直接省略。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Please make sure you lock the door before leaving.", "zh": "离开前请务必确认锁好门。" },
+          { "en": "I called ahead to make sure they were open.", "zh": "我提前打电话确认他们是否营业。" }
+        ]
+      },
+      {
+        "id": "daily-u1-03",
+        "phrase": "hang out",
+        "pattern": "hang out (with sb.)",
+        "zh": "闲逛；和朋友聚在一起玩",
+        "usageTip": "表达和朋友轻松消磨时间，不要直译成 play with（多用于小孩）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Do you want to hang out this weekend?", "zh": "这个周末要不要一起出来玩？" },
+          { "en": "We usually hang out at a coffee shop near campus.", "zh": "我们常在学校附近的咖啡馆聚着聊天。" }
+        ]
+      },
+      {
+        "id": "daily-u1-04",
+        "phrase": "get used to",
+        "pattern": "get used to + n. / doing",
+        "zh": "逐渐习惯于……",
+        "usageTip": "注意这里的 to 是介词，后面必须接名词或动词 -ing，不能接动词原形！",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "It took me a month to get used to waking up early.", "zh": "我花了一个月才习惯早起。" },
+          { "en": "You will get used to the local weather soon.", "zh": "你很快就会适应这里的天气。" }
+        ]
+      },
+      {
+        "id": "daily-u1-05",
+        "phrase": "look forward to",
+        "pattern": "look forward to + n. / doing",
+        "zh": "期待；盼望",
+        "usageTip": "同样 to 是介词，后面接 doing（如 seeing you），邮件和口语结尾超常用。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I am really looking forward to seeing you again.", "zh": "我非常期待再次见到你。" },
+          { "en": "We look forward to your reply.", "zh": "我们期待您的回复。" }
+        ]
+      },
+      {
+        "id": "daily-u1-06",
+        "phrase": "wake up",
+        "pattern": "wake up / wake sb. up",
+        "zh": "醒来；叫醒某人",
+        "usageTip": "wake up 是睁眼醒来，get up 是离开床起身；代词放中间（wake me up）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I woke up before my alarm went off.", "zh": "闹钟响之前我就醒了。" },
+          { "en": "Could you wake me up at seven tomorrow?", "zh": "明天七点能叫醒我吗？" }
+        ]
+      },
+      {
+        "id": "daily-u1-07",
+        "phrase": "find out",
+        "pattern": "find out + 事实 / whether / who...",
+        "zh": "查明；发现真相",
+        "usageTip": "find 指找到东西，find out 专指打听或查出某条信息。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Let me find out what time the train leaves.", "zh": "我来查一下火车几点发车。" },
+          { "en": "She was surprised to find out the meeting was canceled.", "zh": "得知会议取消了，她很惊讶。" }
+        ]
+      },
+      {
+        "id": "daily-u1-08",
+        "phrase": "give up",
+        "pattern": "give up + n. / doing",
+        "zh": "放弃；戒掉",
+        "usageTip": "后面接动词必须用 -ing（如 give up smoking）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Do not give up just because the first week feels hard.", "zh": "别因为第一周觉得难就放弃。" },
+          { "en": "He gave up drinking coffee after six p.m.", "zh": "他戒掉了下午六点后喝咖啡的习惯。" }
+        ]
+      },
+      {
+        "id": "daily-u1-09",
+        "phrase": "take care of",
+        "pattern": "take care of + sb. / sth.",
+        "zh": "照顾；负责处理",
+        "usageTip": "既可指照顾人/宠物，在职场里也常指“这事我来搞定”。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "My neighbor took care of my cat while I was away.", "zh": "我不在家时邻居帮我照顾了猫。" },
+          { "en": "Do not worry about the tickets—I will take care of it.", "zh": "别担心票的事，我来安排。" }
+        ]
+      },
+      {
+        "id": "daily-u1-10",
+        "phrase": "go ahead",
+        "pattern": "go ahead (and do sth.)",
+        "zh": "请便；尽管做吧；先走",
+        "usageTip": "别人问“我可以……吗？”时，回答 Go ahead! 非常礼貌自然。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Go ahead and order first—I will be right there.", "zh": "你先点单吧，我马上就到。" },
+          { "en": "Mind if I open the window? — Sure, go ahead.", "zh": "介意我开下窗吗？——不介意，请便。" }
+        ]
+      },
+      {
+        "id": "daily-u1-11",
+        "phrase": "hold on",
+        "pattern": "hold on (a second / to sth.)",
+        "zh": "等一下；抓紧；坚持住",
+        "usageTip": "打电话让对方稍等时，Hold on a second 比 Wait a minute 更自然。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Hold on a second, let me grab a pen.", "zh": "稍等一下，我拿支笔。" },
+          { "en": "Hold on to your boarding pass until we land.", "zh": "落地前收好你的登机牌。" }
+        ]
+      },
+      {
+        "id": "daily-u1-12",
+        "phrase": "come back",
+        "pattern": "come back (to + 地点 / from + 地点)",
+        "zh": "回来；重新流行",
+        "usageTip": "不与 again 连用避免语义重复，直接说 come back。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "When are you coming back from Shanghai?", "zh": "你什么时候从上海回来？" },
+          { "en": "Let us come back to this topic after lunch.", "zh": "午饭后我们再回到这个话题。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-u2",
+    "track": "daily",
+    "unitNumber": 2,
+    "title": "时间、频率与日常连接",
+    "subtitle": "把时间线和发生频率说得像母语者一样顺畅",
+    "cefrLevel": "A2",
+    "items": [
+      {
+        "id": "daily-u2-01",
+        "phrase": "in a hurry",
+        "pattern": "be in a hurry (to do sth.)",
+        "zh": "匆忙；赶时间",
+        "usageTip": "口语常说 I am in a hurry 或 No hurry!（不急）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Sorry, I am in a hurry to catch the subway.", "zh": "不好意思，我赶着去坐地铁。" },
+          { "en": "Take your time—there is no hurry at all.", "zh": "慢慢来，一点也不急。" }
+        ]
+      },
+      {
+        "id": "daily-u2-02",
+        "phrase": "from time to time",
+        "pattern": "动词短语 + from time to time",
+        "zh": "时不时地；偶尔",
+        "usageTip": "比单纯用 sometimes 更有画面感和节奏感。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "We still grab dinner together from time to time.", "zh": "我们时不时还是会一起吃顿晚饭。" },
+          { "en": "Even experts make mistakes from time to time.", "zh": "即使是专家也会偶尔出错。" }
+        ]
+      },
+      {
+        "id": "daily-u2-03",
+        "phrase": "all of a sudden",
+        "pattern": "All of a sudden, + 句子",
+        "zh": "突然间；冷不丁地",
+        "usageTip": "讲故事和聊日常经历时替换 suddenly，非常有口语味。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "All of a sudden, it started pouring rain.", "zh": "突然间下起了倾盆大雨。" },
+          { "en": "The screen went black all of a sudden.", "zh": "屏幕冷不丁黑掉了。" }
+        ]
+      },
+      {
+        "id": "daily-u2-04",
+        "phrase": "sooner or later",
+        "pattern": "sooner or later + 句子",
+        "zh": "迟早；总有一天",
+        "usageTip": "可放句首或句尾，强调某件事必然发生。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Keep practicing daily, and you will see results sooner or later.", "zh": "坚持每天练习，你迟早会看到成效。" },
+          { "en": "Sooner or later, we have to upgrade the old laptop.", "zh": "迟早我们得换掉那台旧笔记本。" }
+        ]
+      },
+      {
+        "id": "daily-u2-05",
+        "phrase": "right away",
+        "pattern": "do sth. right away",
+        "zh": "立刻；马上",
+        "usageTip": "比 immediately 更口语，职场回复邮件/消息说 I will check it right away 很干练。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I will send you the updated file right away.", "zh": "我马上把更新后的文件发给你。" },
+          { "en": "She recognized her old classmate right away.", "zh": "她一眼就认出了老同学。" }
+        ]
+      },
+      {
+        "id": "daily-u2-06",
+        "phrase": "for a while",
+        "pattern": "动词 + for a while",
+        "zh": "一会儿；一段时间",
+        "usageTip": "注意 a 不能省；表示“好一阵子”可以说 for quite a while。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Let us sit down and rest for a while.", "zh": "咱们坐下来歇一会儿吧。" },
+          { "en": "I lived in Chengdu for a while after graduation.", "zh": "毕业后我在成都住过一段时间。" }
+        ]
+      },
+      {
+        "id": "daily-u2-07",
+        "phrase": "at the moment",
+        "pattern": "at the moment (常配现在进行时)",
+        "zh": "此刻；目前",
+        "usageTip": "表示“手头正忙/眼下暂时”，比 now 更柔和客气。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I am a bit tied up at the moment—can I call you back?", "zh": "我现在手头有点忙，能回你电话吗？" },
+          { "en": "At the moment, we only offer online classes.", "zh": "目前我们只提供线上课程。" }
+        ]
+      },
+      {
+        "id": "daily-u2-08",
+        "phrase": "in the long run",
+        "pattern": "in the long run, + 句子",
+        "zh": "从长远来看",
+        "usageTip": "常与 in the short term（短期内）形成对比。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Buying a reliable chair saves money in the long run.", "zh": "从长远来看，买把耐用的椅子更省钱。" },
+          { "en": "Daily small habits pay off hugely in the long run.", "zh": "每天一点小习惯，长远来看回报巨大。" }
+        ]
+      },
+      {
+        "id": "daily-u2-09",
+        "phrase": "on time",
+        "pattern": "be / arrive on time",
+        "zh": "准时；按时",
+        "usageTip": "区分 on time（准点不晚）与 in time（赶得上、来得及）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "The high-speed train arrived right on time.", "zh": "高铁分秒不差地准点到达了。" },
+          { "en": "Thanks for submitting the report on time.", "zh": "谢谢你按时提交报告。" }
+        ]
+      },
+      {
+        "id": "daily-u2-10",
+        "phrase": "in time",
+        "pattern": "in time (for + n. / to do sth.)",
+        "zh": "及时；来得及",
+        "usageTip": "强调在截止点之前赶上了（just in time 表示“正好赶上”）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "We got to the cinema just in time for the trailers.", "zh": "我们到达影院时正好赶上预告片。" },
+          { "en": "She finished packing in time to catch the taxi.", "zh": "她及时收拾完行李赶上了出租车。" }
+        ]
+      },
+      {
+        "id": "daily-u2-11",
+        "phrase": "once in a while",
+        "pattern": "once in a while",
+        "zh": "偶尔；间或",
+        "usageTip": "比 from time to time 频率略低，常用于放松、犒劳自己的场景。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "It is fine to treat yourself to dessert once in a while.", "zh": "偶尔犒劳自己吃份甜点没关系的。" },
+          { "en": "Once in a while, I unplug from my phone for a whole Sunday.", "zh": "我偶尔会在整个周日把手机扔一边清净清净。" }
+        ]
+      },
+      {
+        "id": "daily-u2-12",
+        "phrase": "at first",
+        "pattern": "At first, ... (but later ...)",
+        "zh": "起初；一开始",
+        "usageTip": "后面几乎总跟着转折，表示“一开始怎样，后来变了”。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "At first, speaking aloud felt awkward, but now it feels natural.", "zh": "起初大声说英语觉得别扭，但现在很自然了。" },
+          { "en": "I did not recognize him at first because of his new haircut.", "zh": "因为他换了新发型，我一开始没认出他。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-u3",
+    "track": "daily",
+    "unitNumber": 3,
+    "title": "社交寒暄与真实回应",
+    "subtitle": "接话不冷场，告别只会回 OK 和 Yes",
+    "cefrLevel": "A2",
+    "items": [
+      {
+        "id": "daily-u3-01",
+        "phrase": "by the way",
+        "pattern": "By the way, + 句子",
+        "zh": "顺便说一句",
+        "usageTip": "自然切换话题或突然想起某件事时的万能起手式（聊天常简写 BTW）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "By the way, did you get my message last night?", "zh": "顺便问一句，你昨晚收到我消息了吗？" },
+          { "en": "That jacket looks great on you, by the way.", "zh": "顺便说一句，你穿这件夹克真好看。" }
+        ]
+      },
+      {
+        "id": "daily-u3-02",
+        "phrase": "no wonder",
+        "pattern": "No wonder (that) + 句子",
+        "zh": "难怪；怪不得",
+        "usageTip": "恍然大悟时超自然，直接接完整句子即可。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "No wonder you look tired—you worked until midnight.", "zh": "难怪你看起来这么累，你加班到半夜了。" },
+          { "en": "It has been raining all week; no wonder the air feels chilly.", "zh": "下了一整周雨，怪不得空气凉飕飕的。" }
+        ]
+      },
+      {
+        "id": "daily-u3-03",
+        "phrase": "count me in",
+        "pattern": "Count me in! (反义：Count me out)",
+        "zh": "算我一个！",
+        "usageTip": "朋友约饭、约球、组局时用来爽快答应，比 I will go 生动十倍。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Are you going hiking on Saturday? Count me in!", "zh": "周六去爬山吗？算我一个！" },
+          { "en": "If there is hot pot involved, you can always count me in.", "zh": "只要有火锅，随时算我一个。" }
+        ]
+      },
+      {
+        "id": "daily-u3-04",
+        "phrase": "never mind",
+        "pattern": "Never mind (, + 补充)",
+        "zh": "没关系；算了别提了",
+        "usageTip": "既可安慰对方（没关系），也可在自己找到东西/放弃解释时说“没事了”。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Oh, never mind—I just found my keys in my pocket.", "zh": "哦没事了，我刚在口袋里找到钥匙了。" },
+          { "en": "Never mind the spill; I will grab a towel.", "zh": "洒了没关系，我拿条毛巾擦一下。" }
+        ]
+      },
+      {
+        "id": "daily-u3-05",
+        "phrase": "keep in touch",
+        "pattern": "keep / stay in touch (with sb.)",
+        "zh": "保持联系",
+        "usageTip": "道别或同事离职时的经典祝福句：Let us keep in touch!",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "It was lovely catching up—let us keep in touch!", "zh": "叙旧真开心，咱们保持联系！" },
+          { "en": "We still keep in touch through WeChat.", "zh": "我们现在仍通过微信保持联系。" }
+        ]
+      },
+      {
+        "id": "daily-u3-06",
+        "phrase": "catch up",
+        "pattern": "catch up (with sb. / on sth.)",
+        "zh": "叙旧聊近况；追赶上进度",
+        "usageTip": "和久未见面的朋友约饭聊天，英文最地道的词就是 catch up。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Let us grab coffee next week and catch up.", "zh": "下周一起喝杯咖啡聊聊近况吧。" },
+          { "en": "I spent Sunday catching up on sleep.", "zh": "我周日都在补觉。" }
+        ]
+      },
+      {
+        "id": "daily-u3-07",
+        "phrase": "feel free to",
+        "pattern": "feel free to + 动词原形",
+        "zh": "尽管……；不要客气",
+        "usageTip": "职场邮件和待客时高频礼貌句，语气轻松友好。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Feel free to ask if anything is unclear.", "zh": "有任何不清楚的地方尽管问。" },
+          { "en": "Feel free to help yourself to some tea.", "zh": "别客气，自己倒点茶喝。" }
+        ]
+      },
+      {
+        "id": "daily-u3-08",
+        "phrase": "be up for",
+        "pattern": "be up for + n. / doing",
+        "zh": "有兴致做；愿意参与",
+        "usageTip": "发邀请问别人“想不想去……”：Are you up for a movie tonight?",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Are you up for a quick walk after lunch?", "zh": "午饭后要不要一起散会儿步？" },
+          { "en": "I am always up for trying a new ramen place.", "zh": "尝试新拉面店我随时都有兴致。" }
+        ]
+      },
+      {
+        "id": "daily-u3-09",
+        "phrase": "my bad",
+        "pattern": "My bad! / That is my bad.",
+        "zh": "我的错；不好意思搞错了",
+        "usageTip": "熟人之间犯小错时的地道轻道歉，正式场合请改用 I apologize。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Oh, my bad—I attached the wrong screenshot.", "zh": "哎呀我的锅，我发错截图了。" },
+          { "en": "My bad! I thought the class started at eight.", "zh": "不好意思我搞错了，我以为八点上课。" }
+        ]
+      },
+      {
+        "id": "daily-u3-10",
+        "phrase": "no big deal",
+        "pattern": "It is no big deal. / No big deal!",
+        "zh": "没什么大不了的；小事一桩",
+        "usageTip": "对方道歉或感谢时回复，显得非常大度松弛。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Sorry I am five minutes late! — No big deal, I just got here too.", "zh": "抱歉迟到了五分钟！——没事，我也刚到。" },
+          { "en": "Missing one day of practice is no big deal; just pick it back up.", "zh": "漏练一天没什么大不了，接着练回来就好。" }
+        ]
+      },
+      {
+        "id": "daily-u3-11",
+        "phrase": "sounds good",
+        "pattern": "Sounds good (to me)!",
+        "zh": "听起来不错；就这么定了",
+        "usageTip": "日常赞同提议的第一高频表达，完整形式是 That sounds good。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "How about meeting at seven? — Sounds good to me!", "zh": "七点见怎么样？——我觉得不错！" },
+          { "en": "Sounds good, I will book a table for two.", "zh": "好主意，那我订个两人桌。" }
+        ]
+      },
+      {
+        "id": "daily-u3-12",
+        "phrase": "take it easy",
+        "pattern": "Take it easy!",
+        "zh": "放轻松；保重；别太拼了",
+        "usageTip": "既可劝人别紧张/别累着，告别时也可以当“保重/拜拜”用。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "You have worked hard all week—take it easy this weekend.", "zh": "你忙了一整周，周末好好放松一下吧。" },
+          { "en": "Take it easy! One step at a time.", "zh": "放轻松，一步一步来。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-u4",
+    "track": "daily",
+    "unitNumber": 4,
+    "title": "观点态度与逻辑衔接",
+    "subtitle": "表达同意、保留意见和看法不再只会说 I think",
+    "cefrLevel": "B1",
+    "items": [
+      {
+        "id": "daily-u4-01",
+        "phrase": "make sense",
+        "pattern": "make sense (to sb.)",
+        "zh": "有道理；讲得通",
+        "usageTip": "听懂别人解释时说 That makes total sense! 超地道。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Now that you explain the grammar, it makes total sense.", "zh": "你把语法这么一讲，我一下就懂了。" },
+          { "en": "Does it make sense to buy a yearly pass?", "zh": "买年卡划算/合理吗？" }
+        ]
+      },
+      {
+        "id": "daily-u4-02",
+        "phrase": "to be honest",
+        "pattern": "To be honest, + 句子",
+        "zh": "老实说；说实话",
+        "usageTip": "表达委婉拒绝或坦诚真实想法时的缓和开场白（简写 TBH）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "To be honest, I prefer studying in the morning.", "zh": "说实话，我更喜欢早上学习。" },
+          { "en": "To be honest, that movie was a bit too long for me.", "zh": "老实说，那部电影对我来说有点太长了。" }
+        ]
+      },
+      {
+        "id": "daily-u4-03",
+        "phrase": "as far as I am concerned",
+        "pattern": "As far as I am concerned, + 句子",
+        "zh": "就我个人而言",
+        "usageTip": "比 I think 更沉稳礼貌，雅思口语和会议讨论都很加分。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "As far as I am concerned, consistency beats talent.", "zh": "就我个人而言，坚持胜过天赋。" },
+          { "en": "As far as I am concerned, the new layout is much cleaner.", "zh": "在我看来，新排版干净多了。" }
+        ]
+      },
+      {
+        "id": "daily-u4-04",
+        "phrase": "on the other hand",
+        "pattern": "On the other hand, + 句子",
+        "zh": "另一方面（用于正反对比）",
+        "usageTip": "注意是对比转折，不要把它当成“除此之外/另外”（另外请用 besides / in addition）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Working from home saves commute time. On the other hand, it can feel isolating.", "zh": "居家办公省了通勤时间；另一方面，有时会觉得孤单。" },
+          { "en": "The jacket is expensive, but on the other hand, it will last for years.", "zh": "这件夹克不便宜，但换个角度看能穿好多年。" }
+        ]
+      },
+      {
+        "id": "daily-u4-05",
+        "phrase": "it depends",
+        "pattern": "It depends (on + n. / whether...)",
+        "zh": "看情况；取决于……",
+        "usageTip": "回答开放式问题时的救场神句，给自己争取思考时间。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Do you cook every day? — It depends on how busy work is.", "zh": "你每天做饭吗？——看工作忙不忙。" },
+          { "en": "Whether we picnic tomorrow depends on the weather.", "zh": "明天去不去野餐要看天气。" }
+        ]
+      },
+      {
+        "id": "daily-u4-06",
+        "phrase": "in fact",
+        "pattern": "In fact, + 句子",
+        "zh": "事实上；其实",
+        "usageTip": "用于补充更进一步的细节，或温和纠正对方的误解。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "She looks quiet, but in fact she loves stand-up comedy.", "zh": "她看起来很安静，其实特别爱看脱口秀。" },
+          { "en": "I did not hate the rain—in fact, I enjoyed walking in it.", "zh": "我并不讨厌下雨，事实上我还挺喜欢雨中散步的。" }
+        ]
+      },
+      {
+        "id": "daily-u4-07",
+        "phrase": "kind of",
+        "pattern": "kind of + adj. / v.",
+        "zh": "有点儿；算是吧",
+        "usageTip": "口语极高频柔化词（常连读成 kinda），避免语气过于生硬绝对。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I am kind of tired after staring at screens all day.", "zh": "盯了一天屏幕，我有点儿累了。" },
+          { "en": "It is kind of tricky to explain without a diagram.", "zh": "不画图的话有点难讲清楚。" }
+        ]
+      },
+      {
+        "id": "daily-u4-08",
+        "phrase": "be into",
+        "pattern": "be (really) into + n. / doing",
+        "zh": "很喜欢；着迷于",
+        "usageTip": "聊兴趣爱好时替换 I like，自然又年轻。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Lately I have been really into pour-over coffee.", "zh": "最近我特别迷上手冲咖啡。" },
+          { "en": "She is not really into horror movies.", "zh": "她对恐怖片不太感冒。" }
+        ]
+      },
+      {
+        "id": "daily-u4-09",
+        "phrase": "point out",
+        "pattern": "point out + n. / that 从句",
+        "zh": "指出；提醒注意",
+        "usageTip": "讨论问题、提修改意见时的常用动词短语。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Thank you for pointing out that typo before we sent it.", "zh": "谢谢你在发出前指出了那个错别字。" },
+          { "en": "He pointed out that the deadline falls on a holiday.", "zh": "他指出截止日期正好赶上节假日。" }
+        ]
+      },
+      {
+        "id": "daily-u4-10",
+        "phrase": "for instance",
+        "pattern": "For instance, + 例子",
+        "zh": "例如；举个例子",
+        "usageTip": "与 for example 完全同义，交替使用让口语和写作更丰富。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Small routines help a lot—for instance, reviewing ten words at breakfast.", "zh": "小习惯很有用，比如吃早饭时复习十个单词。" },
+          { "en": "Take tea, for instance: every region has its own style.", "zh": "就拿茶来说，每个地区都有自己的风味。" }
+        ]
+      },
+      {
+        "id": "daily-u4-11",
+        "phrase": "in other words",
+        "pattern": "In other words, + 句子",
+        "zh": "换句话说",
+        "usageTip": "当你用更通俗的话重新解释一遍刚才的概念时使用。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "The flight was overbooked. In other words, we have to take the next one.", "zh": "航班超售了，换句话说，我们得坐下一班。" },
+          { "en": "In other words, active recall works much better than passive reading.", "zh": "换句话说，主动回忆远比被动泛读有效。" }
+        ]
+      },
+      {
+        "id": "daily-u4-12",
+        "phrase": "fair enough",
+        "pattern": "Fair enough.",
+        "zh": "有道理；行吧，我接受",
+        "usageTip": "听完对方合情合理的解释后表示认同，哪怕心里略有遗憾也很体面。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "I cannot stay late because I have an early flight. — Fair enough!", "zh": "我明天赶早班机不能待太晚。——理解，有道理！" },
+          { "en": "Fair enough, let us try your approach first.", "zh": "说得在理，那我们先按你的方案试。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-u5",
+    "track": "daily",
+    "unitNumber": 5,
+    "title": "居家生活、购物与点餐",
+    "subtitle": "日常衣食住行一开口就能搞定",
+    "cefrLevel": "A2",
+    "items": [
+      {
+        "id": "daily-u5-01",
+        "phrase": "run out of",
+        "pattern": "run out of + 物品 / 时间 / 耐心",
+        "zh": "用完；耗尽",
+        "usageTip": "主语通常是人（We ran out of milk），若主语是物则用 Milk ran out（不加 of）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "We ran out of milk, so I stopped by the convenience store.", "zh": "家里牛奶喝完了，所以我顺路去了趟便利店。" },
+          { "en": "Hurry up, we are running out of time!", "zh": "快点，我们时间快不够了！" }
+        ]
+      },
+      {
+        "id": "daily-u5-02",
+        "phrase": "pick up",
+        "pattern": "pick up + 人/东西 / 技能",
+        "zh": "顺路买；去接人；无意中学会",
+        "usageTip": "超级全能短语：pick up groceries（买菜）、pick you up（接你）、pick up English（学会英语）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Can you pick up some bread on your way home?", "zh": "你回家路上能顺手买点面包吗？" },
+          { "en": "I will pick you up at the station at six.", "zh": "我六点去车站接你。" }
+        ]
+      },
+      {
+        "id": "daily-u5-03",
+        "phrase": "try on",
+        "pattern": "try on + 衣物/鞋帽",
+        "zh": "试穿；试戴",
+        "usageTip": "代词放中间：Can I try it on?（我能试穿一下吗？）",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Excuse me, could I try on this coat in a medium?", "zh": "打扰一下，这件大衣能试一下中码吗？" },
+          { "en": "I tried them on, and they fit like a glove.", "zh": "我试穿了一下，特别合脚。" }
+        ]
+      },
+      {
+        "id": "daily-u5-04",
+        "phrase": "eat out",
+        "pattern": "eat out (at + 餐厅)",
+        "zh": "出去下馆子吃饭",
+        "usageTip": "反义表达是在家吃 eat in 或 cook at home。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I am too tired to cook tonight—let us eat out.", "zh": "今晚太累不想做饭，咱们出去吃吧。" },
+          { "en": "We usually cook on weekdays and eat out on Fridays.", "zh": "我们平时工作日自己做饭，周五出去下馆子。" }
+        ]
+      },
+      {
+        "id": "daily-u5-05",
+        "phrase": "for here or to go",
+        "pattern": "For here or to go?",
+        "zh": "在这里吃还是打包带走？",
+        "usageTip": "北美点餐必听高频句；英国常用 Eat in or takeaway? 回答直接说 To go, please.",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "One iced latte, please. — For here or to go?", "zh": "请给我一杯冰拿铁。——堂食还是打包？" },
+          { "en": "I will have it to go, thanks.", "zh": "我要打包带走，谢谢。" }
+        ]
+      },
+      {
+        "id": "daily-u5-06",
+        "phrase": "on sale",
+        "pattern": "be on sale (for + 价格)",
+        "zh": "打折促销中",
+        "usageTip": "注意区分：on sale 是“打折减价”，for sale 是“待售/出售中”。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "These running shoes are on sale for 30 percent off.", "zh": "这双跑鞋正在打七折促销。" },
+          { "en": "I waited until the headphones went on sale.", "zh": "我等到这副耳机打折才入手。" }
+        ]
+      },
+      {
+        "id": "daily-u5-07",
+        "phrase": "clean up",
+        "pattern": "clean up (+ 房间/厨房)",
+        "zh": "打扫干净；收拾妥当",
+        "usageTip": "比单纯的 clean 更强调把凌乱的地方彻底收拾利索。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I will cook if you help clean up the kitchen afterward.", "zh": "我来做饭，吃完你帮忙收拾厨房怎么样。" },
+          { "en": "Give me ten minutes to clean up my desk.", "zh": "给我十分钟把书桌收拾一下。" }
+        ]
+      },
+      {
+        "id": "daily-u5-08",
+        "phrase": "throw away",
+        "pattern": "throw away + 东西",
+        "zh": "扔掉；丢弃",
+        "usageTip": "代词放中间（throw it away），也可引申为“浪费机会”。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Do not throw away the receipt in case we need a refund.", "zh": "别扔小票，万一要退货呢。" },
+          { "en": "I cleaned out my closet and threw away old boxes.", "zh": "我整理了衣柜，扔掉了旧纸箱。" }
+        ]
+      },
+      {
+        "id": "daily-u5-09",
+        "phrase": "put away",
+        "pattern": "put away + 物品",
+        "zh": "收好；放回原处",
+        "usageTip": "吃完饭把菜收进冰箱、收衣服、收手机都用 put away。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Please put away your phone while studying.", "zh": "学习的时候请把手机收起来。" },
+          { "en": "She folded the laundry and put it away.", "zh": "她叠好洗完的衣服收进了柜子。" }
+        ]
+      },
+      {
+        "id": "daily-u5-10",
+        "phrase": "split the bill",
+        "pattern": "split the bill (with sb.)",
+        "zh": "AA 制；平摊账单",
+        "usageTip": "地道口语别说 AA system！用 split the bill 或 go Dutch。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Should we split the bill, or would you like me to transfer you?", "zh": "咱们 AA 平摊，还是我转给你？" },
+          { "en": "Excuse me, could we split the bill onto two cards?", "zh": "打扰一下，能把账单分两张卡刷吗？" }
+        ]
+      },
+      {
+        "id": "daily-u5-11",
+        "phrase": "break down",
+        "pattern": "机器/车辆 break down",
+        "zh": "出故障；抛锚；（人）崩溃",
+        "usageTip": "家电、车、电梯坏了都能用 break down，不用被动语态。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Our washing machine broke down right before the holiday.", "zh": "洗衣机偏偏在放假前坏了。" },
+          { "en": "His car broke down halfway to the airport.", "zh": "他的车在去机场半路上抛锚了。" }
+        ]
+      },
+      {
+        "id": "daily-u5-12",
+        "phrase": "drop by",
+        "pattern": "drop by (+ 地点)",
+        "zh": "顺便拜访；顺路过来坐坐",
+        "usageTip": "比 visit 轻松随意得多，强调“顺路看一眼、不用太正式”。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Feel free to drop by whenever you are in the neighborhood.", "zh": "路过附近随时欢迎过来坐坐。" },
+          { "en": "I dropped by the bakery to grab some croissants.", "zh": "我顺路去面包店买了几个可颂。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-u6",
+    "track": "daily",
+    "unitNumber": 6,
+    "title": "出行交通、机场与酒店",
+    "subtitle": "出国旅行从值机、转车到入住全程无障碍",
+    "cefrLevel": "A2",
+    "items": [
+      {
+        "id": "daily-u6-01",
+        "phrase": "check in",
+        "pattern": "check in (at + 酒店/机场)",
+        "zh": "办理登机/入住手续",
+        "usageTip": "反义词是退房 check out；作为名词中间加连字符 check-in counter。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "You can check in online 24 hours before your flight.", "zh": "起飞前 24 小时就可以在线办理值机。" },
+          { "en": "We checked in at the hotel and went straight to dinner.", "zh": "我们在酒店办完入住就直接去吃晚饭了。" }
+        ]
+      },
+      {
+        "id": "daily-u6-02",
+        "phrase": "take off",
+        "pattern": "飞机 take off / take off + 衣物",
+        "zh": "（飞机）起飞；脱下（外套/鞋）",
+        "usageTip": "一词两用超级高频：航班起飞与安检脱外套都是它。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "The plane took off smoothly despite the wind.", "zh": "尽管刮着风，飞机还是平稳起飞了。" },
+          { "en": "Please take off your jacket before going through security.", "zh": "过安检前请脱下外套。" }
+        ]
+      },
+      {
+        "id": "daily-u6-03",
+        "phrase": "get on",
+        "pattern": "get on + bus/train/plane (反义：get off)",
+        "zh": "上车（公交/地铁/火车/飞机）",
+        "usageTip": "能站起来走动的大型交通工具用 get on/off；小轿车/出租车用 get in/out of。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Make sure you get on the train heading downtown.", "zh": "确认你上的是开往市中心的列车。" },
+          { "en": "We need to get off at the next stop.", "zh": "我们得在下一站下车。" }
+        ]
+      },
+      {
+        "id": "daily-u6-04",
+        "phrase": "get lost",
+        "pattern": "get lost (in + 地点)",
+        "zh": "迷路；（口语）沉迷于",
+        "usageTip": "旅行问路直接说 Sorry, I think I got lost，礼貌又清楚。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Without GPS, I would easily get lost in the old town.", "zh": "没有导航的话，我在老城区很容易迷路。" },
+          { "en": "She got lost in a good novel during the flight.", "zh": "飞行途中她看一本好小说看得入了迷。" }
+        ]
+      },
+      {
+        "id": "daily-u6-05",
+        "phrase": "set off",
+        "pattern": "set off (for + 目的地)",
+        "zh": "动身出发；启程",
+        "usageTip": "比单纯的 leave 更有“踏上旅程”的画面感。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "We set off at dawn to avoid holiday traffic.", "zh": "为了避开节假日堵车，我们天一亮就出发了。" },
+          { "en": "They set off for Kyoto right after breakfast.", "zh": "他们吃完早饭就动身去京都了。" }
+        ]
+      },
+      {
+        "id": "daily-u6-06",
+        "phrase": "get stuck in",
+        "pattern": "get stuck in + traffic / the rain",
+        "zh": "被困在……（堵车/雨里）",
+        "usageTip": "解释迟到最自然的表达：Sorry, I got stuck in traffic.",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Sorry I am late—I got stuck in traffic on the bridge.", "zh": "抱歉迟到了，我在桥上堵车了。" },
+          { "en": "We got stuck in the airport for three hours due to fog.", "zh": "因为大雾，我们在机场滞留了三个小时。" }
+        ]
+      },
+      {
+        "id": "daily-u6-07",
+        "phrase": "book in advance",
+        "pattern": "book + 票/房 + in advance",
+        "zh": "提前预订",
+        "usageTip": "in advance 表示“提前”，搭配 book / plan / let me know 都极其地道。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "It is cheaper to book museum tickets in advance.", "zh": "提前订博物馆门票更便宜。" },
+          { "en": "Thanks in advance for your help!", "zh": "先提前谢谢你的帮忙！" }
+        ]
+      },
+      {
+        "id": "daily-u6-08",
+        "phrase": "on the way",
+        "pattern": "be on the way (to + 地点)",
+        "zh": "在去……的路上",
+        "usageTip": "发消息告诉别人“我在路上了”：I am on my way!（加 my 更亲切）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I am on my way—should be there in ten minutes.", "zh": "我在路上了，十分钟左右到。" },
+          { "en": "We stopped at a scenic lookout on the way to the coast.", "zh": "去海边的路上我们在观景台停了一下。" }
+        ]
+      },
+      {
+        "id": "daily-u6-09",
+        "phrase": "look around",
+        "pattern": "look around (+ 地点)",
+        "zh": "四处逛逛；环顾看看",
+        "usageTip": "在商店被店员问需要帮忙时，答 Just looking around, thanks! 最礼貌。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "We have an hour before boarding—let us look around the shops.", "zh": "登机前还有一小时，咱们逛逛店吧。" },
+          { "en": "Can I help you? — No thanks, I am just looking around.", "zh": "需要帮忙吗？——不用谢谢，我随便看看。" }
+        ]
+      },
+      {
+        "id": "daily-u6-10",
+        "phrase": "head to",
+        "pattern": "head to / for + 目的地",
+        "zh": "朝……去；前往",
+        "usageTip": "日常口语里用 head to 替代 go to，立马显得地道轻快。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "It is getting late—I should head home now.", "zh": "天不早了，我该回家了。" },
+          { "en": "We are heading to the night market after checking in.", "zh": "办完入住我们就去夜市。" }
+        ]
+      },
+      {
+        "id": "daily-u6-11",
+        "phrase": "run late",
+        "pattern": "be running late",
+        "zh": "快要迟到了；进度落后",
+        "usageTip": "比 I will be late 更自然委婉，常发消息说 I am running 5 minutes late.",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Heads up, I am running about ten minutes late.", "zh": "提前说一声，我大概会晚十分钟。" },
+          { "en": "The flight is running late due to heavy snow.", "zh": "因为大雪，航班晚点了。" }
+        ]
+      },
+      {
+        "id": "daily-u6-12",
+        "phrase": "see sb. off",
+        "pattern": "see sb. off (at the airport/station)",
+        "zh": "去送行；送别某人",
+        "usageTip": "注意和 pick sb. up（接人）成对记忆。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "My whole family came to the airport to see me off.", "zh": "全家人来机场给我送行。" },
+          { "en": "Do not bother seeing me off—it is raining outside.", "zh": "外面在下雨，不用送我了。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-u7",
+    "track": "daily",
+    "unitNumber": 7,
+    "title": "职场沟通与项目协作",
+    "subtitle": "外企开会、写英文邮件与汇报进度必用表达",
+    "cefrLevel": "B1",
+    "items": [
+      {
+        "id": "daily-u7-01",
+        "phrase": "on the same page",
+        "pattern": "be / get on the same page",
+        "zh": "达成共识；想法一致",
+        "usageTip": "外企开会对齐目标时最高频的表达之一。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Let us have a quick sync so everyone is on the same page.", "zh": "咱们快速对齐一下，确保大家想法一致。" },
+          { "en": "Glad to see we are on the same page about the launch date.", "zh": "很高兴我们在上线日期上达成了一致。" }
+        ]
+      },
+      {
+        "id": "daily-u7-02",
+        "phrase": "follow up on",
+        "pattern": "follow up on + 事项 / with + 人",
+        "zh": "跟进；追踪后续进展",
+        "usageTip": "跟进某件事用 on，找某人跟进用 with。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "I am writing to follow up on my application from last week.", "zh": "我写信是想跟进一下上周的申请进展。" },
+          { "en": "I will follow up with the designer tomorrow morning.", "zh": "我明早找设计师跟进一下。" }
+        ]
+      },
+      {
+        "id": "daily-u7-03",
+        "phrase": "touch base",
+        "pattern": "touch base (with sb.)",
+        "zh": "简单碰个头；联系沟通一下",
+        "usageTip": "指简短、低压力地同步一下近况或进度，邮件里极常用。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Just wanted to touch base before the client call.", "zh": "只是想在客户电话前简单碰个头。" },
+          { "en": "Let us touch base next Tuesday once we have the data.", "zh": "等拿到数据，咱们下周二再同步一下。" }
+        ]
+      },
+      {
+        "id": "daily-u7-04",
+        "phrase": "come up with",
+        "pattern": "come up with + idea / plan / solution",
+        "zh": "想出（主意、方案）",
+        "usageTip": "比 think of 更正式积极，强调动脑筋提出可行方案。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Our team came up with a clever way to cut loading time.", "zh": "我们团队想出了一个缩短加载时间的妙招。" },
+          { "en": "Can you come up with three backup titles by noon?", "zh": "中午前能想出三个备选标题吗？" }
+        ]
+      },
+      {
+        "id": "daily-u7-05",
+        "phrase": "keep in mind",
+        "pattern": "keep + sth. + in mind / keep in mind that...",
+        "zh": "牢记；把……考虑进去",
+        "usageTip": "温和提醒别人注意某个约束条件时非常好用。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Keep in mind that the server is down for maintenance tonight.", "zh": "别忘了今晚服务器停机维护。" },
+          { "en": "I will definitely keep your feedback in mind.", "zh": "我一定会把你的建议记在心里。" }
+        ]
+      },
+      {
+        "id": "daily-u7-06",
+        "phrase": "in charge of",
+        "pattern": "be in charge of + 部门 / 项目 / doing",
+        "zh": "负责；主管",
+        "usageTip": "英文面试介绍职责时的黄金表达。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Who is in charge of coordinating the summer event?", "zh": "谁负责统筹夏季活动？" },
+          { "en": "In my previous role, I was in charge of user onboarding.", "zh": "在上一份工作中，我负责新用户引导流程。" }
+        ]
+      },
+      {
+        "id": "daily-u7-07",
+        "phrase": "ahead of schedule",
+        "pattern": "finish / be ahead of schedule",
+        "zh": "提前于计划进度",
+        "usageTip": "反义词是落后于进度 behind schedule，按计划是 on schedule。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Thanks to the new workflow, we finished two days ahead of schedule.", "zh": "多亏了新流程，我们提前两天完成了任务。" },
+          { "en": "The construction project is slightly behind schedule.", "zh": "这个工程项目比原计划略微滞后。" }
+        ]
+      },
+      {
+        "id": "daily-u7-08",
+        "phrase": "put off",
+        "pattern": "put off + n. / doing",
+        "zh": "推迟；拖延",
+        "usageTip": "后面接动词必须用 -ing（如 put off making a decision）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "We had to put off the product demo until Thursday.", "zh": "我们不得不把产品演示推迟到周四。" },
+          { "en": "Stop putting off that tough email—just send it.", "zh": "别再拖着那封难写的邮件了，赶紧发吧。" }
+        ]
+      },
+      {
+        "id": "daily-u7-09",
+        "phrase": "wrap up",
+        "pattern": "wrap up (+ 会议 / 项目)",
+        "zh": "收尾；圆满结束",
+        "usageTip": "会议快结束时主持人常说 Let us wrap up here!（今天先到这吧）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Let us wrap up the meeting with next week's action items.", "zh": "咱们梳理一下下周待办，然后结束今天的会。" },
+          { "en": "I just need ten more minutes to wrap up this slide deck.", "zh": "我再要十分钟就能把这份 PPT 收尾。" }
+        ]
+      },
+      {
+        "id": "daily-u7-10",
+        "phrase": "take over",
+        "pattern": "take over (+ 工作 / 项目)",
+        "zh": "接手；接管",
+        "usageTip": "同事请假或交接工作时高频出现。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Maya will take over my accounts while I am on leave.", "zh": "我休假期间由玛雅接手我的客户。" },
+          { "en": "Feel free to hand it to me—I can take over from here.", "zh": "交给我就行，接下来我来接手。" }
+        ]
+      },
+      {
+        "id": "daily-u7-11",
+        "phrase": "narrow down",
+        "pattern": "narrow down + 选项 (to + 数量)",
+        "zh": "缩小范围；筛选精简",
+        "usageTip": "从一堆候选方案或简历里筛出前几名时最地道。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "We narrowed the candidate list down to three finalists.", "zh": "我们把候选名单缩小到了三位终面人选。" },
+          { "en": "Let us narrow down our goals for this quarter.", "zh": "咱们聚焦精简一下本季度的目标。" }
+        ]
+      },
+      {
+        "id": "daily-u7-12",
+        "phrase": "reach out to",
+        "pattern": "reach out to + sb. (for sth.)",
+        "zh": "主动联系某人；伸出援手",
+        "usageTip": "职场邮件里比 contact 更温暖真诚：Please reach out anytime.",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Do not hesitate to reach out to me if you need support.", "zh": "如果需要支持，随时联系我别客气。" },
+          { "en": "We reached out to several local partners for quotes.", "zh": "我们主动联系了几家本地合作方询价。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-u8",
+    "track": "daily",
+    "unitNumber": 8,
+    "title": "情绪起伏与人际关系",
+    "subtitle": "把开心、疲惫、安慰和相处细节表达到位",
+    "cefrLevel": "B1",
+    "items": [
+      {
+        "id": "daily-u8-01",
+        "phrase": "get along with",
+        "pattern": "get along (well) with + sb.",
+        "zh": "与某人相处融洽",
+        "usageTip": "也可省略 with 直接说 They get along really well（他们特别合得来）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "She gets along really well with everyone on the team.", "zh": "她和团队里的每个人都相处得很融洽。" },
+          { "en": "My roommate and I have completely different schedules, yet we get along fine.", "zh": "我和室友作息完全不同，但相处得挺好。" }
+        ]
+      },
+      {
+        "id": "daily-u8-02",
+        "phrase": "cheer up",
+        "pattern": "cheer up / cheer sb. up",
+        "zh": "振作起来；使某人高兴起来",
+        "usageTip": "安慰情绪低落的朋友时直接说 Cheer up!（开心点！）。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "A good playlist always cheers me up after a rough day.", "zh": "度过糟糕的一天后，好歌单总能让我开心起来。" },
+          { "en": "Cheer up! Next time you will ace the interview.", "zh": "振作点！下次面试你一定能拿下。" }
+        ]
+      },
+      {
+        "id": "daily-u8-03",
+        "phrase": "burn out",
+        "pattern": "burn out / feel burned out",
+        "zh": "精疲力竭；职业倦怠",
+        "usageTip": "现代打工人最高频的词之一，形容长期透支后的彻底掏空感。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "If you never take breaks, you will burn out quickly.", "zh": "如果你从不休息，很快就会精力透支。" },
+          { "en": "I felt completely burned out after the finals week.", "zh": "期末周结束后我感觉整个人被掏空了。" }
+        ]
+      },
+      {
+        "id": "daily-u8-04",
+        "phrase": "let sb. down",
+        "pattern": "let + sb. + down",
+        "zh": "让某人失望；辜负",
+        "usageTip": "注意宾语放中间，尤其是代词（不能说 let down me）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Do not worry—I promise I will not let you down.", "zh": "放心，我保证不会让你失望。" },
+          { "en": "He felt terrible about letting the team down.", "zh": "没能帮上团队，他心里特别过意不去。" }
+        ]
+      },
+      {
+        "id": "daily-u8-05",
+        "phrase": "calm down",
+        "pattern": "calm down / calm sb. down",
+        "zh": "冷静下来；平复情绪",
+        "usageTip": "劝正在气头上的人时，Take a deep breath 有时比生硬的 Calm down 更温和。",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "Take a deep breath and calm down before replying.", "zh": "深呼吸冷静一下再回复。" },
+          { "en": "A cup of chamomile tea helped me calm down.", "zh": "一杯洋甘菊茶帮我平复了心情。" }
+        ]
+      },
+      {
+        "id": "daily-u8-06",
+        "phrase": "get over",
+        "pattern": "get over + 挫折 / 感冒 / 难过",
+        "zh": "克服；走出（阴影）；痊愈",
+        "usageTip": "既可指感冒好了，也常指从失恋、失败或紧张中走出来。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "It took her a week to get over the flu.", "zh": "她花了一周才从流感中恢复。" },
+          { "en": "Speaking daily helped me get over my fear of making mistakes.", "zh": "每天开口说帮我克服了害怕犯错的心理。" }
+        ]
+      },
+      {
+        "id": "daily-u8-07",
+        "phrase": "look up to",
+        "pattern": "look up to + sb.",
+        "zh": "尊敬；仰慕某人",
+        "usageTip": "反义词是看不起 look down on。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "I have always looked up to my older sister for her calm mindset.", "zh": "我一直很敬佩我姐姐沉稳的心态。" },
+          { "en": "Young athletes often look up to Olympic champions.", "zh": "年轻运动员常常仰慕奥运冠军。" }
+        ]
+      },
+      {
+        "id": "daily-u8-08",
+        "phrase": "open up",
+        "pattern": "open up (to sb. about sth.)",
+        "zh": "敞开心扉；畅所欲言",
+        "usageTip": "形容平时内向的人终于愿意倾诉内心真实感受。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "It takes trust for people to truly open up.", "zh": "需要足够的信任，别人才会真正敞开心扉。" },
+          { "en": "He finally opened up about the stress he had been hiding.", "zh": "他终于倾诉了一直憋在心里的压力。" }
+        ]
+      },
+      {
+        "id": "daily-u8-09",
+        "phrase": "be fed up with",
+        "pattern": "be fed up with + n. / doing",
+        "zh": "受够了；对……彻底厌烦",
+        "usageTip": "情绪比 tired of 更强烈，表达忍无可忍。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "I am completely fed up with the constant pop-up ads.", "zh": "我彻底受够了没完没了的弹窗广告。" },
+          { "en": "She was fed up with waiting and decided to walk.", "zh": "她等得不耐烦了，决定自己走过去。" }
+        ]
+      },
+      {
+        "id": "daily-u8-10",
+        "phrase": "make up",
+        "pattern": "make up (with sb.) / make up + 故事",
+        "zh": "和好；编造；弥补",
+        "usageTip": "多义高频词：吵架后和好（make up）、编借口（make up an excuse）、弥补（make up for）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "They argued yesterday but made up over coffee this morning.", "zh": "他们昨天吵了一架，今早喝着咖啡就和好了。" },
+          { "en": "Let me buy you lunch to make up for being late.", "zh": "我请你吃午饭，补偿一下我迟到。" }
+        ]
+      },
+      {
+        "id": "daily-u8-11",
+        "phrase": "count on",
+        "pattern": "count on + sb. / sth. (to do)",
+        "zh": "指望；依赖；信任",
+        "usageTip": "口语常说 You can count on me!（放心交给我/你可以信赖我）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "You can always count on her to keep a secret.", "zh": "你永远可以信任她会守口如瓶。" },
+          { "en": "Do not count on good weather in April—bring an umbrella.", "zh": "四月的天气靠不住，记得带伞。" }
+        ]
+      },
+      {
+        "id": "daily-u8-12",
+        "phrase": "feel like",
+        "pattern": "feel like + n. / doing",
+        "zh": "想要（做某事）；感觉像",
+        "usageTip": "口语表示“此时此刻想吃/想做……”比 want 更自然，后面必须接 doing！",
+        "cefrLevel": "A2",
+        "examples": [
+          { "en": "I do not feel like going out in this heat.", "zh": "这么热的天我真不想出门。" },
+          { "en": "What do you feel like having for dinner tonight?", "zh": "今晚晚饭你想吃点什么？" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-u9",
+    "track": "daily",
+    "unitNumber": 9,
+    "title": "解决问题与高频进阶动词",
+    "subtitle": "从 A2 跨入流利 B2 必掌握的核心表达引擎",
+    "cefrLevel": "B2",
+    "items": [
+      {
+        "id": "daily-u9-01",
+        "phrase": "turn out",
+        "pattern": "turn out (to be) + adj./n. / It turns out that...",
+        "zh": "结果是；原来竟然是",
+        "usageTip": "讲反转结局时的王牌句型，不用于被动语态！",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "It turned out that we lived in the same neighborhood.", "zh": "原来我们居然住在同一个小区。" },
+          { "en": "The presentation turned out much better than I expected.", "zh": "这场展示的结果比我预想的好得多。" }
+        ]
+      },
+      {
+        "id": "daily-u9-02",
+        "phrase": "end up",
+        "pattern": "end up + doing / in + 地点",
+        "zh": "最终落得；结果居然做了",
+        "usageTip": "后面接动词必须用 -ing，强调和最初计划不一样的结果。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "We planned to watch one episode and ended up staying up till two.", "zh": "本来只打算看一集，结果熬到了两点。" },
+          { "en": "If you do not back up your notes, you might end up losing them.", "zh": "如果不备份笔记，最后可能会全丢。" }
+        ]
+      },
+      {
+        "id": "daily-u9-03",
+        "phrase": "take for granted",
+        "pattern": "take + sth./sb. + for granted",
+        "zh": "认为……理所当然（而不懂得珍惜）",
+        "usageTip": "后面也可接形式宾语 it：take it for granted that...",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "We often take clean air and good health for granted.", "zh": "我们常常把清新的空气和健康当成理所当然。" },
+          { "en": "Never take a supportive friend for granted.", "zh": "永远不要把支持你的朋友视作理所当然。" }
+        ]
+      },
+      {
+        "id": "daily-u9-04",
+        "phrase": "cannot help",
+        "pattern": "cannot help + doing",
+        "zh": "忍不住；情不自禁",
+        "usageTip": "注意：cannot help doing 是“忍不住做”；cannot help but do 也是同一意思。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "I could not help smiling when I read her message.", "zh": "看到她的消息，我忍不住笑了起来。" },
+          { "en": "He cannot help checking his phone every few minutes.", "zh": "他每隔几分钟就忍不住看一眼手机。" }
+        ]
+      },
+      {
+        "id": "daily-u9-05",
+        "phrase": "make up one's mind",
+        "pattern": "make up one's mind (to do / about sth.)",
+        "zh": "下定决心；拿定主意",
+        "usageTip": "比 decide 更有“纠结之后终于做决定”的语气。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Have you made up your mind about which city to move to?", "zh": "你决定好搬去哪座城市了吗？" },
+          { "en": "Once she makes up her mind, nothing can stop her.", "zh": "一旦她下定决心，什么都拦不住。" }
+        ]
+      },
+      {
+        "id": "daily-u9-06",
+        "phrase": "work out",
+        "pattern": "事情 work out / work out (健身)",
+        "zh": "顺利解决；奏效；锻炼健身",
+        "usageTip": "安慰人常说 Everything will work out in the end（船到桥头自然直）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Do not stress too much—everything will work out.", "zh": "别太焦虑，一切都会顺顺利利解决的。" },
+          { "en": "I try to work out three times a week after work.", "zh": "我尽量每周下班后健身三次。" }
+        ]
+      },
+      {
+        "id": "daily-u9-07",
+        "phrase": "deal with",
+        "pattern": "deal with + 问题 / 客户 / 压力",
+        "zh": "处理；应付；应对",
+        "usageTip": "固定搭配是 how to deal with...（而 do with 配 what）。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Let us deal with the urgent bug first.", "zh": "咱们先把最紧急的问题处理掉。" },
+          { "en": "How do you usually deal with pre-exam nerves?", "zh": "你平时怎么应对考前紧张？" }
+        ]
+      },
+      {
+        "id": "daily-u9-08",
+        "phrase": "pay off",
+        "pattern": "努力/投资 pay off / pay off + 债务",
+        "zh": "得到回报；奏效；还清",
+        "usageTip": "夸奖坚持有了收获：All your hard work finally paid off!",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Reading twenty minutes every night really paid off.", "zh": "每晚读二十分钟英文真的见效了。" },
+          { "en": "She finally paid off her student loan last month.", "zh": "她上个月终于还清了助学贷款。" }
+        ]
+      },
+      {
+        "id": "daily-u9-09",
+        "phrase": "stick to",
+        "pattern": "stick to + 计划 / 原则 / doing",
+        "zh": "坚持；恪守不放弃",
+        "usageTip": "to 是介词，后面接名词或动名词，常用于习惯养成。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "It is easier to stick to a fifteen-word daily goal.", "zh": "每天十五个词的目标更容易坚持下去。" },
+          { "en": "Let us stick to the original budget.", "zh": "我们还是严格按照原预算执行吧。" }
+        ]
+      },
+      {
+        "id": "daily-u9-10",
+        "phrase": "put up with",
+        "pattern": "put up with + n. / doing",
+        "zh": "忍受；容忍",
+        "usageTip": "口语高频替代 tolerate，表达勉强容忍不愉快的人或事。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "I do not know how you put up with that noisy street.", "zh": "我真不知道你怎么忍受得了那条这么吵的街。" },
+          { "en": "She refused to put up with unfair treatment.", "zh": "她拒绝忍受不公平的待遇。" }
+        ]
+      },
+      {
+        "id": "daily-u9-11",
+        "phrase": "sort out",
+        "pattern": "sort out + 问题 / 文件 / 思绪",
+        "zh": "理顺；整理；妥善解决",
+        "usageTip": "英美口语都超爱用，把一团乱麻理清楚就用 sort out。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "Customer support helped me sort out the billing issue in minutes.", "zh": "客服几分钟就帮我把账单问题搞定了。" },
+          { "en": "I need a quiet hour to sort out my thoughts.", "zh": "我需要安静地待一小时理理思绪。" }
+        ]
+      },
+      {
+        "id": "daily-u9-12",
+        "phrase": "be worth",
+        "pattern": "be worth + n. / doing",
+        "zh": "值得……",
+        "usageTip": "注意：worth 后面直接接主动形式的 doing（如 worth reading），不用被动！",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "This documentary is definitely worth watching.", "zh": "这部纪录片绝对值得一看。" },
+          { "en": "The hike was exhausting, but the sunrise view was worth every step.", "zh": "爬山很累，但日出风景让每一步都值了。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "daily-u10",
+    "track": "daily",
+    "unitNumber": 10,
+    "title": "美剧高频习惯用语进阶",
+    "subtitle": "一听就懂、一说就惊艳的 12 个母语者地道习语",
+    "cefrLevel": "B2",
+    "items": [
+      {
+        "id": "daily-u10-01",
+        "phrase": "break the ice",
+        "pattern": "break the ice (at a party/meeting)",
+        "zh": "打破僵局；破冰热场",
+        "usageTip": "陌生人初次见面消除尴尬的经典习语。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "He told a quick joke to break the ice at the start of the workshop.", "zh": "他在工作坊开场讲了个小笑话活跃气氛。" },
+          { "en": "Asking about favorite food is an easy way to break the ice.", "zh": "聊最喜欢的美食是很容易破冰的方式。" }
+        ]
+      },
+      {
+        "id": "daily-u10-02",
+        "phrase": "a piece of cake",
+        "pattern": "be a piece of cake",
+        "zh": "小菜一碟；轻而易举",
+        "usageTip": "形容某件事特别简单，美剧和日常聊天出镜率极高。",
+        "cefrLevel": "B1",
+        "examples": [
+          { "en": "After practicing for a month, the listening section was a piece of cake.", "zh": "练了一个月后，听力部分简直小菜一碟。" },
+          { "en": "Installing the new app is a piece of cake.", "zh": "安装这个新软件轻而易举。" }
+        ]
+      },
+      {
+        "id": "daily-u10-03",
+        "phrase": "under the weather",
+        "pattern": "feel / be under the weather",
+        "zh": "身体有点不舒服；略感不适",
+        "usageTip": "请病假时比 I am sick 更地道自然，通常指小感冒或精神欠佳。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "I am feeling a bit under the weather today, so I will work from home.", "zh": "我今天身体有点不太舒服，就居家办公了。" },
+          { "en": "Drink plenty of warm water if you feel under the weather.", "zh": "如果觉得不舒服就多喝点温水。" }
+        ]
+      },
+      {
+        "id": "daily-u10-04",
+        "phrase": "go the extra mile",
+        "pattern": "go the extra mile (to do sth.)",
+        "zh": "多走一步；格外用心尽力",
+        "usageTip": "夸奖别人认真负责、超出预期时用这个习语极有分量。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "She always goes the extra mile to help new teammates settle in.", "zh": "她总是格外用心地帮新同事融入团队。" },
+          { "en": "The hotel staff went the extra mile to arrange a late dinner.", "zh": "酒店员工格外周到，帮我们安排了深夜晚餐。" }
+        ]
+      },
+      {
+        "id": "daily-u10-05",
+        "phrase": "speak of the devil",
+        "pattern": "Speak of the devil!",
+        "zh": "说曹操曹操到",
+        "usageTip": "刚聊到某人他就出现或发消息来时用，没有贬义，很幽默。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Speak of the devil—we were just talking about your trip!", "zh": "说曹操曹操到，我们刚还在聊你的旅行呢！" },
+          { "en": "Oh, speak of the devil, here comes his email now.", "zh": "真巧，刚说到他，他的邮件就来了。" }
+        ]
+      },
+      {
+        "id": "daily-u10-06",
+        "phrase": "call it a day",
+        "pattern": "call it a day",
+        "zh": "今天就到这儿吧；收工",
+        "usageTip": "下班、结束学习或健身收尾时超地道：Let us call it a day!",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "We have revised enough for tonight—let us call it a day.", "zh": "今晚复习得够多了，先收工吧。" },
+          { "en": "After six hours of coding, he decided to call it a day.", "zh": "写了六小时代码后，他决定今天到此为止。" }
+        ]
+      },
+      {
+        "id": "daily-u10-07",
+        "phrase": "hit the nail on the head",
+        "pattern": "hit the nail on the head",
+        "zh": "一针见血；说到点子上了",
+        "usageTip": "对方精准说中问题核心时夸他 You hit the nail on the head!",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "You really hit the nail on the head with that diagnosis.", "zh": "你的这个分析真是一针见血。" },
+          { "en": "Her comment hit the nail on the head about why users left.", "zh": "她的评论精准点出了用户流失的原因。" }
+        ]
+      },
+      {
+        "id": "daily-u10-08",
+        "phrase": "once in a blue moon",
+        "pattern": "once in a blue moon",
+        "zh": "千载难逢；极少发生",
+        "usageTip": "比 once in a while 频率低得多，形容一年到头也没几次。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "He only wears a suit once in a blue moon.", "zh": "他一年到头难得穿一次西装。" },
+          { "en": "Once in a blue moon, we get snow in this coastal city.", "zh": "这座海滨城市难得下一次雪。" }
+        ]
+      },
+      {
+        "id": "daily-u10-09",
+        "phrase": "play it by ear",
+        "pattern": "play it by ear",
+        "zh": "见机行事；到时候看情况定",
+        "usageTip": "旅行或周末不想把行程卡太死时超常用。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Let us not overplan Sunday—we can just play it by ear.", "zh": "周日别排得太满，咱们到时候看情况吧。" },
+          { "en": "The schedule might shift, so we will have to play it by ear.", "zh": "日程可能会变，我们得见机行事。" }
+        ]
+      },
+      {
+        "id": "daily-u10-10",
+        "phrase": "get out of hand",
+        "pattern": "sth. gets out of hand",
+        "zh": "失控；一发不可收拾",
+        "usageTip": "形容预算超支、争吵升级或任务堆积失控。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Let us set a daily review cap before overdue cards get out of hand.", "zh": "设个每日复习上限吧，免得待复习卡片越积越多失控。" },
+          { "en": "The shopping spree quickly got out of hand.", "zh": "这场血拼很快刹不住车了。" }
+        ]
+      },
+      {
+        "id": "daily-u10-11",
+        "phrase": "in the same boat",
+        "pattern": "be in the same boat",
+        "zh": "同舟共济；处境相同",
+        "usageTip": "和朋友互相打气“咱俩处境一样”时非常温暖。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Do not feel alone—we are all in the same boat before the exam.", "zh": "别觉得孤单，考前咱们都在同一条船上。" },
+          { "en": "Everyone learning a new language starts in the same boat.", "zh": "每个学新语言的人起步时处境都一样。" }
+        ]
+      },
+      {
+        "id": "daily-u10-12",
+        "phrase": "the last straw",
+        "pattern": "be the last straw",
+        "zh": "压死骆驼的最后一根稻草",
+        "usageTip": "指一连串烦心事之后彻底让人爆发的最后一件事。",
+        "cefrLevel": "B2",
+        "examples": [
+          { "en": "Losing my unsaved draft was the last straw—I switched laptops.", "zh": "草稿没保存全丢了成了最后一根稻草，我直接换了电脑。" },
+          { "en": "The third flight delay was the last straw for the tired passengers.", "zh": "第三次延误成了让疲惫乘客彻底崩溃的导火索。" }
+        ]
+      }
+    ]
+  }
+]

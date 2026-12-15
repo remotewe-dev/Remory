@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { AppPage, AppSettings } from '../types';
+import type { AppPage, AppSettings, SpeakingSourceKind } from '../types';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   activeWordbookId: 'oxford-3000',
@@ -112,10 +112,19 @@ export const useSettingsStore = create<SettingsState>()(
   )
 );
 
+export interface PendingSpeakingLaunch {
+  sourceKind: SpeakingSourceKind;
+  label: string;
+  expressions: string[];
+}
+
 interface NavigationState {
   page: AppPage;
   toast: { id: number; message: string; tone: 'info' | 'success' | 'error' } | null;
+  pendingSpeakingLaunch: PendingSpeakingLaunch | null;
   navigate: (page: AppPage) => void;
+  launchSpeakingWith: (payload: PendingSpeakingLaunch) => void;
+  clearPendingSpeakingLaunch: () => void;
   showToast: (message: string, tone?: 'info' | 'success' | 'error') => void;
   clearToast: () => void;
 }
@@ -123,6 +132,8 @@ interface NavigationState {
 const VALID_PAGES = new Set<AppPage>([
   'dashboard',
   'study',
+  'phrases',
+  'speaking',
   'spelling',
   'autoplay',
   'context',
@@ -150,6 +161,7 @@ export function readPageFromLocation(): AppPage {
 export const useAppStore = create<NavigationState>((set) => ({
   page: readPageFromLocation(),
   toast: null,
+  pendingSpeakingLaunch: null,
   navigate: (page) => {
     if (typeof window !== 'undefined') {
       const targetPath = page === 'dashboard' ? '/' : `/${page}`;
@@ -159,6 +171,15 @@ export const useAppStore = create<NavigationState>((set) => ({
     }
     set({ page });
   },
+  launchSpeakingWith: (payload) => {
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname !== '/speaking' || window.location.hash) {
+        window.history.pushState(null, '', '/speaking');
+      }
+    }
+    set({ page: 'speaking', pendingSpeakingLaunch: payload });
+  },
+  clearPendingSpeakingLaunch: () => set({ pendingSpeakingLaunch: null }),
   showToast: (message, tone = 'info') => {
     const id = Date.now();
     set({ toast: { id, message, tone } });

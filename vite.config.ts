@@ -281,7 +281,7 @@ export default defineConfig({
     devAiProxyPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/icon.svg', 'wordbooks/*.json'],
+      includeAssets: ['icons/icon.svg', 'wordbooks/*.json', 'phrases/*.json'],
       manifest: {
         name: 'Remory 遥记',
         short_name: 'Remory',
@@ -304,7 +304,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: /\/wordbooks\/.*\.json$/,
+            urlPattern: /\/(wordbooks|phrases)\/.*\.json$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'lexiflow-wordbooks',
