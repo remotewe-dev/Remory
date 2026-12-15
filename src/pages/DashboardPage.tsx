@@ -471,11 +471,7 @@ export function DashboardPage() {
         </div>
 
         <div className="surface-card p-6 lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold">学习日历</h2>
-            <span className="font-mono text-[11px] text-[#86868B]">FSRS-5</span>
-          </div>
-          <Heatmap logs={allLogs} days={91} />
+          <Heatmap logs={allLogs} />
         </div>
       </div>
     </div>
