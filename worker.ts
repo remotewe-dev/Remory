@@ -3,12 +3,20 @@
 // 2. /api/wordbook-download -> allowlisted open-source full exam wordbook downloader (multi-CDN)
 // 3. /api/dict-lookup       -> fast free English-Chinese word lookup with phonetics
 // 4. /api/tts               -> reliable multi-source MP3 pronunciation stream (EN/ZH, Range-aware)
-// 5. All other routes       -> static SPA assets in ./dist
+// 5. /api/sync              -> E2E-encrypted cross-device sync backed by Cloudflare KV (SYNC_KV)
+// 6. All other routes       -> static SPA assets in ./dist
+
+interface KvNamespaceLike {
+  get(key: string, type?: 'text'): Promise<string | null>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  delete(key: string): Promise<void>;
+}
 
 interface WorkerEnv {
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
+  SYNC_KV?: KvNamespaceLike;
 }
 
 const PRIVATE_HOST_PATTERNS = [
@@ -29,8 +37,8 @@ const PRIVATE_HOST_PATTERNS = [
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Sync-Vault, X-Sync-Auth',
 };
 
 const WORDBOOK_FILE_ALLOWLIST: Record<string, string[]> = {
@@ -422,6 +430,201 @@ async function handleTts(request: Request): Promise<Response> {
   });
 }
 
+const HEX_64_RE = /^[a-f0-9]{64}$/;
+const MAX_SYNC_BODY_BYTES = 4 * 1024 * 1024; // 4 MB safety ceiling
+
+interface StoredSyncEnvelope {
+  version: 1;
+  authHash: string;
+  updatedAt: number;
+  revision: number;
+  deviceId: string;
+  iv: string;
+  ciphertext: string;
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+async function handleCloudSync(request: Request, env: WorkerEnv): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  const jsonHeaders = {
+    ...CORS_HEADERS,
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  };
+
+  if (!env.SYNC_KV) {
+    return new Response(
+      JSON.stringify({
+        configured: false,
+        error: '云端 KV 尚未绑定：请在 Cloudflare 创建 KV 并在 wrangler.jsonc 绑定 SYNC_KV。',
+      }),
+      { status: 503, headers: jsonHeaders }
+    );
+  }
+
+  const url = new URL(request.url);
+  if (request.method === 'GET' && url.searchParams.get('ping') === '1') {
+    return new Response(JSON.stringify({ configured: true, ok: true }), {
+      status: 200,
+      headers: jsonHeaders,
+    });
+  }
+
+  const vaultId = (request.headers.get('X-Sync-Vault') || '').trim().toLowerCase();
+  const authHash = (request.headers.get('X-Sync-Auth') || '').trim().toLowerCase();
+  if (!HEX_64_RE.test(vaultId) || !HEX_64_RE.test(authHash)) {
+    return new Response(JSON.stringify({ error: '无效的同步凭证格式' }), {
+      status: 400,
+      headers: jsonHeaders,
+    });
+  }
+
+  const kvKey = `sync:v1:${vaultId}`;
+
+  if (request.method === 'GET') {
+    const raw = await env.SYNC_KV.get(kvKey, 'text');
+    if (!raw) {
+      return new Response(JSON.stringify({ configured: true, exists: false }), {
+        status: 200,
+        headers: jsonHeaders,
+      });
+    }
+    try {
+      const stored = JSON.parse(raw) as StoredSyncEnvelope;
+      if (!stored.authHash || !timingSafeEqual(stored.authHash, authHash)) {
+        return new Response(JSON.stringify({ error: '同步口令校验失败，请检查各端是否一致' }), {
+          status: 403,
+          headers: jsonHeaders,
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          configured: true,
+          exists: true,
+          updatedAt: stored.updatedAt,
+          revision: stored.revision,
+          deviceId: stored.deviceId,
+          iv: stored.iv,
+          ciphertext: stored.ciphertext,
+        }),
+        { status: 200, headers: jsonHeaders }
+      );
+    } catch {
+      return new Response(JSON.stringify({ error: '云端密文格式异常' }), {
+        status: 500,
+        headers: jsonHeaders,
+      });
+    }
+  }
+
+  if (request.method === 'PUT') {
+    const rawBody = await request.text();
+    if (rawBody.length > MAX_SYNC_BODY_BYTES) {
+      return new Response(JSON.stringify({ error: '同步数据包超过 4MB 上限' }), {
+        status: 413,
+        headers: jsonHeaders,
+      });
+    }
+
+    let body: { iv?: string; ciphertext?: string; deviceId?: string };
+    try {
+      body = JSON.parse(rawBody) as { iv?: string; ciphertext?: string; deviceId?: string };
+    } catch {
+      return new Response(JSON.stringify({ error: 'Invalid JSON body' }), {
+        status: 400,
+        headers: jsonHeaders,
+      });
+    }
+
+    if (
+      typeof body.iv !== 'string' ||
+      body.iv.length < 8 ||
+      body.iv.length > 64 ||
+      typeof body.ciphertext !== 'string' ||
+      body.ciphertext.length < 16
+    ) {
+      return new Response(JSON.stringify({ error: '缺少有效的加密数据' }), {
+        status: 400,
+        headers: jsonHeaders,
+      });
+    }
+
+    let prevRevision = 0;
+    const existingRaw = await env.SYNC_KV.get(kvKey, 'text');
+    if (existingRaw) {
+      try {
+        const existing = JSON.parse(existingRaw) as StoredSyncEnvelope;
+        if (existing.authHash && !timingSafeEqual(existing.authHash, authHash)) {
+          return new Response(JSON.stringify({ error: '同步口令校验失败，拒绝写入' }), {
+            status: 403,
+            headers: jsonHeaders,
+          });
+        }
+        prevRevision = typeof existing.revision === 'number' ? existing.revision : 0;
+      } catch {
+        // Allow overwriting corrupted envelope
+      }
+    }
+
+    const updatedAt = Date.now();
+    const revision = prevRevision + 1;
+    const envelope: StoredSyncEnvelope = {
+      version: 1,
+      authHash,
+      updatedAt,
+      revision,
+      deviceId: typeof body.deviceId === 'string' ? body.deviceId.slice(0, 48) : 'unknown',
+      iv: body.iv,
+      ciphertext: body.ciphertext,
+    };
+
+    await env.SYNC_KV.put(kvKey, JSON.stringify(envelope));
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        updatedAt,
+        revision,
+      }),
+      { status: 200, headers: jsonHeaders }
+    );
+  }
+
+  if (request.method === 'DELETE') {
+    const existingRaw = await env.SYNC_KV.get(kvKey, 'text');
+    if (existingRaw) {
+      try {
+        const existing = JSON.parse(existingRaw) as StoredSyncEnvelope;
+        if (existing.authHash && !timingSafeEqual(existing.authHash, authHash)) {
+          return new Response(JSON.stringify({ error: '同步口令校验失败' }), {
+            status: 403,
+            headers: jsonHeaders,
+          });
+        }
+      } catch {
+        // Ignore parse failure on delete
+      }
+    }
+    await env.SYNC_KV.delete(kvKey);
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: jsonHeaders });
+  }
+
+  return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
+    status: 405,
+    headers: jsonHeaders,
+  });
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
@@ -436,6 +639,9 @@ export default {
     }
     if (url.pathname === '/api/tts') {
       return handleTts(request);
+    }
+    if (url.pathname === '/api/sync') {
+      return handleCloudSync(request, env);
     }
     return env.ASSETS.fetch(request);
   },

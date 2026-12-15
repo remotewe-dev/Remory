@@ -320,6 +320,17 @@ export interface CloudTtsConfig {
   voice: string;
 }
 
+export interface CloudSyncConfig {
+  enabled: boolean;
+  passphrase: string;
+  autoSync: boolean;
+  /** Optional override (empty uses same-origin /api/sync on Web or https://remory.dpdns.org/api/sync on APK) */
+  endpointUrl: string;
+  deviceId: string;
+  lastSyncedAt?: number;
+  lastRevision?: number;
+}
+
 export interface AppSettings {
   activeWordbookId: string;
   dailyNewWords: number;
@@ -337,6 +348,8 @@ export interface AppSettings {
   theme: ThemeMode;
   reminderTime: string;
   browserNotifications: boolean;
+  settingsUpdatedAt?: number;
   ai: AiConfig;
   cloudTts: CloudTtsConfig;
+  cloudSync: CloudSyncConfig;
 }

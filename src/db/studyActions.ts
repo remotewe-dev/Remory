@@ -1,4 +1,5 @@
 import { db } from '../db/schema';
+import { scheduleAutoSync } from '../engine/cloudSync';
 import { createEmptyCard, scheduleCard, updateWeakScore } from '../engine/fsrs';
 import type { DailyLog, FsrsRating, UserWordProgress, WordItem } from '../types';
 import { getLocalDateKey, normalizeWordKey } from '../utils/date';
@@ -69,6 +70,7 @@ export async function recordWordReview(params: {
     await db.dailyLogs.put(log);
   });
 
+  scheduleAutoSync(4000);
   return updatedProgress;
 }
 
@@ -105,6 +107,9 @@ export async function recordReinforcementPass(
     };
     await db.userWordProgress.put(updated);
   });
+  if (updated) {
+    scheduleAutoSync(4000);
+  }
   return updated;
 }
 
@@ -132,6 +137,7 @@ export async function recordWeaknessFromDrills(wrongWordKeys: string[]): Promise
     }
     await db.dailyLogs.put(log);
   });
+  scheduleAutoSync(4000);
 }
 
 export async function markTodayContextCompleted(stats: {
@@ -148,6 +154,7 @@ export async function markTodayContextCompleted(stats: {
     log.studySeconds += stats.studySeconds ?? 120;
     await db.dailyLogs.put(log);
   });
+  scheduleAutoSync(2500);
 }
 
 export async function getTodayWordsForContext(activeWordbookId: string): Promise<{

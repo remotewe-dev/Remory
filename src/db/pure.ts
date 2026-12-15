@@ -2,16 +2,17 @@ import type { AppSettings, RawWordSeedItem } from '../types';
 import { normalizeWordKey } from '../utils/date';
 
 export interface SafeBackupSettings
-  extends Omit<AppSettings, 'ai' | 'cloudTts'> {
+  extends Omit<AppSettings, 'ai' | 'cloudTts' | 'cloudSync'> {
   ai: Omit<AppSettings['ai'], 'apiKey'>;
   cloudTts: Omit<AppSettings['cloudTts'], 'apiKey'>;
 }
 
 export function sanitizeSettingsForBackup(settings: AppSettings): SafeBackupSettings {
-  const { apiKey: _aiKey, ...safeAi } = settings.ai;
-  const { apiKey: _ttsKey, ...safeTts } = settings.cloudTts;
+  const { ai, cloudTts, cloudSync: _cloudSync, ...rest } = settings;
+  const { apiKey: _aiKey, ...safeAi } = ai;
+  const { apiKey: _ttsKey, ...safeTts } = cloudTts;
   return {
-    ...settings,
+    ...rest,
     ai: safeAi,
     cloudTts: safeTts,
   };

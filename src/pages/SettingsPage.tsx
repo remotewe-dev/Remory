@@ -3,16 +3,21 @@ import {
   Bell,
   CalendarPlus,
   CheckCircle2,
+  Cloud,
+  Copy,
   Cpu,
   Database,
   Download,
   Eye,
   EyeOff,
+  KeyRound,
   Loader2,
   Moon,
+  RefreshCw,
   ShieldCheck,
   Sun,
   Monitor,
+  Trash2,
   Upload,
   Volume2,
   Wifi,
@@ -21,17 +26,37 @@ import { testAiConnection } from '../ai/client';
 import { AI_PROVIDER_PRESETS } from '../ai/presets';
 import { exportBackupData, importBackupData } from '../db/backup';
 import { playWordAudio } from '../engine/audio';
+import {
+  clearCloudVault,
+  generateSyncPassphrase,
+  pingCloudSyncServer,
+  syncNow,
+} from '../engine/cloudSync';
 import { computeRatioReviewCap, useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type { AiProviderId, StudyMixMode, ThemeMode } from '../types';
 import { generateDailyReminderIcs, getLocalDateKey } from '../utils/date';
 
 export function SettingsPage() {
-  const { settings, updateSettings, updateAiConfig, updateCloudTts, mergeImportedSettings } =
-    useSettingsStore();
-  const { showToast } = useAppStore();
+  const {
+    settings,
+    updateSettings,
+    updateAiConfig,
+    updateCloudTts,
+    updateCloudSync,
+    mergeImportedSettings,
+  } = useSettingsStore();
+  const { showToast, syncStatus, syncError } = useAppStore();
 
   const [showApiKey, setShowApiKey] = useState(false);
   const [testingAi, setTestingAi] = useState(false);
+  const [showSyncPassphrase, setShowSyncPassphrase] = useState(false);
+  const [testingSync, setTestingSync] = useState(false);
+  const [syncPingResult, setSyncPingResult] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
+  const [showSyncAdvanced, setShowSyncAdvanced] = useState(false);
+  const [confirmClearCloud, setConfirmClearCloud] = useState(false);
   const [newWordsDraft, setNewWordsDraft] = useState(String(settings.dailyNewWords));
   const [reviewCapDraft, setReviewCapDraft] = useState(String(settings.dailyReviewCap));
 
@@ -176,6 +201,94 @@ export function SettingsPage() {
       showToast('浏览器通知权限已开启', 'success');
     } else {
       showToast('未获得浏览器通知权限，请改用 .ics 日历提醒', 'error');
+    }
+  };
+
+  const cloudSync = settings.cloudSync;
+
+  const formatSyncTime = (ts?: number): string => {
+    if (!ts) return '尚未同步';
+    const d = new Date(ts);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  };
+
+  const handleGeneratePassphrase = () => {
+    const next = generateSyncPassphrase();
+    updateCloudSync({ passphrase: next, enabled: true });
+    setShowSyncPassphrase(true);
+    setSyncPingResult(null);
+    showToast('已生成专属同步口令，请复制到手机和电脑两端的相同位置', 'success');
+  };
+
+  const handleCopyPassphrase = async () => {
+    const text = cloudSync.passphrase.trim();
+    if (!text) {
+      showToast('请先输入或生成一个同步口令', 'error');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('同步口令已复制，直接发给另一台设备粘贴即可', 'success');
+    } catch {
+      showToast('复制失败，请手动选中口令复制', 'error');
+    }
+  };
+
+  const handlePingCloudSync = async () => {
+    setTestingSync(true);
+    setSyncPingResult(null);
+    try {
+      const res = await pingCloudSyncServer(cloudSync);
+      setSyncPingResult({ ok: res.configured, message: res.message });
+      showToast(res.message, res.configured ? 'success' : 'error');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '无法连接云同步服务';
+      setSyncPingResult({ ok: false, message: msg });
+      showToast(msg, 'error');
+    } finally {
+      setTestingSync(false);
+    }
+  };
+
+  const handleManualSync = async () => {
+    if (!cloudSync.passphrase.trim()) {
+      showToast('请先输入或生成同步口令', 'error');
+      return;
+    }
+    if (!cloudSync.enabled) {
+      updateCloudSync({ enabled: true });
+    }
+    setSyncPingResult(null);
+    try {
+      const res = await syncNow();
+      const label =
+        res.status === 'up_to_date'
+          ? `已是最新状态（${res.wordProgressCount} 词进度 · ${res.dailyLogCount} 天打卡）`
+          : `双向同步完成（${res.wordProgressCount} 词进度 · ${res.dailyLogCount} 天打卡 · v${res.revision}）`;
+      setSyncPingResult({ ok: true, message: label });
+      showToast(label, 'success');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '云同步失败';
+      setSyncPingResult({ ok: false, message: msg });
+      showToast(msg, 'error');
+    }
+  };
+
+  const handleClearCloudVault = async () => {
+    if (!confirmClearCloud) {
+      setConfirmClearCloud(true);
+      return;
+    }
+    setConfirmClearCloud(false);
+    try {
+      await clearCloudVault(cloudSync);
+      setSyncPingResult({ ok: true, message: '云端密文副本已删除（本机数据不受影响）' });
+      showToast('云端副本已删除', 'info');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '删除云端数据失败';
+      setSyncPingResult({ ok: false, message: msg });
+      showToast(msg, 'error');
     }
   };
 
@@ -345,6 +458,190 @@ export function SettingsPage() {
             <span>{testResult.message}</span>
           </div>
         )}
+      </section>
+
+      {/* SECTION 1.5: MULTI-DEVICE CLOUD SYNC (CLOUDFLARE KV + E2E AES-256-GCM) */}
+      <section className="surface-card space-y-4 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+            <Cloud className="h-4 w-4 text-[#0071E3] dark:text-[#0A84FF]" strokeWidth={1.8} />
+            多端云同步（手机 / 电脑自动同步）
+          </h2>
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#34C759]" strokeWidth={1.8} />
+            AES-256 端到端加密
+          </span>
+        </div>
+
+        <p className="text-xs leading-relaxed text-[#6E6E73] dark:text-[#98989D]">
+          在手机和电脑输入同一个<strong>同步口令</strong>，即可通过你的 Cloudflare KV 免 VPN 双向同步背词进度、每日打卡、短语、语境短文与生词本。两台设备会按最新时间<strong>智能合并</strong>，不会互相覆盖，API Key 始终只留在本机。
+        </p>
+
+        <div className="flex flex-wrap items-center gap-5 text-xs">
+          <label className="flex cursor-pointer items-center gap-2 font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <input
+              type="checkbox"
+              checked={cloudSync.enabled}
+              onChange={(e) => updateCloudSync({ enabled: e.target.checked })}
+              className="rounded border-black/20 accent-[#0071E3] dark:accent-[#0A84FF]"
+            />
+            启用多端云同步
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 text-[#6E6E73] dark:text-[#98989D]">
+            <input
+              type="checkbox"
+              checked={cloudSync.autoSync}
+              onChange={(e) => updateCloudSync({ autoSync: e.target.checked })}
+              className="rounded border-black/20 accent-[#0071E3] dark:accent-[#0A84FF]"
+            />
+            打开网页自动拉取、背完词自动上传（推荐）
+          </label>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+              同步口令（手机与电脑填同一串即可）
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleGeneratePassphrase}
+                className="inline-flex items-center gap-1 rounded-full bg-[#0071E3]/[0.09] px-2.5 py-1 text-[11px] font-medium text-[#0071E3] transition hover:bg-[#0071E3]/[0.16] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]"
+              >
+                <KeyRound className="h-3 w-3" />
+                随机生成口令
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyPassphrase()}
+                className="inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#6E6E73] transition hover:bg-black/[0.09] hover:text-[#1D1D1F] dark:bg-white/[0.08] dark:text-[#98989D] dark:hover:text-white"
+              >
+                <Copy className="h-3 w-3" />
+                复制
+              </button>
+            </div>
+          </div>
+
+          <div className="relative">
+            <input
+              type={showSyncPassphrase ? 'text' : 'password'}
+              value={cloudSync.passphrase}
+              onChange={(e) => updateCloudSync({ passphrase: e.target.value })}
+              placeholder="点击右上角「随机生成口令」，或自定义至少 6 位私密口令"
+              className="input-field pr-10 font-mono text-xs"
+            />
+            <button
+              type="button"
+              onClick={() => setShowSyncPassphrase((v) => !v)}
+              className="absolute right-2.5 top-2.5 text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+              title="显示/隐藏同步口令"
+            >
+              {showSyncPassphrase ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="text-[11px] text-[#86868B]">
+            上次同步：
+            <strong className="font-mono text-[#1D1D1F] dark:text-[#F5F5F7]">
+              {formatSyncTime(cloudSync.lastSyncedAt)}
+            </strong>
+            {cloudSync.lastRevision ? ` · 版本 v${cloudSync.lastRevision}` : ''}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={testingSync}
+              onClick={() => void handlePingCloudSync()}
+              className="btn-secondary px-3.5 py-2 text-xs"
+            >
+              {testingSync ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Wifi className="h-3.5 w-3.5" />
+              )}
+              检测 KV 状态
+            </button>
+            <button
+              type="button"
+              disabled={syncStatus === 'syncing'}
+              onClick={() => void handleManualSync()}
+              className="btn-primary px-4 py-2 text-xs"
+            >
+              {syncStatus === 'syncing' ? (
+                <>
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                  正在加密同步…
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  立即双向同步
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {(syncPingResult || syncError) && (
+          <div
+            className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium ${
+              syncPingResult?.ok
+                ? 'bg-[#34C759]/10 text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                : 'bg-[#FF3B30]/10 text-[#D70015] dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
+            }`}
+          >
+            {syncPingResult?.ok && <CheckCircle2 className="h-4 w-4 shrink-0" />}
+            <span>{syncPingResult?.message || syncError}</span>
+          </div>
+        )}
+
+        <div className="border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+          <button
+            type="button"
+            onClick={() => {
+              setShowSyncAdvanced((v) => !v);
+              setConfirmClearCloud(false);
+            }}
+            className="text-[11px] font-medium text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+          >
+            {showSyncAdvanced ? '收起高级选项' : '高级选项（自定义地址 / 清空云端副本）'}
+          </button>
+
+          {showSyncAdvanced && (
+            <div className="mt-3 space-y-3 rounded-2xl bg-[#F5F5F7]/80 p-3.5 dark:bg-[#2C2C2E]/60">
+              <label className="block space-y-1">
+                <span className="text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D]">
+                  同步服务器地址（留空自动使用当前域名 /api/sync，安卓 App 默认连接 remory.dpdns.org）
+                </span>
+                <input
+                  type="url"
+                  value={cloudSync.endpointUrl}
+                  onChange={(e) => updateCloudSync({ endpointUrl: e.target.value })}
+                  placeholder="留空即可（默认自动识别）"
+                  className="input-field py-1.5 font-mono text-xs"
+                />
+              </label>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="text-[11px] text-[#86868B]">
+                  设备标识：<code className="font-mono">{cloudSync.deviceId}</code>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleClearCloudVault()}
+                  className="inline-flex items-center gap-1 rounded-full bg-[#FF3B30]/10 px-3 py-1 text-[11px] font-medium text-[#D70015] transition hover:bg-[#FF3B30]/20 dark:bg-[#FF453A]/15 dark:text-[#FF6961]"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  {confirmClearCloud ? '再次点击确认清空云端副本' : '清空云端密文副本'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* SECTION 2: LEARNING PLAN & VOICE */}

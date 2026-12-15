@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   BookMarked,
   BookOpen,
+  Cloud,
+  CloudOff,
   Feather,
   Headphones,
   Keyboard,
@@ -10,11 +12,13 @@ import {
   MessageSquare,
   Moon,
   MoreHorizontal,
+  RefreshCw,
   Settings,
   Sun,
 } from 'lucide-react';
 import { WordLookupProvider } from './components/WordLookup';
 import { ensureBuiltinWordbookCatalog } from './db/seed';
+import { flushPendingAutoSync, pullCloudIfStale, syncNow } from './engine/cloudSync';
 import { AutoPlayPage } from './pages/AutoPlayPage';
 import { ContextStudioPage } from './pages/ContextStudioPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -56,12 +60,58 @@ const SECONDARY_NAV: NavItem[] = [
 
 export function App() {
   const { settings, updateSettings } = useSettingsStore();
-  const { page, navigate, toast, clearToast } = useAppStore();
+  const { page, navigate, toast, clearToast, showToast, syncStatus } = useAppStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const cloudSyncReady = Boolean(
+    settings.cloudSync?.enabled && settings.cloudSync?.passphrase?.trim()
+  );
 
   useEffect(() => {
     void ensureBuiltinWordbookCatalog();
   }, []);
+
+  // Automatic cross-device cloud sync: pull on startup / return to foreground, flush on background
+  useEffect(() => {
+    if (!cloudSyncReady || !settings.cloudSync?.autoSync) return;
+    pullCloudIfStale(0);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPendingAutoSync();
+      } else if (document.visibilityState === 'visible') {
+        pullCloudIfStale(45000);
+      }
+    };
+    const onPageHide = () => {
+      flushPendingAutoSync();
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+    };
+  }, [cloudSyncReady, settings.cloudSync?.autoSync]);
+
+  const handleQuickCloudSync = async () => {
+    if (!cloudSyncReady) {
+      navigate('settings');
+      return;
+    }
+    try {
+      const res = await syncNow();
+      showToast(
+        res.status === 'up_to_date'
+          ? `已是最新（${res.wordProgressCount} 词 · ${res.dailyLogCount} 天打卡）`
+          : `同步完成（${res.wordProgressCount} 词 · ${res.dailyLogCount} 天打卡）`,
+        'success'
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : '云同步失败', 'error');
+    }
+  };
 
   useEffect(() => {
     const onPopState = () => {
@@ -238,7 +288,25 @@ export function App() {
             </div>
           </nav>
 
-          <div className="border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+          <div className="space-y-1 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+            {cloudSyncReady && (
+              <button
+                type="button"
+                onClick={() => void handleQuickCloudSync()}
+                disabled={syncStatus === 'syncing'}
+                className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-xs font-medium text-[#6E6E73] transition hover:bg-black/[0.04] hover:text-[#1D1D1F] disabled:opacity-60 dark:text-[#98989D] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                title="立即双向同步云端进度"
+              >
+                <span>{syncStatus === 'syncing' ? '正在同步…' : '云端同步'}</span>
+                {syncStatus === 'syncing' ? (
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#0071E3] dark:text-[#0A84FF]" strokeWidth={1.75} />
+                ) : syncStatus === 'error' ? (
+                  <CloudOff className="h-3.5 w-3.5 text-[#FF3B30]" strokeWidth={1.75} />
+                ) : (
+                  <Cloud className="h-3.5 w-3.5 text-[#34C759]" strokeWidth={1.75} />
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={toggleQuickTheme}
@@ -269,6 +337,23 @@ export function App() {
           </button>
 
           <div className="relative flex items-center gap-1">
+            {cloudSyncReady && (
+              <button
+                type="button"
+                onClick={() => void handleQuickCloudSync()}
+                disabled={syncStatus === 'syncing'}
+                className="rounded-full p-2 text-[#6E6E73] transition hover:bg-black/[0.05] dark:text-[#98989D] dark:hover:bg-white/[0.08]"
+                title="立即双向同步云端进度"
+              >
+                {syncStatus === 'syncing' ? (
+                  <RefreshCw className="h-4 w-4 animate-spin text-[#0071E3] dark:text-[#0A84FF]" strokeWidth={1.75} />
+                ) : syncStatus === 'error' ? (
+                  <CloudOff className="h-4 w-4 text-[#FF3B30]" strokeWidth={1.75} />
+                ) : (
+                  <Cloud className="h-4 w-4 text-[#34C759]" strokeWidth={1.75} />
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={toggleQuickTheme}

@@ -8,6 +8,11 @@ export function computeRatioReviewCap(dailyNewWords: number, ratio: number = 5):
   return Math.min(1000, Math.max(10, safeNew * safeRatio));
 }
 
+function createRandomDeviceId(): string {
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `dev-${Date.now().toString(36)}-${rand}`;
+}
+
 export const DEFAULT_SETTINGS: AppSettings = {
   activeWordbookId: 'oxford-3000',
   dailyNewWords: 15,
@@ -25,6 +30,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   reminderTime: '20:30',
   browserNotifications: false,
+  settingsUpdatedAt: 0,
   ai: {
     providerId: 'deepseek',
     baseUrl: 'https://api.deepseek.com/v1',
@@ -40,6 +46,13 @@ export const DEFAULT_SETTINGS: AppSettings = {
     model: 'tts-1',
     voice: 'alloy',
   },
+  cloudSync: {
+    enabled: false,
+    passphrase: '',
+    autoSync: true,
+    endpointUrl: '',
+    deviceId: createRandomDeviceId(),
+  },
 };
 
 interface SettingsState {
@@ -47,8 +60,9 @@ interface SettingsState {
   updateSettings: (patch: Partial<AppSettings>) => void;
   updateAiConfig: (patch: Partial<AppSettings['ai']>) => void;
   updateCloudTts: (patch: Partial<AppSettings['cloudTts']>) => void;
+  updateCloudSync: (patch: Partial<AppSettings['cloudSync']>) => void;
   mergeImportedSettings: (
-    safeSettings: Partial<Omit<AppSettings, 'ai' | 'cloudTts'>> & {
+    safeSettings: Partial<Omit<AppSettings, 'ai' | 'cloudTts' | 'cloudSync'>> & {
       ai?: Partial<Omit<AppSettings['ai'], 'apiKey'>>;
       cloudTts?: Partial<Omit<AppSettings['cloudTts'], 'apiKey'>>;
     }
@@ -61,7 +75,11 @@ export const useSettingsStore = create<SettingsState>()(
       settings: DEFAULT_SETTINGS,
       updateSettings: (patch) =>
         set((state) => {
-          const merged: AppSettings = { ...state.settings, ...patch };
+          const merged: AppSettings = {
+            ...state.settings,
+            ...patch,
+            settingsUpdatedAt: Date.now(),
+          };
           const mode = merged.reviewCapMode ?? 'ratio';
           const ratio = merged.reviewToNewRatio ?? 5;
           if (mode === 'ratio') {
@@ -83,6 +101,17 @@ export const useSettingsStore = create<SettingsState>()(
             cloudTts: { ...state.settings.cloudTts, ...patch },
           },
         })),
+      updateCloudSync: (patch) =>
+        set((state) => ({
+          settings: {
+            ...state.settings,
+            cloudSync: {
+              ...DEFAULT_SETTINGS.cloudSync,
+              ...(state.settings.cloudSync ?? {}),
+              ...patch,
+            },
+          },
+        })),
       mergeImportedSettings: (safe) =>
         set((state) => ({
           settings: {
@@ -98,6 +127,7 @@ export const useSettingsStore = create<SettingsState>()(
               ...(safe.cloudTts ?? {}),
               apiKey: state.settings.cloudTts.apiKey,
             },
+            cloudSync: state.settings.cloudSync,
           },
         })),
     }),
@@ -117,6 +147,11 @@ export const useSettingsStore = create<SettingsState>()(
           cloudTts: {
             ...DEFAULT_SETTINGS.cloudTts,
             ...(pSettings.cloudTts ?? {}),
+          },
+          cloudSync: {
+            ...DEFAULT_SETTINGS.cloudSync,
+            ...(pSettings.cloudSync ?? {}),
+            deviceId: pSettings.cloudSync?.deviceId || createRandomDeviceId(),
           },
         };
         if ((mergedSettings.reviewCapMode ?? 'ratio') === 'ratio') {
@@ -144,11 +179,14 @@ interface NavigationState {
   page: AppPage;
   toast: { id: number; message: string; tone: 'info' | 'success' | 'error' } | null;
   pendingSpeakingLaunch: PendingSpeakingLaunch | null;
+  syncStatus: 'idle' | 'syncing' | 'error';
+  syncError: string | null;
   navigate: (page: AppPage) => void;
   launchSpeakingWith: (payload: PendingSpeakingLaunch) => void;
   clearPendingSpeakingLaunch: () => void;
   showToast: (message: string, tone?: 'info' | 'success' | 'error') => void;
   clearToast: () => void;
+  setSyncState: (status: 'idle' | 'syncing' | 'error', error?: string | null) => void;
 }
 
 const VALID_PAGES = new Set<AppPage>([
@@ -184,6 +222,8 @@ export const useAppStore = create<NavigationState>((set) => ({
   page: readPageFromLocation(),
   toast: null,
   pendingSpeakingLaunch: null,
+  syncStatus: 'idle',
+  syncError: null,
   navigate: (page) => {
     if (typeof window !== 'undefined') {
       const targetPath = page === 'dashboard' ? '/' : `/${page}`;
@@ -210,4 +250,5 @@ export const useAppStore = create<NavigationState>((set) => ({
     }, 3200);
   },
   clearToast: () => set({ toast: null }),
+  setSyncState: (syncStatus, syncError = null) => set({ syncStatus, syncError }),
 }));
