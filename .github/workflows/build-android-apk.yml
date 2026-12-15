@@ -1,0 +1,97 @@
+name: Build Remory Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 21 (Capacitor 7)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies & build web bundle for Android
+        env:
+          BUILD_TARGET: android
+        run: |
+          npm install
+          npm run build
+
+      - name: Ensure capacitor.config.json & add Android project
+        run: |
+          if [ ! -f capacitor.config.json ]; then
+            printf '%s\n' '{"appId":"com.remory.app","appName":"Remory 遥记","webDir":"dist","server":{"androidScheme":"https"},"plugins":{"CapacitorHttp":{"enabled":false}}}' > capacitor.config.json
+          fi
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap add android
+
+      - name: Patch AndroidManifest permissions
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            for (const perm of [
+              "<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />",
+              "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />"
+            ]) {
+              if (!xml.includes(perm)) xml = xml.replace("</manifest>", "    " + perm + "\n</manifest>");
+            }
+            if (!xml.includes("android:usesCleartextTraffic")) {
+              xml = xml.replace("<application", "<application\n        android:usesCleartextTraffic=\"true\"");
+            }
+            fs.writeFileSync(p, xml, "utf8");
+          '
+
+      - name: Render Remory R app icons from SVG
+        shell: bash
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin || true
+          if command -v rsvg-convert >/dev/null 2>&1; then
+            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml || true
+            declare -A SIZES=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
+            for dpi in "${!SIZES[@]}"; do
+              sz="${SIZES[$dpi]}"
+              dir="android/app/src/main/res/mipmap-${dpi}"
+              mkdir -p "$dir"
+              rsvg-convert -w "$sz" -h "$sz" public/icons/icon.svg -o "${dir}/ic_launcher.png"
+              cp "${dir}/ic_launcher.png" "${dir}/ic_launcher_round.png"
+            done
+          fi
+
+      - name: Sync Capacitor assets
+        run: npx cap sync android
+
+      - name: Build Debug APK with Gradle
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare downloadable APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Remory-Android.apk
+
+      - name: Upload Remory-Android.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Remory-Android-APK
+          path: Remory-Android.apk
+          retention-days: 30
