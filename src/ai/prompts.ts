@@ -38,12 +38,15 @@ ${wordSpec}
 
 Requirements:
 1. Story genre: ${genreMeta.promptHint}
-2. Target CEFR difficulty: ${cefrLevel}. Keep the English completely natural, vivid, and enjoyable—never robotic!
-3. Write 6 to 8 sentences so every target word appears naturally at least once (inflections like past tense/plural are encouraged when grammatically natural). Give priority/weak words memorable spotlight roles.
-4. Create "blanks" covering 6 to 10 target word occurrences across the story. CRITICAL: Each blank's "answer" MUST match an EXACT substring inside the corresponding sentence's "en" text!
-5. For each sentence, provide a natural Chinese translation ("zh") and a concise Chinese grammar breakdown ("grammarNote") pointing out clauses, tense, collocations, or word forms.
-6. Create 6 "grammarDrills" testing word form ("word_form"), collocations ("collocation"), tense/voice ("tense"), or synonym nuances ("synonym") specifically anchored on these target words. Each drill must have exactly 4 distinct options and a clear Chinese explanation.
-7. Create 3 "writingPrompts" focusing on the hardest / [PRIORITY WEAK WORD] items, covering ALL 3 modes:
+2. Target CEFR difficulty: ${cefrLevel}. Keep the English completely natural, vivid, and enjoyable—like a real short article or novel excerpt, never robotic!
+3. CRITICAL COLLOCATION QUALITY: Use every target word ONLY in 100% authentic, idiomatic native-English collocations (e.g., "allocate time/resources/funds", "play a significant role" — NEVER unnatural Chinglish like "allocate a role"). If a word needs its own dedicated clause to sound completely natural, give it one.
+4. Write 6 to 8 sentences so every target word appears naturally at least once (inflections like past tense/plural are encouraged when grammatically natural). Give priority/weak words memorable spotlight roles.
+5. Create "blanks" covering 6 to 10 target word occurrences across the story. CRITICAL:
+   - Each blank's "answer" MUST match an EXACT substring inside the corresponding sentence's "en" text!
+   - Each blank's "posHint" MUST accurately reflect the grammatical part of speech the word actually plays IN THAT SPECIFIC SENTENCE (e.g., in "to balance his assumptions", posHint MUST be "v.", NEVER "n.").
+6. For each sentence, provide a natural Chinese translation ("zh") and a concise Chinese grammar breakdown ("grammarNote") pointing out clauses, tense, collocations, or word forms.
+7. Create 6 "grammarDrills" testing word form ("word_form"), collocations ("collocation"), tense/voice ("tense"), or synonym nuances ("synonym") specifically anchored on these target words. Each drill must have exactly 4 distinct options and a clear Chinese explanation.
+8. Create 3 "writingPrompts" focusing on the hardest / [PRIORITY WEAK WORD] items, covering ALL 3 modes:
    - Task 1 ("en_to_zh"): provide an authentic English sentence in "sourceEn" containing 1-2 target words, "promptZh" asking to translate it into natural Chinese, and a polished Chinese "referenceAnswer".
    - Task 2 ("zh_to_en"): a Chinese-to-English translation task with natural English "referenceAnswer".
    - Task 3 ("free_sentence"): a free English sentence-making task with natural English "referenceAnswer".

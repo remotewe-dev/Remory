@@ -383,16 +383,12 @@ export function StudyPage() {
     (rating: FsrsRating) => {
       if (!currentItem || currentItem.kind !== 'card') return;
       unlockAudioPlayback();
-      if (rating === 4) {
-        // Already mastered: commit and move straight to next word
-        void handleRateCard(4);
-        return;
-      }
-      // Show meaning / mnemonic / examples first, then confirm to advance
+      // Always reveal meaning/examples first (even for 熟悉) so you can verify
+      // you didn't confuse similar words before locking in a long FSRS interval.
       setPendingRating(rating);
       setRevealed(true);
     },
-    [currentItem, handleRateCard]
+    [currentItem]
   );
 
   const advanceCleanly = useCallback(() => {
@@ -826,31 +822,24 @@ export function StudyPage() {
             {!revealed ? (
               <div className="mt-10 space-y-3">
                 <p className="text-center text-xs text-[#86868B]">
-                  先回忆中文意思，点击下方按钮查看释义或直接跳过
+                  先回忆中文意思，点击自评并核对释义
                 </p>
                 <div className="grid grid-cols-4 gap-2">
-                  {RATING_META.map((item) => {
-                    const previewCard = ratingPreviews?.[item.rating];
-                    const nextLabel = previewCard ? formatIntervalZh(previewCard.due) : '';
-                    return (
-                      <button
-                        key={item.rating}
-                        type="button"
-                        onClick={() => handleFrontRatingClick(item.rating)}
-                        className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 transition active:scale-[0.98] ${item.style}`}
-                      >
-                        <span className="text-sm font-semibold">{item.label}</span>
-                        <span className="mt-0.5 font-mono text-[10px] opacity-70">
-                          {item.rating === 4 ? nextLabel : '看释义'}
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {RATING_META.map((item) => (
+                    <button
+                      key={item.rating}
+                      type="button"
+                      onClick={() => handleFrontRatingClick(item.rating)}
+                      className={`flex items-center justify-center rounded-xl border px-2 py-3 text-sm font-semibold transition active:scale-[0.98] ${item.style}`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
                 </div>
                 <div className="hidden justify-center sm:flex">
                   <span className="inline-flex items-center gap-1.5 text-[11px] text-[#86868B]">
                     <Keyboard className="h-3 w-3" />
-                    1–4 直接选择 · 空格翻面 · R 重听
+                    1–4 自评核对 · 空格/回车确认下一个 · R 重听
                   </span>
                 </div>
               </div>
@@ -957,57 +946,63 @@ export function StudyPage() {
 
                 {/* Bottom Action Bar after Revealing Meaning */}
                 <div className="pt-2">
-                  {pendingRating !== null ? (
-                    <div className="space-y-2.5">
-                      <div className="flex gap-2">
-                        {pendingRating === 3 ? (
-                          <>
+                  {pendingRating !== null ? (() => {
+                    const previewCard = ratingPreviews?.[pendingRating];
+                    const nextIntervalLabel = previewCard ? formatIntervalZh(previewCard.due) : '';
+                    const isPositiveSelfCheck = pendingRating === 3 || pendingRating === 4;
+                    return (
+                      <div className="space-y-2.5">
+                        <div className="flex gap-2">
+                          {isPositiveSelfCheck ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => void handleRateCard(1)}
+                                className="btn-secondary flex-1 py-3 text-xs text-[#D70015] dark:text-[#FF6961]"
+                              >
+                                记错了 · 标为不认识
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleRateCard(pendingRating)}
+                                className="btn-primary flex-[1.6] py-3 text-sm"
+                              >
+                                {pendingRating === 4 ? '确实熟悉' : '确认认识'} · 下一个
+                                {nextIntervalLabel ? `（${nextIntervalLabel}）` : ''}
+                                <ArrowRight className="h-4 w-4" />
+                              </button>
+                            </>
+                          ) : (
                             <button
                               type="button"
-                              onClick={() => void handleRateCard(1)}
-                              className="btn-secondary flex-1 py-3 text-xs text-[#D70015] dark:text-[#FF6961]"
+                              onClick={() => void handleRateCard(pendingRating)}
+                              className="btn-primary w-full py-3 text-sm"
                             >
-                              记错了 · 标为不认识
+                              {pendingRating === 1
+                                ? settings.studyMode === 'scientific'
+                                  ? '记住了，下一个（本轮需过关 2 次）'
+                                  : '记住了，下一个'
+                                : settings.studyMode === 'scientific'
+                                  ? '看清楚了，下一个（本轮需过关 1 次）'
+                                  : '看清楚了，下一个'}
+                              <ArrowRight className="h-4 w-4" />
                             </button>
+                          )}
+                        </div>
+                        {!isPositiveSelfCheck && (
+                          <div className="flex justify-center">
                             <button
                               type="button"
                               onClick={() => void handleRateCard(3)}
-                              className="btn-primary flex-[1.5] py-3 text-sm"
+                              className="text-[11px] text-[#86868B] hover:text-[#0071E3] hover:underline dark:hover:text-[#0A84FF]"
                             >
-                              确认认识 · 下一个
-                              <ArrowRight className="h-4 w-4" />
+                              点错了？其实认识，直接过
                             </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => void handleRateCard(pendingRating)}
-                            className="btn-primary w-full py-3 text-sm"
-                          >
-                            {pendingRating === 1
-                              ? settings.studyMode === 'scientific'
-                                ? '记住了，下一个（本轮需过关 2 次）'
-                                : '记住了，下一个'
-                              : settings.studyMode === 'scientific'
-                                ? '看清楚了，下一个（本轮需过关 1 次）'
-                                : '看清楚了，下一个'}
-                            <ArrowRight className="h-4 w-4" />
-                          </button>
+                          </div>
                         )}
                       </div>
-                      {pendingRating !== 3 && (
-                        <div className="flex justify-center">
-                          <button
-                            type="button"
-                            onClick={() => void handleRateCard(3)}
-                            className="text-[11px] text-[#86868B] hover:text-[#0071E3] hover:underline dark:hover:text-[#0A84FF]"
-                          >
-                            点错了？其实认识，直接过
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
+                    );
+                  })() : (
                     <div className="grid grid-cols-4 gap-2">
                       {RATING_META.map((item) => {
                         const previewCard = ratingPreviews?.[item.rating];

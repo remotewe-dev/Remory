@@ -705,15 +705,17 @@ export function SpeakingPage() {
                 </>
               )}
             </button>
-            <button
-              type="button"
-              disabled={starting}
-              onClick={() => void handleStartDemo()}
-              className="btn-secondary px-5 py-3 text-xs"
-            >
-              <Play className="h-3.5 w-3.5" />
-              零 Key 体验 Demo
-            </button>
+            {!isAiConfigured(settings.ai) && (
+              <button
+                type="button"
+                disabled={starting}
+                onClick={() => void handleStartDemo()}
+                className="btn-secondary px-5 py-3 text-xs"
+              >
+                <Play className="h-3.5 w-3.5" />
+                离线示例
+              </button>
+            )}
           </div>
         </div>
       )}

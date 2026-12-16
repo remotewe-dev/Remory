@@ -13,6 +13,8 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  Eye,
+  EyeOff,
   FileUp,
   GraduationCap,
   Layers,
@@ -41,9 +43,12 @@ import {
 import { db } from '../db/schema';
 import { playSentenceAudio, stopAllAudio } from '../engine/audio';
 import {
+  buildMiniCheckpointQuestions,
   isPhraseAnswerMatch,
   parseImportedPhraseUnits,
   scoreShadowingTranscript,
+  splitExampleWithPhraseHighlight,
+  type MiniCheckpointQuestion,
 } from '../engine/phraseUtils';
 import {
   isSpeechRecognitionSupported,
@@ -121,9 +126,21 @@ export function PhrasesPage() {
   const [dueReviews, setDueReviews] = useState<DuePhraseReviewItem[]>([]);
 
   // Active unit learn/quiz state
+  const MINI_BATCH_SIZE = 4;
   const [activeUnit, setActiveUnit] = useState<PhraseUnit | null>(null);
   const [learnIdx, setLearnIdx] = useState(0);
   const [learnFinished, setLearnFinished] = useState(false);
+  const [hideEnglishRecall, setHideEnglishRecall] = useState(false);
+  const [recallRevealed, setRecallRevealed] = useState(false);
+
+  // Duolingo-style mini checkpoint every 4 learned phrases
+  const [miniQueue, setMiniQueue] = useState<MiniCheckpointQuestion[]>([]);
+  const [miniIdx, setMiniIdx] = useState(0);
+  const [miniBatchNumber, setMiniBatchNumber] = useState(1);
+  const [miniChosenId, setMiniChosenId] = useState<string | null>(null);
+  const [miniPassedIds, setMiniPassedIds] = useState<Set<string>>(new Set());
+  const [miniTotalUnique, setMiniTotalUnique] = useState(0);
+  const miniTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
 
   // Shadowing state inside Learn mode
   const [shadowingIdx, setShadowingIdx] = useState<number | null>(null);
@@ -179,6 +196,10 @@ export function PhrasesPage() {
     setView('roadmap');
     setActiveUnit(null);
     return () => {
+      if (miniTimerRef.current !== null) {
+        globalThis.clearTimeout(miniTimerRef.current);
+        miniTimerRef.current = null;
+      }
       stopAllAudio();
       recognizerRef.current?.abort();
     };
@@ -203,12 +224,30 @@ export function PhrasesPage() {
     return { total, learned };
   }, [units, progressMap]);
 
+  const clearMiniTimer = () => {
+    if (miniTimerRef.current !== null) {
+      globalThis.clearTimeout(miniTimerRef.current);
+      miniTimerRef.current = null;
+    }
+  };
+
+  const resetMiniCheckpoint = () => {
+    clearMiniTimer();
+    setMiniQueue([]);
+    setMiniIdx(0);
+    setMiniChosenId(null);
+    setMiniPassedIds(new Set());
+    setMiniTotalUnique(0);
+  };
+
   const startLearnUnit = (unit: PhraseUnit) => {
     stopAllAudio();
     stopShadowing();
+    resetMiniCheckpoint();
     setActiveUnit(unit);
     setLearnIdx(0);
     setLearnFinished(false);
+    setRecallRevealed(false);
     setShadowResult(null);
     setShadowTranscript('');
     setView('learn');
@@ -264,12 +303,113 @@ export function PhrasesPage() {
 
     setShadowResult(null);
     setShadowTranscript('');
+    setRecallRevealed(false);
 
+    const nextPosition = learnIdx + 1;
+    const isEndOfUnit = nextPosition >= activeUnit.items.length;
+    const hitChunkBoundary =
+      activeUnit.items.length >= MINI_BATCH_SIZE &&
+      (nextPosition % MINI_BATCH_SIZE === 0 || isEndOfUnit);
+
+    if (hitChunkBoundary) {
+      const batchStart = Math.floor(learnIdx / MINI_BATCH_SIZE) * MINI_BATCH_SIZE;
+      const batchItems = activeUnit.items.slice(batchStart, nextPosition);
+      const questions = buildMiniCheckpointQuestions(batchItems, activeUnit.items);
+      if (questions.length > 0) {
+        clearMiniTimer();
+        setMiniBatchNumber(Math.floor(learnIdx / MINI_BATCH_SIZE) + 1);
+        setMiniQueue(questions);
+        setMiniIdx(0);
+        setMiniChosenId(null);
+        setMiniPassedIds(new Set());
+        setMiniTotalUnique(questions.length);
+        return;
+      }
+    }
+
+    if (isEndOfUnit) {
+      setLearnFinished(true);
+    } else {
+      setLearnIdx(nextPosition);
+    }
+  };
+
+  const finishMiniCheckpoint = () => {
+    clearMiniTimer();
+    stopAllAudio();
+    setMiniQueue([]);
+    setMiniIdx(0);
+    setMiniChosenId(null);
+    if (!activeUnit) return;
     if (learnIdx + 1 >= activeUnit.items.length) {
       setLearnFinished(true);
     } else {
       setLearnIdx((i) => i + 1);
+      setRecallRevealed(false);
     }
+  };
+
+  const advanceMiniQuestion = (nextQueueLen?: number) => {
+    clearMiniTimer();
+    setMiniChosenId(null);
+    const totalLen = nextQueueLen ?? miniQueue.length;
+    if (miniIdx + 1 >= totalLen) {
+      finishMiniCheckpoint();
+    } else {
+      setMiniIdx((i) => i + 1);
+    }
+  };
+
+  const handleSelectMiniOption = (opt: { id: string; label: string; isCorrect: boolean }) => {
+    const q = miniQueue[miniIdx];
+    if (!q || miniChosenId !== null) return;
+    setMiniChosenId(opt.id);
+
+    void playSentenceAudio({
+      text: q.item.phrase,
+      accent: settings.accent,
+      rate: settings.speechRate,
+      cloudTts: settings.cloudTts,
+    });
+
+    if (opt.isCorrect) {
+      setMiniPassedIds((prev) => new Set(prev).add(q.item.id));
+      const len = miniQueue.length;
+      clearMiniTimer();
+      miniTimerRef.current = globalThis.setTimeout(() => {
+        advanceMiniQuestion(len);
+      }, 650);
+    } else {
+      // Queue at most ONE retry at the tail of this 4-item checkpoint
+      setMiniQueue((prev) => {
+        const alreadyAhead = prev
+          .slice(miniIdx + 1)
+          .some((item) => item.item.id === q.item.id);
+        if (alreadyAhead) return prev;
+        return [...prev, { ...q, uid: `${q.uid}-retry-${Date.now()}` }];
+      });
+    }
+  };
+
+  const handleMiniUnknown = () => {
+    const q = miniQueue[miniIdx];
+    if (!q || miniChosenId !== null) return;
+    setMiniChosenId('__unknown__');
+
+    void playSentenceAudio({
+      text: q.item.phrase,
+      accent: settings.accent,
+      rate: settings.speechRate,
+      cloudTts: settings.cloudTts,
+    });
+
+    setMiniQueue((prev) => {
+      const alreadyAhead = prev
+        .slice(miniIdx + 1)
+        .some((item) => item.item.id === q.item.id);
+      if (alreadyAhead) return prev;
+      return [...prev, { ...q, uid: `${q.uid}-retry-${Date.now()}` }];
+    });
   };
 
   const handleToggleShadowing = (exampleIdx: number, referenceEn: string) => {
@@ -508,6 +648,7 @@ export function PhrasesPage() {
             onClick={() => {
               stopAllAudio();
               stopShadowing();
+              resetMiniCheckpoint();
               setView('roadmap');
             }}
             className="inline-flex items-center gap-1.5 rounded-full bg-black/[0.05] px-3 py-1.5 text-xs font-medium text-[#1D1D1F] transition hover:bg-black/[0.09] dark:bg-white/[0.09] dark:text-[#F5F5F7]"
@@ -539,7 +680,7 @@ export function PhrasesPage() {
               Unit {activeUnit.unitNumber} 精学完成
             </h2>
             <p className="mt-1.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
-              这 {activeUnit.items.length} 条短语已加入 FSRS 记忆曲线。趁热打铁做个微测，或直接去语音对练说出来！
+              这 {activeUnit.items.length} 条短语已加入 FSRS 记忆曲线。趁热打铁做个整单元微测，或直接去语音对练说出来！
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2.5">
               <button
@@ -548,7 +689,7 @@ export function PhrasesPage() {
                 className="btn-primary"
               >
                 <Check className="h-4 w-4" />
-                立刻过关微测
+                整单元过关微测
               </button>
               <button
                 type="button"
@@ -570,13 +711,171 @@ export function PhrasesPage() {
               )}
             </div>
           </div>
-        ) : currentItem ? (
+        ) : miniQueue.length > 0 && miniQueue[miniIdx] ? (() => {
+          const q = miniQueue[miniIdx];
+          const chosenOpt = q.options.find((o) => o.id === miniChosenId);
+          const isRight = Boolean(chosenOpt?.isCorrect);
+          const isWrongOrUnknown = miniChosenId !== null && !isRight;
+          return (
+            <div key={q.uid} className="surface-card animate-fade-up space-y-5 p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#0071E3]/[0.09] px-3 py-1 text-[11px] font-semibold text-[#0071E3] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]">
+                  <span>阶段巩固 · 第 {miniBatchNumber} 组</span>
+                  <span className="inline-flex items-center gap-1">
+                    {Array.from({ length: miniTotalUnique }).map((_, dIdx) => (
+                      <span
+                        key={dIdx}
+                        className={`h-2 w-2 rounded-full transition-colors ${
+                          dIdx < miniPassedIds.size
+                            ? 'bg-[#34C759] dark:bg-[#30D158]'
+                            : 'bg-[#0071E3]/25 dark:bg-[#409CFF]/30'
+                        }`}
+                      />
+                    ))}
+                  </span>
+                  <span className="font-mono text-[10.5px] tabular-nums">
+                    {miniPassedIds.size}/{miniTotalUnique}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={finishMiniCheckpoint}
+                  className="text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+                >
+                  跳过本组小测 →
+                </button>
+              </div>
+
+              <div className="text-center">
+                <div className="text-[11px] font-medium text-[#86868B]">
+                  {q.kind === 'particle_cloze'
+                    ? '补全例句中空缺的介词 / 搭配词'
+                    : '选出与中文意思对应的英文短语'}
+                </div>
+                <h3
+                  className={`mt-3 font-semibold tracking-tight text-[#1D1D1F] dark:text-white ${
+                    q.kind === 'particle_cloze'
+                      ? 'font-serif text-lg leading-relaxed sm:text-xl'
+                      : 'text-xl sm:text-2xl'
+                  }`}
+                >
+                  {q.promptMain}
+                </h3>
+                {q.promptSub && (
+                  <p className="mt-2 text-xs leading-relaxed text-[#6E6E73] dark:text-[#98989D]">
+                    {q.promptSub}
+                  </p>
+                )}
+              </div>
+
+              <div
+                className={
+                  q.kind === 'particle_cloze' ? 'grid grid-cols-2 gap-2.5' : 'space-y-2'
+                }
+              >
+                {q.options.map((opt) => {
+                  const selected = miniChosenId === opt.id;
+                  let cls =
+                    'border-black/[0.08] bg-white hover:border-[#0071E3]/50 dark:border-white/[0.1] dark:bg-[#1C1C1E] dark:hover:border-[#0A84FF]/60';
+                  if (miniChosenId !== null) {
+                    if (opt.isCorrect) {
+                      cls =
+                        'border-[#34C759] bg-[#34C759]/10 text-[#1E7E34] dark:border-[#30D158] dark:bg-[#30D158]/20 dark:text-[#30D158]';
+                    } else if (selected) {
+                      cls =
+                        'border-[#FF3B30] bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A] dark:bg-[#FF453A]/20 dark:text-[#FF6961]';
+                    }
+                  }
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelectMiniOption(opt)}
+                      className={`w-full rounded-xl border px-4 py-3 font-medium transition ${
+                        q.kind === 'particle_cloze'
+                          ? 'text-center font-mono text-base'
+                          : 'text-left text-sm'
+                      } ${cls}`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {miniChosenId === null && (
+                <button
+                  type="button"
+                  onClick={handleMiniUnknown}
+                  className="w-full rounded-xl border border-dashed border-black/[0.12] bg-black/[0.02] py-2.5 text-center text-xs font-medium text-[#86868B] transition hover:border-[#FF3B30]/40 hover:text-[#D70015] dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-[#98989D] dark:hover:text-[#FF6961]"
+                >
+                  不认识 · 查看正确搭配
+                </button>
+              )}
+
+              {isRight && (
+                <div className="rounded-xl bg-[#34C759]/10 px-4 py-2.5 text-center text-xs font-semibold text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]">
+                  答对了 · {q.answerDisplay}
+                </div>
+              )}
+
+              {isWrongOrUnknown && (
+                <div className="space-y-3 rounded-xl bg-[#FF3B30]/[0.07] p-4 text-xs dark:bg-[#FF453A]/15">
+                  <div className="font-semibold text-[#D70015] dark:text-[#FF6961]">
+                    正确答案：{q.answerDisplay}
+                  </div>
+                  {q.item.examples[0] && (
+                    <div className="rounded-lg bg-white/85 p-2.5 text-[#1D1D1F] dark:bg-[#1C1C1E]/85 dark:text-[#F5F5F7]">
+                      <div className="font-serif text-[13px]">{q.item.examples[0].en}</div>
+                      {q.item.examples[0].zh && (
+                        <div className="mt-0.5 text-[11px] text-[#86868B]">
+                          {q.item.examples[0].zh}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-2 text-[#D70015] dark:text-[#FF6961]">
+                    <span>已排到本组最后再考一次，帮你彻底记住。</span>
+                    <button
+                      type="button"
+                      onClick={() => advanceMiniQuestion()}
+                      className="btn-primary px-4 py-1.5 text-xs"
+                    >
+                      记住了，继续 →
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })() : currentItem ? (
           <div className="surface-card animate-fade-up space-y-5 p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="rounded-lg bg-[#F2F2F7] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#6E6E73] dark:bg-[#2C2C2E] dark:text-[#98989D]">
                 {currentItem.cefrLevel} · {track === 'daily' ? '日常口语' : '考试搭配'}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !hideEnglishRecall;
+                    setHideEnglishRecall(next);
+                    setRecallRevealed(false);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition ${
+                    hideEnglishRecall
+                      ? 'bg-[#0071E3] text-white dark:bg-[#0A84FF]'
+                      : 'border border-black/[0.08] bg-white text-[#6E6E73] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#98989D] dark:hover:text-white'
+                  }`}
+                  title="遮住英文短语，先看中文回想或开口说，再点击揭晓核对"
+                >
+                  {hideEnglishRecall ? (
+                    <EyeOff className="h-3.5 w-3.5" />
+                  ) : (
+                    <Eye className="h-3.5 w-3.5" />
+                  )}
+                  遮英文自测
+                </button>
                 <button
                   type="button"
                   onClick={() =>
@@ -611,15 +910,36 @@ export function PhrasesPage() {
             </div>
 
             <div>
-              <h2 className="font-display text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-3xl">
-                {currentItem.phrase}
-              </h2>
-              <div className="mt-2.5 inline-flex items-center rounded-xl bg-[#0071E3]/[0.07] px-3 py-1.5 font-mono text-xs font-semibold text-[#0071E3] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]">
-                用法骨架：{currentItem.pattern}
-              </div>
-              <p className="mt-3 text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
-                {currentItem.zh}
-              </p>
+              {hideEnglishRecall && !recallRevealed ? (
+                <button
+                  type="button"
+                  onClick={() => setRecallRevealed(true)}
+                  className="group w-full rounded-2xl border border-dashed border-[#0071E3]/35 bg-[#0071E3]/[0.04] px-5 py-5 text-left transition hover:border-[#0071E3] hover:bg-[#0071E3]/[0.08] dark:border-[#0A84FF]/40 dark:bg-[#0A84FF]/10"
+                >
+                  <div className="text-[11px] font-medium text-[#0071E3] dark:text-[#409CFF]">
+                    主动回忆模式 · 先看中文试着说出英文短语
+                  </div>
+                  <p className="mt-1.5 text-xl font-bold text-[#1D1D1F] dark:text-white">
+                    {currentItem.zh}
+                  </p>
+                  <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#0071E3] shadow-sm dark:bg-[#1C1C1E] dark:text-[#409CFF]">
+                    <Eye className="h-3.5 w-3.5" />
+                    点击揭晓英文短语与用法骨架
+                  </div>
+                </button>
+              ) : (
+                <>
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-3xl">
+                    {currentItem.phrase}
+                  </h2>
+                  <div className="mt-2.5 inline-flex items-center rounded-xl bg-[#0071E3]/[0.07] px-3 py-1.5 font-mono text-xs font-semibold text-[#0071E3] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]">
+                    用法骨架：{currentItem.pattern}
+                  </div>
+                  <p className="mt-3 text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    {currentItem.zh}
+                  </p>
+                </>
+              )}
             </div>
 
             {currentItem.usageTip && (
@@ -632,12 +952,14 @@ export function PhrasesPage() {
             {currentItem.examples.length > 0 && (
               <div className="space-y-3 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
-                  真实场景例句（点击任意单词可即点即译）
+                  真实场景例句（蓝色高亮短语变形 · 点击任意词可查词）
                 </div>
                 {currentItem.examples.map((ex, idx) => {
                   const isRecordingThis = shadowingIdx === idx;
                   const matchInfo =
                     shadowResult?.exampleIdx === idx ? shadowResult : null;
+                  const segments = splitExampleWithPhraseHighlight(ex.en, currentItem.phrase);
+                  const isMaskedNow = hideEnglishRecall && !recallRevealed;
                   return (
                     <div
                       key={idx}
@@ -645,7 +967,30 @@ export function PhrasesPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <p className="font-serif text-[15.5px] leading-relaxed text-[#1D1D1F] dark:text-[#F5F5F7]">
-                          <ClickableText text={ex.en} contextSentence={ex.en} />
+                          {segments.map((seg, sIdx) =>
+                            seg.highlight ? (
+                              isMaskedNow ? (
+                                <button
+                                  key={sIdx}
+                                  type="button"
+                                  onClick={() => setRecallRevealed(true)}
+                                  className="mx-0.5 inline-block rounded-md bg-[#0071E3]/15 px-2 py-0.5 font-mono text-xs font-semibold text-[#0071E3] transition hover:bg-[#0071E3]/25 dark:bg-[#0A84FF]/25 dark:text-[#64D2FF]"
+                                  title="点击揭晓短语"
+                                >
+                                  ______
+                                </button>
+                              ) : (
+                                <span
+                                  key={sIdx}
+                                  className="rounded-md bg-[#0071E3]/[0.11] px-1 py-0.5 font-semibold text-[#0071E3] dark:bg-[#0A84FF]/20 dark:text-[#64D2FF]"
+                                >
+                                  <ClickableText text={seg.text} contextSentence={ex.en} />
+                                </span>
+                              )
+                            ) : (
+                              <ClickableText key={sIdx} text={seg.text} contextSentence={ex.en} />
+                            )
+                          )}
                         </p>
                         <div className="flex shrink-0 items-center gap-1.5">
                           <button
@@ -738,6 +1083,7 @@ export function PhrasesPage() {
                   stopAllAudio();
                   stopShadowing();
                   setShadowResult(null);
+                  setRecallRevealed(false);
                   setLearnIdx((i) => Math.max(0, i - 1));
                 }}
                 className="btn-secondary px-4 py-2 text-xs disabled:opacity-40"
@@ -757,7 +1103,13 @@ export function PhrasesPage() {
                   onClick={() => void handleLearnRateAndNext(3)}
                   className="btn-primary px-5 py-2 text-xs"
                 >
-                  {learnIdx + 1 >= activeUnit.items.length ? '学完本单元' : '记住了 · 下一条'}
+                  {activeUnit.items.length >= MINI_BATCH_SIZE &&
+                  ((learnIdx + 1) % MINI_BATCH_SIZE === 0 ||
+                    learnIdx + 1 === activeUnit.items.length)
+                    ? '进入本组小测'
+                    : learnIdx + 1 >= activeUnit.items.length
+                      ? '学完本单元'
+                      : '记住了 · 下一条'}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>

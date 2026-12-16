@@ -4,15 +4,14 @@ import {
   ArrowRight,
   BookOpen,
   Check,
+  ChevronDown,
   ChevronRight,
-  CloudDownload,
   Feather,
   Headphones,
   Keyboard,
-  Layers,
-  MessageSquare,
   Minus,
   Plus,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { Heatmap } from '../components/Heatmap';
 import { db } from '../db/schema';
@@ -25,10 +24,17 @@ import { calculateStreak, getLocalDateKey } from '../utils/date';
 
 const WEEKDAYS_ZH = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
+const MIX_MODE_LABELS: Record<StudyMixMode, string> = {
+  mixed: '混合穿插',
+  new_first: '先新词后复习',
+  review_first: '先复习后新词',
+};
+
 export function DashboardPage() {
   const { settings, updateSettings } = useSettingsStore();
   const { navigate } = useAppStore();
   const [seeding, setSeeding] = useState(false);
+  const [showPlanDrawer, setShowPlanDrawer] = useState(false);
   const [newWordsInput, setNewWordsInput] = useState(String(settings.dailyNewWords));
 
   useEffect(() => {
@@ -125,6 +131,17 @@ export function DashboardPage() {
   const totalBook = Math.max(1, bookWords.length);
   const studyMixMode: StudyMixMode = settings.studyMixMode ?? 'mixed';
 
+  const remainingReview = stats.plan.dueReviews.length;
+  const remainingNew = settings.reviewOnlyMode ? 0 : stats.plan.newWords.length;
+  const totalTodayDone = revDoneToday + newDoneToday;
+  const totalTodayPlanned = totalTodayDone + remainingReview + remainingNew;
+  const todayProgressPct =
+    totalTodayPlanned > 0 ? Math.min(100, Math.round((totalTodayDone / totalTodayPlanned) * 100)) : 100;
+  const isTodayCompleted = remainingReview === 0 && remainingNew === 0 && totalTodayDone > 0;
+
+  const bookStudiedCount = stats.buckets.mastered + stats.buckets.familiar + stats.buckets.learning;
+  const bookStudiedPct = Math.round((bookStudiedCount / totalBook) * 100);
+
   const savedSession = useMemo(
     () =>
       getSavedStudySessionSummary({
@@ -145,14 +162,14 @@ export function DashboardPage() {
   );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      {/* Apple Today Header */}
+    <div className="mx-auto max-w-4xl space-y-5">
+      {/* Minimal Apple Today Header */}
       <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-[#86868B]">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[#86868B]">
             {dateHeader}
           </div>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-[34px]">
+          <h1 className="mt-0.5 text-[28px] font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-[32px]">
             今日总览
           </h1>
         </div>
@@ -163,370 +180,383 @@ export function DashboardPage() {
           className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-[#1D1D1F] shadow-card transition hover:bg-black/[0.03] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:hover:bg-[#2C2C2E]"
         >
           <BookOpen className="h-3.5 w-3.5 text-[#0071E3] dark:text-[#0A84FF]" strokeWidth={1.8} />
-          <span>{activeBook?.name ?? '加载中…'}</span>
+          <span className="max-w-[180px] truncate">{activeBook?.name ?? '加载中…'}</span>
+          {activeBook && activeBook.totalWords <= 100 && (
+            <span className="rounded-full bg-[#0071E3]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#0071E3] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]">
+              体验包
+            </span>
+          )}
           <ChevronRight className="h-3.5 w-3.5 text-[#86868B]" />
         </button>
       </div>
 
-      {/* Main Mission Card */}
+      {/* Block 1: Focused Hero Mission Card */}
       <section className="surface-card overflow-hidden">
-        <div className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="max-w-xl space-y-2">
-              <div className="text-xs font-semibold text-[#0071E3] dark:text-[#0A84FF]">
-                FSRS 记忆调度
-              </div>
-              <h2 className="text-2xl font-semibold tracking-tight text-[#1D1D1F] dark:text-white">
-                待复习 {stats.plan.dueReviews.length} 词
-                {!settings.reviewOnlyMode && `，新词 ${stats.plan.newWords.length} 词`}
-              </h2>
-              <p className="text-[14px] leading-relaxed text-[#6E6E73] dark:text-[#98989D]">
-                按遗忘曲线自动安排今日计划，背完可进入语境短文或拼写特训进一步巩固长期记忆。
-              </p>
+        <div className="p-6 sm:p-7">
+          {/* Top Subtle Status & Collapsible Plan Settings Toggle */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#86868B]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/[0.04] px-2.5 py-1 font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]">
+                {settings.reviewOnlyMode ? '仅复习模式' : MIX_MODE_LABELS[studyMixMode]}
+              </span>
+              {activeBook && activeBook.totalWords <= 100 && (
+                <button
+                  type="button"
+                  onClick={() => navigate('wordbooks')}
+                  className="text-[11px] font-medium text-[#0071E3] hover:underline dark:text-[#0A84FF]"
+                >
+                  下载完整四六级 / 雅思词书 →
+                </button>
+              )}
             </div>
 
-            {/* Apple Inset Target Stepper */}
-            <div className="surface-subtle px-4 py-3.5">
-              <div className="text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D]">
-                每日新词数
-              </div>
-              <div className="mt-2 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateSettings({ dailyNewWords: Math.max(1, settings.dailyNewWords - 5) })
-                  }
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.04] dark:bg-[#3A3A3C] dark:text-white"
-                  title="减少 5 词"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={newWordsInput}
-                  onChange={(e) => {
-                    const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 3);
-                    setNewWordsInput(digits);
-                    const n = Number.parseInt(digits, 10);
-                    if (Number.isFinite(n) && n >= 1 && n <= 300) {
-                      updateSettings({ dailyNewWords: n });
-                    }
-                  }}
-                  onBlur={() => {
-                    const n = Number.parseInt(newWordsInput, 10);
-                    if (!Number.isFinite(n) || n < 1) {
-                      setNewWordsInput(String(settings.dailyNewWords));
-                    } else {
-                      const clamped = Math.max(1, Math.min(300, n));
-                      setNewWordsInput(String(clamped));
-                      updateSettings({ dailyNewWords: clamped });
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') e.currentTarget.blur();
-                  }}
-                  aria-label="自定义每日新词数"
-                  className="w-14 rounded-lg bg-white/80 py-0.5 text-center font-display text-xl font-semibold tabular-nums text-[#1D1D1F] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30 dark:bg-[#1C1C1E]/80 dark:text-white"
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateSettings({ dailyNewWords: Math.min(300, settings.dailyNewWords + 5) })
-                  }
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.04] dark:bg-[#3A3A3C] dark:text-white"
-                  title="增加 5 词"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              </div>
-              <div className="mt-1.5 text-[10.5px] text-[#86868B]">
-                {(settings.reviewCapMode ?? 'ratio') === 'ratio'
-                  ? `配比复习上限 ${settings.dailyReviewCap} 词（1:${settings.reviewToNewRatio ?? 5}）`
-                  : `自定义复习上限 ${settings.dailyReviewCap} 词`}
-              </div>
-              <label className="mt-2.5 flex cursor-pointer items-center gap-1.5 text-[11px] text-[#6E6E73] dark:text-[#98989D]">
-                <input
-                  type="checkbox"
-                  checked={settings.reviewOnlyMode}
-                  onChange={(e) => updateSettings({ reviewOnlyMode: e.target.checked })}
-                  className="rounded border-black/20 accent-[#0071E3] dark:accent-[#0A84FF]"
-                />
-                仅复习不学新词
-              </label>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowPlanDrawer((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                showPlanDrawer
+                  ? 'bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]'
+                  : 'bg-black/[0.04] text-[#6E6E73] hover:bg-black/[0.08] hover:text-[#1D1D1F] dark:bg-white/[0.08] dark:text-[#98989D] dark:hover:text-white'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
+              计划设置
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  showPlanDrawer ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
           </div>
 
-          {/* Study Order Selector before starting */}
-          {!settings.reviewOnlyMode && (
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <span className="text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">
-                每日顺序
-              </span>
-              <div className="apple-segment inline-grid grid-cols-3">
-                {(
-                  [
-                    { id: 'mixed', label: '新词复习混合' },
-                    { id: 'new_first', label: '先新词后复习' },
-                    { id: 'review_first', label: '先复习后新词' },
-                  ] as Array<{ id: StudyMixMode; label: string }>
-                ).map((opt) => (
+          {/* Collapsible Plan Settings Drawer (Cleanly hidden by default) */}
+          {showPlanDrawer && (
+            <div className="animate-fade-up mt-4 space-y-3.5 rounded-2xl bg-[#F5F5F7]/90 p-4 dark:bg-[#2C2C2E]/70">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-semibold text-[#1D1D1F] dark:text-white">
+                    每日新词目标
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-[#86868B]">
+                    {(settings.reviewCapMode ?? 'ratio') === 'ratio'
+                      ? `复习上限自动配比 ${settings.dailyReviewCap} 词（1:${settings.reviewToNewRatio ?? 5}）`
+                      : `自定义复习上限 ${settings.dailyReviewCap} 词`}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5">
                   <button
-                    key={opt.id}
                     type="button"
-                    onClick={() => updateSettings({ studyMixMode: opt.id })}
-                    className={
-                      studyMixMode === opt.id
-                        ? 'apple-segment-item-active px-3 py-1'
-                        : 'apple-segment-item px-3 py-1'
+                    onClick={() =>
+                      updateSettings({ dailyNewWords: Math.max(1, settings.dailyNewWords - 5) })
                     }
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.04] dark:bg-[#3A3A3C] dark:text-white"
+                    title="减少 5 词"
                   >
-                    {opt.label}
+                    <Minus className="h-3.5 w-3.5" />
                   </button>
-                ))}
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={newWordsInput}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 3);
+                      setNewWordsInput(digits);
+                      const n = Number.parseInt(digits, 10);
+                      if (Number.isFinite(n) && n >= 1 && n <= 300) {
+                        updateSettings({ dailyNewWords: n });
+                      }
+                    }}
+                    onBlur={() => {
+                      const n = Number.parseInt(newWordsInput, 10);
+                      if (!Number.isFinite(n) || n < 1) {
+                        setNewWordsInput(String(settings.dailyNewWords));
+                      } else {
+                        const clamped = Math.max(1, Math.min(300, n));
+                        setNewWordsInput(String(clamped));
+                        updateSettings({ dailyNewWords: clamped });
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.currentTarget.blur();
+                    }}
+                    aria-label="自定义每日新词数"
+                    className="w-14 rounded-lg bg-white py-1 text-center font-display text-base font-semibold tabular-nums text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30 dark:bg-[#1C1C1E] dark:text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSettings({ dailyNewWords: Math.min(300, settings.dailyNewWords + 5) })
+                    }
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.04] dark:bg-[#3A3A3C] dark:text-white"
+                    title="增加 5 词"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {!settings.reviewOnlyMode && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+                  <span className="text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">
+                    每日学习顺序
+                  </span>
+                  <div className="apple-segment inline-grid grid-cols-3">
+                    {(
+                      [
+                        { id: 'mixed', label: '混合穿插' },
+                        { id: 'new_first', label: '先新词后复习' },
+                        { id: 'review_first', label: '先复习后新词' },
+                      ] as Array<{ id: StudyMixMode; label: string }>
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => updateSettings({ studyMixMode: opt.id })}
+                        className={
+                          studyMixMode === opt.id
+                            ? 'apple-segment-item-active px-2.5 py-1'
+                            : 'apple-segment-item px-2.5 py-1'
+                        }
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3 text-xs dark:border-white/[0.08]">
+                <label className="flex cursor-pointer items-center gap-2 text-[#6E6E73] dark:text-[#98989D]">
+                  <input
+                    type="checkbox"
+                    checked={settings.reviewOnlyMode}
+                    onChange={(e) => updateSettings({ reviewOnlyMode: e.target.checked })}
+                    className="rounded border-black/20 accent-[#0071E3] dark:accent-[#0A84FF]"
+                  />
+                  轻松模式：仅复习不学新词
+                </label>
+                <button
+                  type="button"
+                  onClick={() => navigate('settings')}
+                  className="text-[11px] font-medium text-[#0071E3] hover:underline dark:text-[#0A84FF]"
+                >
+                  自定义复习配比 →
+                </button>
               </div>
             </div>
           )}
 
-          {/* Apple Pill Action Row */}
-          <div className="mt-5 flex flex-wrap gap-2.5">
+          {/* Hero Two-Column Numbers */}
+          <div className="mt-6 grid grid-cols-2 items-center divide-x divide-black/[0.06] dark:divide-white/[0.08]">
+            <div className="pr-4 text-center sm:pr-6">
+              <div className="text-xs font-medium text-[#86868B]">待复习</div>
+              <div className="mt-1.5 font-display text-4xl font-bold tracking-tight tabular-nums text-[#1D1D1F] dark:text-white sm:text-[44px]">
+                {remainingReview}
+              </div>
+              <div className="mt-1 text-[11px] text-[#86868B]">
+                已复习 {revDoneToday}
+                {stats.plan.cappedDueCount > 0 ? ` · 暂缓 ${stats.plan.cappedDueCount}` : ''}
+              </div>
+            </div>
+
+            <div className="pl-4 text-center sm:pl-6">
+              <div className="text-xs font-medium text-[#86868B]">今日新词</div>
+              <div className="mt-1.5 font-display text-4xl font-bold tracking-tight tabular-nums text-[#1D1D1F] dark:text-white sm:text-[44px]">
+                {remainingNew}
+              </div>
+              <div className="mt-1 text-[11px] text-[#86868B]">
+                已学 {newDoneToday} / {settings.reviewOnlyMode ? 0 : settings.dailyNewWords}
+              </div>
+            </div>
+          </div>
+
+          {/* Slim Today Completion Progress Bar */}
+          <div className="mx-auto mt-6 max-w-md space-y-1.5">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  isTodayCompleted
+                    ? 'bg-[#34C759] dark:bg-[#30D158]'
+                    : 'bg-[#0071E3] dark:bg-[#0A84FF]'
+                }`}
+                style={{ width: `${Math.max(totalTodayDone > 0 ? 4 : 0, todayProgressPct)}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-[#86868B]">
+              <span>
+                {isTodayCompleted ? '今日背词目标已完成' : `今日进度 ${totalTodayDone} / ${totalTodayPlanned} 词`}
+              </span>
+              <span className="font-mono tabular-nums">{todayProgressPct}%</span>
+            </div>
+          </div>
+
+          {/* Single Focused Primary CTA */}
+          <div className="mt-6 flex justify-center">
             <button
               type="button"
               disabled={seeding}
               onClick={() => navigate('study')}
-              className="btn-primary px-6"
+              className="btn-primary w-full max-w-sm py-3 text-[15px]"
             >
               {savedSession
                 ? `继续今日背词（${savedSession.currentIndex}/${savedSession.total}）`
-                : '开始今日背词'}
-              <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
-            </button>
-            <button type="button" onClick={() => navigate('phrases')} className="btn-secondary">
-              <Layers className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
-              短语课程
-            </button>
-            <button type="button" onClick={() => navigate('speaking')} className="btn-secondary">
-              <MessageSquare className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
-              语音对练
-            </button>
-            <button type="button" onClick={() => navigate('context')} className="btn-secondary">
-              <Feather className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
-              语境短文
-            </button>
-            <button type="button" onClick={() => navigate('spelling')} className="btn-secondary">
-              <Keyboard className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
-              拼写特训
-            </button>
-            <button type="button" onClick={() => navigate('autoplay')} className="btn-secondary">
-              <Headphones className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
-              磨耳朵
+                : isTodayCompleted
+                  ? '今日已完成 · 再加练一轮'
+                  : '开始今日背词'}
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
             </button>
           </div>
         </div>
 
-        {/* Hairline 3-Step Summary Footer */}
-        <div className="grid grid-cols-1 divide-y divide-black/[0.06] border-t border-black/[0.06] dark:divide-white/[0.08] dark:border-white/[0.08] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="flex items-center justify-between px-6 py-4">
-            <div>
-              <div className="text-[11px] font-medium text-[#86868B]">到期复习</div>
-              <div className="mt-0.5 font-display text-base font-semibold tabular-nums">
-                {revDoneToday}
-                <span className="ml-1 text-xs font-normal text-[#86868B]">
-                  / 待复习 {stats.plan.dueReviews.length}
-                </span>
-              </div>
-              {stats.plan.cappedDueCount > 0 && (
-                <div className="text-[11px] text-[#86868B]">
-                  暂缓 {stats.plan.cappedDueCount} 词
-                </div>
-              )}
-            </div>
-            <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                stats.plan.dueReviews.length === 0
-                  ? 'bg-[#34C759]/15 text-[#28A745] dark:bg-[#30D158]/20 dark:text-[#30D158]'
-                  : 'bg-black/[0.04] text-transparent dark:bg-white/[0.06]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between px-6 py-4">
-            <div>
-              <div className="text-[11px] font-medium text-[#86868B]">今日新词</div>
-              <div className="mt-0.5 font-display text-base font-semibold tabular-nums">
-                {newDoneToday}
-                <span className="ml-1 text-xs font-normal text-[#86868B]">
-                  / 目标 {settings.reviewOnlyMode ? 0 : settings.dailyNewWords}
-                </span>
-              </div>
-            </div>
-            <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                newDoneToday >= settings.dailyNewWords || settings.reviewOnlyMode
-                  ? 'bg-[#34C759]/15 text-[#28A745] dark:bg-[#30D158]/20 dark:text-[#30D158]'
-                  : 'bg-black/[0.04] text-transparent dark:bg-white/[0.06]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-            </span>
-          </div>
-
+        {/* Quiet 3-Item Quick Practice Footer */}
+        <div className="grid grid-cols-3 divide-x divide-black/[0.06] border-t border-black/[0.06] dark:divide-white/[0.08] dark:border-white/[0.08]">
           <button
             type="button"
             onClick={() => navigate('context')}
-            className="flex items-center justify-between px-6 py-4 text-left transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+            className="flex flex-col items-center justify-center gap-1 px-2 py-3.5 text-center transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03] sm:flex-row sm:gap-2"
           >
-            <div>
-              <div className="text-[11px] font-medium text-[#86868B]">语境巩固</div>
-              <div className="mt-0.5 text-sm font-semibold">
-                {contextDoneToday ? (
-                  <span className="text-[#28A745] dark:text-[#30D158]">已完成</span>
-                ) : (
-                  <span className="text-[#0071E3] dark:text-[#0A84FF]">前往练习</span>
-                )}
-              </div>
-            </div>
-            <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full ${
+            <Feather
+              className={`h-4 w-4 ${
                 contextDoneToday
-                  ? 'bg-[#34C759]/15 text-[#28A745] dark:bg-[#30D158]/20 dark:text-[#30D158]'
-                  : 'bg-black/[0.04] text-transparent dark:bg-white/[0.06]'
+                  ? 'text-[#34C759] dark:text-[#30D158]'
+                  : 'text-[#0071E3] dark:text-[#0A84FF]'
               }`}
-            >
-              <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+              strokeWidth={1.75}
+            />
+            <span className="text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+              语境短文
+            </span>
+            {contextDoneToday && (
+              <Check className="hidden h-3.5 w-3.5 text-[#34C759] dark:text-[#30D158] sm:inline" strokeWidth={2.5} />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('spelling')}
+            className="flex flex-col items-center justify-center gap-1 px-2 py-3.5 text-center transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03] sm:flex-row sm:gap-2"
+          >
+            <Keyboard className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
+            <span className="text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+              拼写特训
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('autoplay')}
+            className="flex flex-col items-center justify-center gap-1 px-2 py-3.5 text-center transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03] sm:flex-row sm:gap-2"
+          >
+            <Headphones className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
+            <span className="text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+              磨耳朵
             </span>
           </button>
         </div>
       </section>
 
-      {/* Subtle Full-Wordbook Download Hint */}
-      {activeBook && activeBook.totalWords <= 100 && (
-        <div className="surface-card flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-xs">
-          <div className="flex items-center gap-2.5 text-[#6E6E73] dark:text-[#98989D]">
-            <CloudDownload className="h-4 w-4 shrink-0 text-[#0071E3] dark:text-[#0A84FF]" strokeWidth={1.8} />
-            <span>
-              当前为 {activeBook.totalWords} 词精编体验包，可在词库书架免费下载四级、六级、考研、雅思、托福等完整考纲词库。
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('wordbooks')}
-            className="shrink-0 font-medium text-[#0071E3] hover:underline dark:text-[#0A84FF]"
-          >
-            浏览词书
-          </button>
-        </div>
-      )}
-
-      {/* Apple Health Style Metric Grid */}
-      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-        <div className="surface-card p-5">
-          <div className="text-xs font-medium text-[#86868B]">连续打卡</div>
-          <div className="mt-2 font-display text-[28px] font-semibold leading-none tabular-nums">
+      {/* Block 2: Unified Compact 4-Metric Bar */}
+      <section className="surface-card grid grid-cols-2 overflow-hidden sm:grid-cols-4 sm:divide-x sm:divide-black/[0.06] dark:sm:divide-white/[0.08]">
+        <div className="px-5 py-4">
+          <div className="text-[11px] font-medium text-[#86868B]">连续打卡</div>
+          <div className="mt-1 font-display text-[22px] font-semibold leading-none tabular-nums">
             {stats.streak}
-            <span className="ml-1 text-xs font-normal text-[#86868B]">天</span>
+            <span className="ml-1 text-[11px] font-normal text-[#86868B]">天</span>
           </div>
         </div>
-        <div className="surface-card p-5">
-          <div className="text-xs font-medium text-[#86868B]">累计接触</div>
-          <div className="mt-2 font-display text-[28px] font-semibold leading-none tabular-nums">
+        <div className="border-l border-black/[0.06] px-5 py-4 dark:border-white/[0.08] sm:border-l-0">
+          <div className="text-[11px] font-medium text-[#86868B]">累计接触</div>
+          <div className="mt-1 font-display text-[22px] font-semibold leading-none tabular-nums">
             {stats.totalKnown}
-            <span className="ml-1 text-xs font-normal text-[#86868B]">词</span>
+            <span className="ml-1 text-[11px] font-normal text-[#86868B]">词</span>
           </div>
         </div>
         <button
           type="button"
           onClick={() => navigate('wordbooks')}
-          className="surface-card p-5 text-left transition hover:scale-[1.01]"
+          className="border-t border-black/[0.06] px-5 py-4 text-left transition hover:bg-black/[0.02] dark:border-white/[0.08] dark:hover:bg-white/[0.03] sm:border-t-0"
         >
-          <div className="text-xs font-medium text-[#86868B]">薄弱词汇</div>
+          <div className="text-[11px] font-medium text-[#86868B]">薄弱词汇</div>
           <div
-            className={`mt-2 font-display text-[28px] font-semibold leading-none tabular-nums ${
+            className={`mt-1 font-display text-[22px] font-semibold leading-none tabular-nums ${
               stats.leechCount > 0 ? 'text-[#FF3B30] dark:text-[#FF453A]' : ''
             }`}
           >
             {stats.leechCount}
-            <span className="ml-1 text-xs font-normal text-[#86868B]">词</span>
+            <span className="ml-1 text-[11px] font-normal text-[#86868B]">词</span>
           </div>
         </button>
-        <div className="surface-card p-5">
-          <div className="text-xs font-medium text-[#86868B]">专注时长</div>
-          <div className="mt-2 font-display text-[28px] font-semibold leading-none tabular-nums">
+        <div className="border-l border-t border-black/[0.06] px-5 py-4 dark:border-white/[0.08] sm:border-l-0 sm:border-t-0">
+          <div className="text-[11px] font-medium text-[#86868B]">专注时长</div>
+          <div className="mt-1 font-display text-[22px] font-semibold leading-none tabular-nums">
             {stats.totalMinutes}
-            <span className="ml-1 text-xs font-normal text-[#86868B]">分钟</span>
+            <span className="ml-1 text-[11px] font-normal text-[#86868B]">分钟</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* macOS Storage-Style Mastery Bar + Activity Heatmap */}
+      {/* Block 3: Calendar Hero + Slim Mastery Breakdown */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="surface-card p-6 lg:col-span-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold">掌握分布</h2>
-            <button
-              type="button"
-              onClick={() => navigate('wordbooks')}
-              className="text-xs font-medium text-[#0071E3] hover:underline dark:text-[#0A84FF]"
-            >
-              管理词书
-            </button>
-          </div>
-
-          <div className="mt-4 flex h-2.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
-            <div
-              style={{ width: `${(stats.buckets.mastered / totalBook) * 100}%` }}
-              className="bg-[#0071E3] transition-all dark:bg-[#0A84FF]"
-            />
-            <div
-              style={{ width: `${(stats.buckets.familiar / totalBook) * 100}%` }}
-              className="bg-[#34C759] transition-all dark:bg-[#30D158]"
-            />
-            <div
-              style={{ width: `${(stats.buckets.learning / totalBook) * 100}%` }}
-              className="bg-[#FF9500] transition-all dark:bg-[#FF9F0A]"
-            />
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
-            <div className="surface-subtle flex items-center justify-between px-3 py-2">
-              <span className="flex items-center gap-2 text-[#6E6E73] dark:text-[#98989D]">
-                <span className="h-2 w-2 rounded-full bg-[#0071E3] dark:bg-[#0A84FF]" />
-                已掌握
-              </span>
-              <strong className="font-mono tabular-nums">{stats.buckets.mastered}</strong>
-            </div>
-            <div className="surface-subtle flex items-center justify-between px-3 py-2">
-              <span className="flex items-center gap-2 text-[#6E6E73] dark:text-[#98989D]">
-                <span className="h-2 w-2 rounded-full bg-[#34C759] dark:bg-[#30D158]" />
-                较熟悉
-              </span>
-              <strong className="font-mono tabular-nums">{stats.buckets.familiar}</strong>
-            </div>
-            <div className="surface-subtle flex items-center justify-between px-3 py-2">
-              <span className="flex items-center gap-2 text-[#6E6E73] dark:text-[#98989D]">
-                <span className="h-2 w-2 rounded-full bg-[#FF9500] dark:bg-[#FF9F0A]" />
-                记忆中
-              </span>
-              <strong className="font-mono tabular-nums">{stats.buckets.learning}</strong>
-            </div>
-            <div className="surface-subtle flex items-center justify-between px-3 py-2">
-              <span className="flex items-center gap-2 text-[#6E6E73] dark:text-[#98989D]">
-                <span className="h-2 w-2 rounded-full bg-black/15 dark:bg-white/20" />
-                未学习
-              </span>
-              <strong className="font-mono tabular-nums">{stats.buckets.unseen}</strong>
-            </div>
-          </div>
-
-          <p className="mt-4 text-[11px] leading-relaxed text-[#86868B]">
-            不同词书之间自动共享记忆状态，切换词书无需重复背诵已掌握词汇。
-          </p>
+        <div className="surface-card p-5 sm:p-6 lg:col-span-7">
+          <Heatmap logs={allLogs} />
         </div>
 
-        <div className="surface-card p-6 lg:col-span-7">
-          <Heatmap logs={allLogs} />
+        <div className="surface-card flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
+          <div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold">词书进度</h2>
+              <button
+                type="button"
+                onClick={() => navigate('wordbooks')}
+                className="text-xs font-medium text-[#0071E3] hover:underline dark:text-[#0A84FF]"
+              >
+                切换词书
+              </button>
+            </div>
+
+            <div className="mt-4 flex items-baseline justify-between">
+              <div className="font-display text-3xl font-bold tracking-tight tabular-nums">
+                {bookStudiedPct}%
+              </div>
+              <div className="font-mono text-xs tabular-nums text-[#86868B]">
+                {bookStudiedCount} / {bookWords.length} 词
+              </div>
+            </div>
+
+            <div className="mt-3 flex h-2 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+              <div
+                style={{ width: `${(stats.buckets.mastered / totalBook) * 100}%` }}
+                className="bg-[#0071E3] transition-all dark:bg-[#0A84FF]"
+              />
+              <div
+                style={{ width: `${(stats.buckets.familiar / totalBook) * 100}%` }}
+                className="bg-[#34C759] transition-all dark:bg-[#30D158]"
+              />
+              <div
+                style={{ width: `${(stats.buckets.learning / totalBook) * 100}%` }}
+                className="bg-[#FF9500] transition-all dark:bg-[#FF9F0A]"
+              />
+            </div>
+
+            <div className="mt-5 divide-y divide-black/[0.06] text-xs dark:divide-white/[0.08]">
+              {[
+                { label: '已掌握', count: stats.buckets.mastered, dot: 'bg-[#0071E3] dark:bg-[#0A84FF]' },
+                { label: '较熟悉', count: stats.buckets.familiar, dot: 'bg-[#34C759] dark:bg-[#30D158]' },
+                { label: '记忆中', count: stats.buckets.learning, dot: 'bg-[#FF9500] dark:bg-[#FF9F0A]' },
+                { label: '未学习', count: stats.buckets.unseen, dot: 'bg-black/15 dark:bg-white/20' },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between py-2.5">
+                  <span className="flex items-center gap-2 text-[#6E6E73] dark:text-[#98989D]">
+                    <span className={`h-2 w-2 rounded-full ${row.dot}`} />
+                    {row.label}
+                  </span>
+                  <strong className="font-mono font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    {row.count}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>

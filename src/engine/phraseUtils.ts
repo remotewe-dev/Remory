@@ -295,3 +295,341 @@ export function parseImportedPhraseUnits(params: {
 
   return units;
 }
+
+const IRREGULAR_BASE_MAP: Record<string, string> = {
+  am: 'be',
+  is: 'be',
+  are: 'be',
+  was: 'be',
+  were: 'be',
+  been: 'be',
+  being: 'be',
+  has: 'have',
+  had: 'have',
+  having: 'have',
+  does: 'do',
+  did: 'do',
+  done: 'do',
+  went: 'go',
+  gone: 'go',
+  took: 'take',
+  taken: 'take',
+  made: 'make',
+  came: 'come',
+  got: 'get',
+  gotten: 'get',
+  ran: 'run',
+  gave: 'give',
+  given: 'give',
+  broke: 'break',
+  broken: 'break',
+  fell: 'fall',
+  fallen: 'fall',
+  found: 'find',
+  held: 'hold',
+  kept: 'keep',
+  left: 'leave',
+  paid: 'pay',
+  stood: 'stand',
+  brought: 'bring',
+  built: 'build',
+  caught: 'catch',
+  drew: 'draw',
+  drawn: 'draw',
+  felt: 'feel',
+  met: 'meet',
+  said: 'say',
+  saw: 'see',
+  seen: 'see',
+  sent: 'send',
+  spent: 'spend',
+  spoke: 'speak',
+  spoken: 'speak',
+  told: 'tell',
+  thought: 'think',
+  wrote: 'write',
+  written: 'write',
+  knew: 'know',
+  known: 'know',
+  grew: 'grow',
+  grown: 'grow',
+  wore: 'wear',
+  worn: 'wear',
+  threw: 'throw',
+  thrown: 'throw',
+  led: 'lead',
+  dealt: 'deal',
+  lost: 'lose',
+  meant: 'mean',
+  began: 'begin',
+  begun: 'begin',
+  chose: 'choose',
+  chosen: 'choose',
+  drove: 'drive',
+  driven: 'drive',
+  ate: 'eat',
+  eaten: 'eat',
+  forgot: 'forget',
+  forgotten: 'forget',
+  hid: 'hide',
+  hidden: 'hide',
+  laid: 'lay',
+  lain: 'lie',
+  rose: 'rise',
+  risen: 'rise',
+  shook: 'shake',
+  shaken: 'shake',
+  shown: 'show',
+  struck: 'strike',
+  stuck: 'stick',
+  swept: 'sweep',
+  won: 'win',
+};
+
+function expandWordLemmas(word: string): Set<string> {
+  const lower = word.toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
+  const set = new Set<string>();
+  if (!lower) return set;
+  set.add(lower);
+  const irregular = IRREGULAR_BASE_MAP[lower];
+  if (irregular) set.add(irregular);
+  for (const cand of generateLemmaCandidates(lower)) {
+    set.add(cand);
+    const irr = IRREGULAR_BASE_MAP[cand];
+    if (irr) set.add(irr);
+  }
+  return set;
+}
+
+interface MatchedWordPos {
+  rawIdx: number;
+  phraseCoreToken: string;
+}
+
+function findMatchedPhraseWordPositions(sentence: string, phrase: string): {
+  rawParts: string[];
+  matches: MatchedWordPos[];
+} {
+  // Split preserving whitespace and punctuation cleanly
+  const rawParts = sentence.split(/([A-Za-z][A-Za-z'-]*)/g).filter((s) => s.length > 0);
+  const core = stripPlaceholders(phrase);
+  const coreTokens = core.split(' ').filter(Boolean);
+  if (coreTokens.length === 0) return { rawParts, matches: [] };
+
+  const wordEntries: Array<{ rawIdx: number; lemmas: Set<string> }> = [];
+  rawParts.forEach((part, idx) => {
+    if (/^[A-Za-z]/.test(part)) {
+      wordEntries.push({ rawIdx: idx, lemmas: expandWordLemmas(part) });
+    }
+  });
+
+  if (wordEntries.length === 0) return { rawParts, matches: [] };
+
+  const coreSets = coreTokens.map((t) => expandWordLemmas(t));
+
+  // Try starting at each sentence word position to find the tightest ordered match
+  for (let start = 0; start < wordEntries.length; start += 1) {
+    let firstHit = false;
+    for (const c of coreSets[0]) {
+      if (wordEntries[start].lemmas.has(c)) {
+        firstHit = true;
+        break;
+      }
+    }
+    if (!firstHit) continue;
+
+    const found: MatchedWordPos[] = [
+      { rawIdx: wordEntries[start].rawIdx, phraseCoreToken: coreTokens[0] },
+    ];
+    let lastWordIdx = start;
+    let ok = true;
+
+    for (let k = 1; k < coreTokens.length; k += 1) {
+      let hitWordIdx = -1;
+      for (let j = lastWordIdx + 1; j < wordEntries.length && j <= lastWordIdx + 4; j += 1) {
+        for (const c of coreSets[k]) {
+          if (wordEntries[j].lemmas.has(c)) {
+            hitWordIdx = j;
+            break;
+          }
+        }
+        if (hitWordIdx !== -1) break;
+      }
+      if (hitWordIdx === -1) {
+        ok = false;
+        break;
+      }
+      found.push({ rawIdx: wordEntries[hitWordIdx].rawIdx, phraseCoreToken: coreTokens[k] });
+      lastWordIdx = hitWordIdx;
+    }
+
+    if (ok) {
+      return { rawParts, matches: found };
+    }
+  }
+
+  return { rawParts, matches: [] };
+}
+
+export interface HighlightedExampleSegment {
+  text: string;
+  highlight: boolean;
+}
+
+/**
+ * Splits an English example sentence into normal and highlighted segments where the target phrase
+ * (including verb inflections and split objects like "figure this out") appears.
+ */
+export function splitExampleWithPhraseHighlight(
+  sentence: string,
+  phrase: string
+): HighlightedExampleSegment[] {
+  const { rawParts, matches } = findMatchedPhraseWordPositions(sentence, phrase);
+  if (matches.length === 0) {
+    return [{ text: sentence, highlight: false }];
+  }
+
+  const matchedRawIndices = new Set(matches.map((m) => m.rawIdx));
+
+  // If adjacent matched words are separated ONLY by whitespace, highlight the space between them too
+  const highlightRaw = new Set<number>(matchedRawIndices);
+  for (let i = 0; i < matches.length - 1; i += 1) {
+    const a = matches[i].rawIdx;
+    const b = matches[i + 1].rawIdx;
+    if (b === a + 2 && /^\s+$/.test(rawParts[a + 1])) {
+      highlightRaw.add(a + 1);
+    }
+  }
+
+  const segments: HighlightedExampleSegment[] = [];
+  rawParts.forEach((part, idx) => {
+    const isHi = highlightRaw.has(idx);
+    const prev = segments[segments.length - 1];
+    if (prev && prev.highlight === isHi) {
+      prev.text += part;
+    } else {
+      segments.push({ text: part, highlight: isHi });
+    }
+  });
+
+  return segments;
+}
+
+const CONFUSABLE_PARTICLES = [
+  'out',
+  'up',
+  'off',
+  'on',
+  'down',
+  'in',
+  'over',
+  'away',
+  'back',
+  'for',
+  'with',
+  'into',
+  'through',
+  'about',
+  'to',
+  'by',
+  'at',
+  'from',
+  'across',
+  'around',
+];
+
+const PARTICLE_SET = new Set(CONFUSABLE_PARTICLES);
+
+export interface MiniCheckpointQuestion {
+  uid: string;
+  item: PhraseItem;
+  kind: 'particle_cloze' | 'meaning_choice';
+  promptMain: string;
+  promptSub?: string;
+  options: Array<{ id: string; label: string; isCorrect: boolean }>;
+  answerDisplay: string;
+}
+
+/**
+ * Builds a fast 4-item Duolingo-style mini-checkpoint for a freshly studied chunk of phrases.
+ * Automatically mixes phrasal-verb particle cloze questions (e.g. "figured ___") with
+ * Chinese-to-English phrase choice questions.
+ */
+export function buildMiniCheckpointQuestions(
+  batchItems: PhraseItem[],
+  allUnitItems: PhraseItem[]
+): MiniCheckpointQuestion[] {
+  const pool = allUnitItems.length >= 4 ? allUnitItems : batchItems;
+
+  return batchItems.map((item, idx) => {
+    const firstEx = item.examples[0];
+
+    // Prefer particle cloze on even items or when a clean phrasal particle exists in example 0
+    if (firstEx) {
+      const { rawParts, matches } = findMatchedPhraseWordPositions(firstEx.en, item.phrase);
+      if (matches.length >= 2) {
+        // Pick the last matched token that is a classic phrasal preposition/particle
+        const particleMatch = [...matches]
+          .reverse()
+          .find((m) => PARTICLE_SET.has(m.phraseCoreToken));
+
+        if (particleMatch && idx % 2 === 0) {
+          const correctParticle = rawParts[particleMatch.rawIdx].toLowerCase();
+          const maskedSentence = rawParts
+            .map((part, pIdx) => (pIdx === particleMatch.rawIdx ? '____' : part))
+            .join('');
+
+          const distractors = CONFUSABLE_PARTICLES.filter(
+            (p) => p !== correctParticle && !item.phrase.toLowerCase().split(/\s+/).includes(p)
+          )
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3);
+
+          const options = [
+            { id: correctParticle, label: correctParticle, isCorrect: true },
+            ...distractors.map((p) => ({ id: p, label: p, isCorrect: false })),
+          ].sort(() => Math.random() - 0.5);
+
+          return {
+            uid: `mini-p-${item.id}-${idx}`,
+            item,
+            kind: 'particle_cloze',
+            promptMain: maskedSentence,
+            promptSub: `${firstEx.zh}（${item.zh}）`,
+            options,
+            answerDisplay: `${item.phrase}（空处填 ${correctParticle}）`,
+          };
+        }
+      }
+    }
+
+    // Otherwise: Chinese meaning -> choose matching English phrase
+    const distractors = pool
+      .filter((x) => x.id !== item.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+
+    const options = [
+      { id: item.id, label: item.phrase, isCorrect: true },
+      ...distractors.map((d) => ({ id: d.id, label: d.phrase, isCorrect: false })),
+    ].sort(() => Math.random() - 0.5);
+
+    let maskedHint: string | undefined;
+    if (firstEx) {
+      const segs = splitExampleWithPhraseHighlight(firstEx.en, item.phrase);
+      if (segs.some((s) => s.highlight)) {
+        maskedHint = segs.map((s) => (s.highlight ? '______' : s.text)).join('');
+      }
+    }
+
+    return {
+      uid: `mini-m-${item.id}-${idx}`,
+      item,
+      kind: 'meaning_choice',
+      promptMain: item.zh,
+      promptSub: maskedHint,
+      options,
+      answerDisplay: item.phrase,
+    };
+  });
+}
