@@ -44,7 +44,6 @@ import { playSentenceAudio, stopAllAudio } from '../engine/audio';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type {
   CefrLevel,
-  ClozeBlank,
   PracticeSession,
   StoryGenre,
   StorySentence,
@@ -54,8 +53,6 @@ import type {
 } from '../types';
 
 type StudioTab = 'story' | 'grammar' | 'writing';
-type StoryViewMode = 'cloze' | 'reading';
-type ClozeInputMode = 'chips' | 'typing';
 
 const DRILL_TYPE_LABEL: Record<string, string> = {
   word_form: '词性变形',
@@ -88,61 +85,6 @@ function chunkWords<T>(arr: T[], size: number): T[][] {
   return chunks;
 }
 
-function splitSentenceForBlanks(
-  sentence: StorySentence,
-  blanks: ClozeBlank[]
-): Array<{ type: 'text'; text: string } | { type: 'blank'; blank: ClozeBlank }> {
-  const sentenceBlanks = blanks.filter((b) => b.sentenceId === sentence.id);
-  if (sentenceBlanks.length === 0) {
-    return [{ type: 'text', text: sentence.en }];
-  }
-
-  type FoundSpan = { start: number; end: number; blank: ClozeBlank };
-  const spans: FoundSpan[] = [];
-  const lower = sentence.en.toLowerCase();
-
-  for (const blank of sentenceBlanks) {
-    const needle = blank.answer.trim().toLowerCase();
-    if (!needle) continue;
-    let searchFrom = 0;
-    let matchedIdx = -1;
-    while (searchFrom < lower.length) {
-      const idx = lower.indexOf(needle, searchFrom);
-      if (idx === -1) break;
-      const before = idx > 0 ? lower[idx - 1] : ' ';
-      const after = idx + needle.length < lower.length ? lower[idx + needle.length] : ' ';
-      const overlaps = spans.some((s) => !(idx + needle.length <= s.start || idx >= s.end));
-      if (!overlaps && !/[a-z]/.test(before) && !/[a-z]/.test(after)) {
-        matchedIdx = idx;
-        break;
-      }
-      searchFrom = idx + 1;
-    }
-    if (matchedIdx !== -1) {
-      spans.push({ start: matchedIdx, end: matchedIdx + needle.length, blank });
-    }
-  }
-
-  if (spans.length === 0) {
-    return [{ type: 'text', text: sentence.en }];
-  }
-
-  spans.sort((a, b) => a.start - b.start);
-  const parts: Array<{ type: 'text'; text: string } | { type: 'blank'; blank: ClozeBlank }> = [];
-  let cursor = 0;
-  for (const span of spans) {
-    if (span.start > cursor) {
-      parts.push({ type: 'text', text: sentence.en.slice(cursor, span.start) });
-    }
-    parts.push({ type: 'blank', blank: span.blank });
-    cursor = span.end;
-  }
-  if (cursor < sentence.en.length) {
-    parts.push({ type: 'text', text: sentence.en.slice(cursor) });
-  }
-  return parts;
-}
-
 export function ContextStudioPage() {
   const { settings } = useSettingsStore();
   const { navigate, showToast } = useAppStore();
@@ -158,14 +100,8 @@ export function ContextStudioPage() {
   const [activeSession, setActiveSession] = useState<PracticeSession | null>(null);
   const [generating, setGenerating] = useState(false);
 
-  // Workspace UI state (default to immersive reading first; cloze is spoiler-free challenge)
+  // Workspace UI state
   const [tab, setTab] = useState<StudioTab>('story');
-  const [storyMode, setStoryMode] = useState<StoryViewMode>('reading');
-  const [clozeInputMode, setClozeInputMode] = useState<ClozeInputMode>('chips');
-  const [showClozeHints, setShowClozeHints] = useState(false);
-  const [clozeAnswers, setClozeAnswers] = useState<Record<number, string>>({});
-  const [activeBlankId, setActiveBlankId] = useState<number | null>(null);
-  const [clozeChecked, setClozeChecked] = useState(false);
 
   // Reading aids (hide Chinese by default for pure English immersion; click per sentence or toggle all)
   const [showTranslation, setShowTranslation] = useState(false);
@@ -225,13 +161,8 @@ export function ContextStudioPage() {
     setExpandedGrammarIds(new Set());
     setRevealedZhIds(new Set());
     setRevealedRefIds(new Set());
-    setShowClozeHints(false);
 
     if (!activeSession) return;
-    setClozeAnswers({});
-    setClozeChecked(Boolean(activeSession.clozeCompleted));
-    setStoryMode('reading');
-    setActiveBlankId(activeSession.storyData.blanks[0]?.id ?? null);
 
     const drafts: Record<number, string> = {};
     if (activeSession.writingSubmissions) {
@@ -248,18 +179,6 @@ export function ContextStudioPage() {
     [effectiveSourceWords]
   );
   const activeBatchWords = wordBatches[selectedBatchIdx] ?? wordBatches[0] ?? [];
-
-  const shuffledWordBank = useMemo(() => {
-    if (!activeSession) return [];
-    const answers = activeSession.storyData.blanks.map((b) => ({
-      blankId: b.id,
-      word: b.answer,
-      baseWord: b.baseWord,
-      posHint: b.posHint,
-    }));
-    // Deterministic stable shuffle by word length + char code so it doesn't jump while typing
-    return [...answers].sort((a, b) => a.word.localeCompare(b.word));
-  }, [activeSession]);
 
   const handleRollBlindBox = () => {
     const others = STORY_GENRES.filter((g) => g.id !== selectedGenre);
@@ -351,51 +270,13 @@ export function ContextStudioPage() {
     await updateActiveSession({ grammarAnswers: next });
   };
 
-  // Cloze handlers
-  const handlePickChip = (wordText: string) => {
-    if (!activeSession || clozeChecked) return;
-    const blanks = activeSession.storyData.blanks;
-    let targetId = activeBlankId;
-    if (targetId === null || (clozeAnswers[targetId] && clozeAnswers[targetId].trim() !== '')) {
-      const firstEmpty = blanks.find((b) => !clozeAnswers[b.id]?.trim());
-      targetId = firstEmpty?.id ?? targetId ?? blanks[0]?.id ?? null;
-    }
-    if (targetId === null) return;
-
-    const nextAnswers = { ...clozeAnswers, [targetId]: wordText };
-    setClozeAnswers(nextAnswers);
-
-    const nextEmpty = blanks.find((b) => !nextAnswers[b.id]?.trim());
-    setActiveBlankId(nextEmpty?.id ?? null);
-  };
-
-  const handleSubmitCloze = async () => {
+  const handleFinishReadingStory = async () => {
     if (!activeSession) return;
-    const blanks = activeSession.storyData.blanks;
-    let correct = 0;
-    const wrongBaseWords: string[] = [];
-
-    for (const b of blanks) {
-      const userVal = (clozeAnswers[b.id] ?? '').trim().toLowerCase();
-      if (userVal === b.answer.trim().toLowerCase()) {
-        correct += 1;
-      } else {
-        wrongBaseWords.push(b.baseWord);
-      }
+    if (!activeSession.clozeCompleted) {
+      await updateActiveSession({ clozeCompleted: true });
+      await markTodayContextCompleted({ studySeconds: 90 });
     }
-
-    const score = blanks.length > 0 ? Math.round((correct / blanks.length) * 100) : 100;
-    setClozeChecked(true);
-    await updateActiveSession({ clozeCompleted: true, clozeScore: score });
-    await markTodayContextCompleted({
-      quizCorrect: correct,
-      quizTotal: blanks.length,
-      studySeconds: 90,
-    });
-    if (wrongBaseWords.length > 0) {
-      await recordWeaknessFromDrills(wrongBaseWords);
-    }
-    showToast(`完形填空得分 ${score} 分（${correct}/${blanks.length}）`, 'success');
+    setTab('grammar');
   };
 
   // Story full-passage sequential TTS playback
@@ -565,7 +446,7 @@ export function ContextStudioPage() {
               语境短文
             </h1>
             <p className="mt-0.5 text-xs text-neutral-400">
-              将当天单词编成短文挖空、双语精读、语法微测与造句练习
+              将当天单词编成地道短文精读听读、大白话拆句、微测与造句练习
             </p>
           </div>
           {!isAiConfigured(settings.ai) && (
@@ -853,13 +734,13 @@ export function ContextStudioPage() {
             </button>
           </div>
 
-          {/* TAB 1: CONTEXTUAL STORY (CLOZE + INTENSIVE READING) */}
+          {/* TAB 1: PURE IMMERSIVE READING & PLAIN-CHINESE SENTENCE BREAKDOWN */}
           {tab === 'story' && (
             <div className="surface-card animate-fade-up p-5 sm:p-7">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
                 <div>
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300">
+                  <div className="flex items-center gap-2 text-xs text-[#6E6E73] dark:text-[#98989D]">
+                    <span className="inline-flex items-center gap-1 font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {(() => {
                         const ActiveGenreIcon = GENRE_ICONS[activeSession.genre] ?? KeyRound;
                         return <ActiveGenreIcon className="h-3.5 w-3.5" strokeWidth={1.75} />;
@@ -874,441 +755,167 @@ export function ContextStudioPage() {
                       </span>
                     )}
                   </div>
-                  <h2 className="mt-1 font-serif text-2xl font-bold text-slate-900 dark:text-white">
+                  <h2 className="mt-1 font-serif text-2xl font-bold text-[#1D1D1F] dark:text-white">
                     {activeSession.storyData.title}
                   </h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                  <p className="text-sm text-[#6E6E73] dark:text-[#98989D]">
                     {activeSession.storyData.titleZh}
                   </p>
                 </div>
 
-                {/* Switch between Intensive Reading (default) & Spoiler-Free Cloze Challenge */}
-                <div className="apple-segment inline-grid grid-cols-2">
+                {/* Reading Toolbar right in header */}
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setStoryMode('reading')}
-                    className={
-                      storyMode === 'reading'
-                        ? 'apple-segment-item-active px-3 py-1.5'
-                        : 'apple-segment-item px-3 py-1.5'
-                    }
+                    onClick={() => void handleToggleReadStory()}
+                    className="btn-primary px-3.5 py-2 text-xs"
                   >
-                    沉浸精读
+                    {isAutoReadingStory ? (
+                      <>
+                        <Pause className="h-3.5 w-3.5" />
+                        暂停连读
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3.5 w-3.5" />
+                        整篇连读
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setStoryMode('cloze')}
-                    className={
-                      storyMode === 'cloze'
-                        ? 'apple-segment-item-active px-3 py-1.5'
-                        : 'apple-segment-item px-3 py-1.5'
-                    }
+                    onClick={() => setShowTranslation((v) => !v)}
+                    className="btn-secondary px-3 py-2 text-xs"
                   >
-                    盲填挑战
+                    {showTranslation ? (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" />
+                    )}
+                    {showTranslation ? '隐藏译文' : '全部译文'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (expandedGrammarIds.size === activeSession.storyData.sentences.length) {
+                        setExpandedGrammarIds(new Set());
+                      } else {
+                        setExpandedGrammarIds(
+                          new Set(activeSession.storyData.sentences.map((s) => s.id))
+                        );
+                      }
+                    }}
+                    className="btn-secondary px-3 py-2 text-xs"
+                  >
+                    <Lightbulb className="h-3.5 w-3.5 text-[#FF9500]" />
+                    {expandedGrammarIds.size === activeSession.storyData.sentences.length
+                      ? '收起精讲'
+                      : '全部精讲'}
                   </button>
                 </div>
               </div>
 
-              {/* CLOZE VIEW */}
-              {storyMode === 'cloze' && (
-                <div className="mt-5 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-[#6E6E73] dark:text-[#98989D]">
-                      结合上下文语境推断填词（默认无中文剧透，点击句中任意英文词可查词）：
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setShowClozeHints((v) => !v)}
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
-                          showClozeHints
-                            ? 'bg-[#FF9500]/15 text-[#B25E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]'
-                            : 'bg-black/[0.05] text-[#6E6E73] hover:text-[#1D1D1F] dark:bg-white/[0.08] dark:text-[#98989D] dark:hover:text-white'
+              <div className="mt-5 space-y-3">
+                <p className="text-xs text-[#86868B]">
+                  蓝色标亮为本组目标词，点击任意英文单词可即点即译，卡壳的句子可展开「大白话精讲」：
+                </p>
+
+                {/* Sentence Cards (Pure English by default, tap per-sentence 译文 / 大白话精讲) */}
+                <div className="space-y-3">
+                  {activeSession.storyData.sentences.map((sentence) => {
+                    const isPlayingThis = playingSentenceId === sentence.id;
+                    const zhOpen = showTranslation || revealedZhIds.has(sentence.id);
+                    const grammarOpen = expandedGrammarIds.has(sentence.id);
+                    return (
+                      <div
+                        key={sentence.id}
+                        className={`rounded-2xl border p-4 transition ${
+                          isPlayingThis
+                            ? 'border-[#0071E3] bg-white shadow-sm dark:border-[#0A84FF] dark:bg-[#1C1C1E]'
+                            : 'border-black/[0.06] bg-[#F5F5F7]/65 dark:border-white/[0.08] dark:bg-[#2C2C2E]/45'
                         }`}
-                        title="卡壳时可临时开启词性与中文提示"
                       >
-                        <Lightbulb className="h-3 w-3" />
-                        {showClozeHints ? '隐藏提示' : '显示提示'}
-                      </button>
-                      <div className="inline-flex rounded-lg border border-neutral-200/80 bg-paper-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900">
-                        <button
-                          type="button"
-                          onClick={() => setClozeInputMode('chips')}
-                          className={`rounded-md px-2.5 py-1 font-medium transition ${
-                            clozeInputMode === 'chips'
-                              ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                              : 'text-neutral-500'
-                          }`}
-                        >
-                          点选词库
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setClozeInputMode('typing')}
-                          className={`rounded-md px-2.5 py-1 font-medium transition ${
-                            clozeInputMode === 'typing'
-                              ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                              : 'text-neutral-500'
-                          }`}
-                        >
-                          手打拼写
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Interactive Cloze Passage */}
-                  <div className="space-y-4 font-serif text-base leading-8 text-slate-800 dark:text-slate-100 sm:text-[17px]">
-                    {activeSession.storyData.sentences.map((sentence) => {
-                      const parts = splitSentenceForBlanks(
-                        sentence,
-                        activeSession.storyData.blanks
-                      );
-                      return (
-                        <p key={sentence.id} className="leading-9">
-                          {parts.map((part, idx) => {
-                            if (part.type === 'text') {
-                              return (
-                                <ClickableText
-                                  key={idx}
-                                  text={part.text}
-                                  contextSentence={sentence.en}
-                                />
-                              );
-                            }
-                            const blank = part.blank;
-                            const blankOrder =
-                              activeSession.storyData.blanks.findIndex((b) => b.id === blank.id) +
-                              1;
-                            const val = clozeAnswers[blank.id] ?? '';
-                            const isCorrect =
-                              clozeChecked &&
-                              val.trim().toLowerCase() === blank.answer.trim().toLowerCase();
-                            const isWrong = clozeChecked && !isCorrect;
-                            const isFocused = activeBlankId === blank.id && !clozeChecked;
-
-                            if (clozeInputMode === 'typing') {
-                              return (
-                                <span key={idx} className="mx-1 inline-flex items-baseline gap-1">
-                                  <input
-                                    type="text"
-                                    disabled={clozeChecked}
-                                    value={val}
-                                    onFocus={() => setActiveBlankId(blank.id)}
-                                    onChange={(e) =>
-                                      setClozeAnswers((prev) => ({
-                                        ...prev,
-                                        [blank.id]: e.target.value,
-                                      }))
-                                    }
-                                    placeholder={
-                                      showClozeHints
-                                        ? `${blank.posHint || ''} ${blank.zhHint || ''}`.trim() || `(${blankOrder})`
-                                        : `(${blankOrder}) ____`
-                                    }
-                                    className={`w-32 rounded-lg border-b-2 px-2 py-0.5 text-center font-sans text-sm font-semibold focus:outline-none ${
-                                      isCorrect
-                                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                        : isWrong
-                                          ? 'border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                                          : 'border-brand-400 bg-brand-50/50 text-brand-800 dark:bg-brand-950/40 dark:text-brand-200'
-                                    }`}
-                                  />
-                                  {isWrong && (
-                                    <span className="font-sans text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                                      ({blank.answer})
-                                    </span>
-                                  )}
-                                </span>
-                              );
-                            }
-
-                            return (
-                              <span key={idx} className="mx-1 inline-flex items-baseline gap-1">
-                                <button
-                                  type="button"
-                                  disabled={clozeChecked}
-                                  onClick={() => {
-                                    if (val) {
-                                      setClozeAnswers((prev) => ({ ...prev, [blank.id]: '' }));
-                                    }
-                                    setActiveBlankId(blank.id);
-                                  }}
-                                  className={`min-w-[82px] rounded-lg border-b-2 px-2.5 py-0.5 font-sans text-sm font-semibold transition ${
-                                    isCorrect
-                                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                      : isWrong
-                                        ? 'border-rose-500 bg-rose-50 text-rose-700 line-through dark:bg-rose-950/60 dark:text-rose-300'
-                                        : isFocused
-                                          ? 'border-[#0071E3] bg-[#0071E3] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                                          : 'border-black/15 bg-[#F2F2F7] text-[#1D1D1F] hover:border-[#0071E3] dark:border-white/15 dark:bg-[#2C2C2E] dark:text-[#F5F5F7]'
-                                  }`}
-                                >
-                                  {val ||
-                                    (showClozeHints
-                                      ? `[${blank.posHint || '空'} · ${blank.zhHint}]`
-                                      : `(${blankOrder}) ____`)}
-                                </button>
-                                {isWrong && (
-                                  <span className="font-sans text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                                    → {blank.answer}
-                                  </span>
-                                )}
-                              </span>
-                            );
-                          })}
-                        </p>
-                      );
-                    })}
-                  </div>
-
-                  {/* Word Bank Chips */}
-                  {clozeInputMode === 'chips' && !clozeChecked && (
-                    <div className="rounded-xl border border-slate-200 bg-paper-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                      <div className="mb-2 text-xs font-semibold text-slate-500">
-                        候选词库（点击填入当前高亮空格，点击已填空格可清空）：
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {shuffledWordBank.map((chip) => {
-                          const usedCount = Object.values(clozeAnswers).filter(
-                            (v) => v.toLowerCase() === chip.word.toLowerCase()
-                          ).length;
-                          const totalOccurrences = shuffledWordBank.filter(
-                            (c) => c.word.toLowerCase() === chip.word.toLowerCase()
-                          ).length;
-                          const exhausted = usedCount >= totalOccurrences;
-                          return (
-                            <button
-                              key={chip.blankId}
-                              type="button"
-                              disabled={exhausted}
-                              onClick={() => handlePickChip(chip.word)}
-                              className={`rounded-xl border px-3 py-1.5 text-sm font-semibold transition ${
-                                exhausted
-                                  ? 'border-transparent bg-black/[0.04] text-[#86868B] line-through dark:bg-white/[0.06]'
-                                  : 'border-black/[0.08] bg-white text-[#1D1D1F] shadow-sm hover:border-[#0071E3] hover:bg-[#0071E3] hover:text-white active:scale-95 dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#F5F5F7] dark:hover:border-[#0A84FF] dark:hover:bg-[#0A84FF]'
-                              }`}
-                            >
-                              {chip.word}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Submit / Unlock Reading Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    {!clozeChecked ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => void handleSubmitCloze()}
-                          className="btn-primary px-6"
-                        >
-                          <CheckCircle2 className="h-4 w-4" />
-                          提交填空核对
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setStoryMode('reading')}
-                          className="text-xs font-medium text-slate-500 hover:text-brand-600"
-                        >
-                          返回沉浸精读 →
-                        </button>
-                      </>
-                    ) : (
-                      <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3 dark:bg-emerald-950/40">
-                        <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-                          ✓ 填空核对完成{activeSession.clozeScore !== undefined ? `（得分 ${activeSession.clozeScore} 分）` : ''}
-                        </span>
-                        <div className="flex gap-2">
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="font-serif text-[17px] leading-relaxed text-[#1D1D1F] dark:text-[#F5F5F7]">
+                            {renderHighlightedSentence(sentence)}
+                          </p>
                           <button
                             type="button"
-                            onClick={() => setStoryMode('reading')}
-                            className="btn-primary px-4 py-2 text-xs"
+                            onClick={() => void handleReadSingleSentence(sentence)}
+                            className="mt-0.5 shrink-0 rounded-full p-1.5 text-[#0071E3] transition hover:bg-[#0071E3]/10 dark:text-[#409CFF] dark:hover:bg-[#0A84FF]/15"
+                            title="朗读本句"
                           >
-                            进入双语精读 & 语法拆解 →
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setClozeChecked(false);
-                              setClozeAnswers({});
-                              setActiveBlankId(activeSession.storyData.blanks[0]?.id ?? null);
-                            }}
-                            className="btn-secondary px-3 py-2 text-xs"
-                          >
-                            重填一次
+                            <Volume2 className="h-4 w-4" />
                           </button>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
 
-              {/* INTENSIVE READING VIEW */}
-              {storyMode === 'reading' && (
-                <div className="mt-5 space-y-4">
-                  {/* Reading Toolbar */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleReadStory()}
-                      className="btn-primary px-3.5 py-2 text-xs"
-                    >
-                      {isAutoReadingStory ? (
-                        <>
-                          <Pause className="h-3.5 w-3.5" />
-                          暂停整篇连读
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-3.5 w-3.5" />
-                          整篇逐句连读
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowTranslation((v) => !v)}
-                      className="btn-secondary px-3 py-2 text-xs"
-                    >
-                      {showTranslation ? (
-                        <EyeOff className="h-3.5 w-3.5" />
-                      ) : (
-                        <Eye className="h-3.5 w-3.5" />
-                      )}
-                      {showTranslation ? '隐藏全部译文' : '显示全部译文'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (expandedGrammarIds.size === activeSession.storyData.sentences.length) {
-                          setExpandedGrammarIds(new Set());
-                        } else {
-                          setExpandedGrammarIds(
-                            new Set(activeSession.storyData.sentences.map((s) => s.id))
-                          );
-                        }
-                      }}
-                      className="btn-secondary px-3 py-2 text-xs"
-                    >
-                      <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
-                      {expandedGrammarIds.size === activeSession.storyData.sentences.length
-                        ? '收起全部语法'
-                        : '全部语法拆解'}
-                    </button>
-                  </div>
+                        {zhOpen && (
+                          <p className="mt-2 animate-fade-up text-sm leading-relaxed text-[#6E6E73] dark:text-[#D1D1D6]">
+                            {sentence.zh}
+                          </p>
+                        )}
 
-                  {/* Sentence Cards (Pure English by default, tap per-sentence 译文 / 语法解析) */}
-                  <div className="space-y-3">
-                    {activeSession.storyData.sentences.map((sentence) => {
-                      const isPlayingThis = playingSentenceId === sentence.id;
-                      const zhOpen = showTranslation || revealedZhIds.has(sentence.id);
-                      const grammarOpen = expandedGrammarIds.has(sentence.id);
-                      return (
-                        <div
-                          key={sentence.id}
-                          className={`rounded-2xl border p-4 transition ${
-                            isPlayingThis
-                              ? 'border-[#0071E3] bg-white shadow-sm dark:border-[#0A84FF] dark:bg-[#1C1C1E]'
-                              : 'border-black/[0.06] bg-[#F5F5F7]/65 dark:border-white/[0.08] dark:bg-[#2C2C2E]/45'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <p className="font-serif text-[17px] leading-relaxed text-[#1D1D1F] dark:text-[#F5F5F7]">
-                              {renderHighlightedSentence(sentence)}
-                            </p>
+                        <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                          {!showTranslation && (
                             <button
                               type="button"
-                              onClick={() => void handleReadSingleSentence(sentence)}
-                              className="mt-0.5 shrink-0 rounded-full p-1.5 text-[#0071E3] transition hover:bg-[#0071E3]/10 dark:text-[#409CFF] dark:hover:bg-[#0A84FF]/15"
-                              title="朗读本句"
+                              onClick={() =>
+                                setRevealedZhIds((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(sentence.id)) next.delete(sentence.id);
+                                  else next.add(sentence.id);
+                                  return next;
+                                })
+                              }
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
                             >
-                              <Volume2 className="h-4 w-4" />
+                              {revealedZhIds.has(sentence.id) ? (
+                                <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} />
+                              ) : (
+                                <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
+                              )}
+                              {revealedZhIds.has(sentence.id) ? '隐藏译文' : '查看译文'}
                             </button>
-                          </div>
-
-                          {zhOpen && (
-                            <p className="mt-2 animate-fade-up text-sm leading-relaxed text-[#6E6E73] dark:text-[#D1D1D6]">
-                              {sentence.zh}
-                            </p>
                           )}
-
-                          <div className="mt-2.5 flex flex-wrap items-center gap-3">
-                            {!showTranslation && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setRevealedZhIds((prev) => {
-                                    const next = new Set(prev);
-                                    if (next.has(sentence.id)) next.delete(sentence.id);
-                                    else next.add(sentence.id);
-                                    return next;
-                                  })
-                                }
-                                className="inline-flex items-center gap-1 text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-                              >
-                                {revealedZhIds.has(sentence.id) ? (
-                                  <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} />
-                                ) : (
-                                  <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
-                                )}
-                                {revealedZhIds.has(sentence.id) ? '隐藏译文' : '查看译文'}
-                              </button>
-                            )}
-                            {sentence.grammarNote && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedGrammarIds((prev) => {
-                                    const next = new Set(prev);
-                                    if (next.has(sentence.id)) next.delete(sentence.id);
-                                    else next.add(sentence.id);
-                                    return next;
-                                  })
-                                }
-                                className="inline-flex items-center gap-1 text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-                              >
-                                <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
-                                {grammarOpen ? '收起语法解析' : '语法解析'}
-                              </button>
-                            )}
-                          </div>
-
-                          {sentence.grammarNote && grammarOpen && (
-                            <div className="mt-2 animate-fade-up rounded-xl border border-black/[0.06] bg-white p-3 text-xs leading-relaxed text-[#1D1D1F] dark:border-white/[0.08] dark:bg-[#1C1C1E] dark:text-[#D1D1D6]">
-                              {sentence.grammarNote}
-                            </div>
+                          {sentence.grammarNote && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedGrammarIds((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(sentence.id)) next.delete(sentence.id);
+                                  else next.add(sentence.id);
+                                  return next;
+                                })
+                              }
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+                            >
+                              <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
+                              {grammarOpen ? '收起精讲' : '大白话精讲'}
+                            </button>
                           )}
                         </div>
-                      );
-                    })}
-                  </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowClozeHints(false);
-                        setStoryMode('cloze');
-                      }}
-                      className="btn-secondary text-xs"
-                    >
-                      读熟了？去盲填挑战检验语境 →
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTab('grammar')}
-                      className="btn-primary text-xs"
-                    >
-                      下一步：语法专项微测 →
-                    </button>
-                  </div>
+                        {sentence.grammarNote && grammarOpen && (
+                          <div className="mt-2 animate-fade-up whitespace-pre-line rounded-xl border border-black/[0.06] bg-white p-3.5 text-xs leading-6 text-[#1D1D1F] dark:border-white/[0.08] dark:bg-[#1C1C1E] dark:text-[#D1D1D6]">
+                            {sentence.grammarNote}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              )}
+
+                <div className="flex justify-end pt-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleFinishReadingStory()}
+                    className="btn-primary text-xs"
+                  >
+                    读完了，去做巩固微测 →
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 

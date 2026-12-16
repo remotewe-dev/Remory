@@ -680,23 +680,15 @@ export function PhrasesPage() {
               Unit {activeUnit.unitNumber} 精学完成
             </h2>
             <p className="mt-1.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
-              这 {activeUnit.items.length} 条短语已加入 FSRS 记忆曲线。趁热打铁做个整单元微测，或直接去语音对练说出来！
+              这 {activeUnit.items.length} 条短语已完成分组巩固并加入 FSRS 记忆曲线。趁热打铁去语音对练说出来，或继续下一单元！
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2.5">
               <button
                 type="button"
-                onClick={() => startQuizUnit(activeUnit)}
+                onClick={() => handleSendUnitToSpeaking(activeUnit)}
                 className="btn-primary"
               >
-                <Check className="h-4 w-4" />
-                整单元过关微测
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSendUnitToSpeaking(activeUnit)}
-                className="btn-secondary"
-              >
-                <MessageSquare className="h-4 w-4 text-[#0071E3] dark:text-[#0A84FF]" />
+                <MessageSquare className="h-4 w-4" />
                 用这组短语去语音对练
               </button>
               {nextUnit && (
@@ -709,6 +701,14 @@ export function PhrasesPage() {
                   <ArrowRight className="h-4 w-4" />
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => startQuizUnit(activeUnit)}
+                className="btn-secondary"
+              >
+                <Check className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" />
+                整单元抽测
+              </button>
             </div>
           </div>
         ) : miniQueue.length > 0 && miniQueue[miniIdx] ? (() => {

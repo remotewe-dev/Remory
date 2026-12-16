@@ -30,7 +30,8 @@ export function buildContextStudioMessages(params: {
     })
     .join('\n');
 
-  const systemPrompt = `You are an expert English linguistics coach and creative writer designing contextual memory exercises for Chinese learners.
+  const systemPrompt = `You are a warm, clear English coach who explains English sentences in everyday plain Chinese so even beginners understand immediately.
+NEVER use intimidating textbook grammar jargon (avoid terms like "非限制性定语从句", "动名词作表语", "状语从句省略", "宾语补足语"). Explain everything with plain human speech and sentence chunking.
 You MUST reply ONLY with a valid JSON object matching the exact schema requested—no markdown fences, no commentary outside JSON.`;
 
   const userPrompt = `Create a cohesive, engaging learning pack using ALL of the following target words:
@@ -41,12 +42,12 @@ Requirements:
 2. Target CEFR difficulty: ${cefrLevel}. Keep the English completely natural, vivid, and enjoyable—like a real short article or novel excerpt, never robotic!
 3. CRITICAL COLLOCATION QUALITY: Use every target word ONLY in 100% authentic, idiomatic native-English collocations (e.g., "allocate time/resources/funds", "play a significant role" — NEVER unnatural Chinglish like "allocate a role"). If a word needs its own dedicated clause to sound completely natural, give it one.
 4. Write 6 to 8 sentences so every target word appears naturally at least once (inflections like past tense/plural are encouraged when grammatically natural). Give priority/weak words memorable spotlight roles.
-5. Create "blanks" covering 6 to 10 target word occurrences across the story. CRITICAL:
-   - Each blank's "answer" MUST match an EXACT substring inside the corresponding sentence's "en" text!
-   - Each blank's "posHint" MUST accurately reflect the grammatical part of speech the word actually plays IN THAT SPECIFIC SENTENCE (e.g., in "to balance his assumptions", posHint MUST be "v.", NEVER "n.").
-6. For each sentence, provide a natural Chinese translation ("zh") and a concise Chinese grammar breakdown ("grammarNote") pointing out clauses, tense, collocations, or word forms.
-7. Create 6 "grammarDrills" testing word form ("word_form"), collocations ("collocation"), tense/voice ("tense"), or synonym nuances ("synonym") specifically anchored on these target words. Each drill must have exactly 4 distinct options and a clear Chinese explanation.
-8. Create 3 "writingPrompts" focusing on the hardest / [PRIORITY WEAK WORD] items, covering ALL 3 modes:
+5. For each sentence, provide a natural Chinese translation ("zh") and a beginner-friendly plain-Chinese breakdown ("grammarNote") in EXACTLY 3 short lines separated by "\\n" (NO dry grammar jargon!):
+   - Line 1: "断句顺读：" split the English sentence into 2-3 bite-sized chunks with quick plain-Chinese meaning so a beginner sees how to read it left-to-right.
+   - Line 2: "实用搭配：" highlight 1-2 reusable collocations or expressions from this sentence with Chinese meaning.
+   - Line 3: "小提醒：" give ONE friendly plain-Chinese tip (e.g., why a word adds -ed/-ing, why "had to + 动词原形", or an easy-to-confuse word).
+6. Create 6 "grammarDrills" testing word form ("word_form"), collocations ("collocation"), tense/voice ("tense"), or synonym nuances ("synonym") specifically anchored on these target words. Each drill must have exactly 4 distinct options and an easy-to-understand plain-Chinese explanation ("explanationZh", zero dry jargon).
+7. Create 3 "writingPrompts" focusing on the hardest / [PRIORITY WEAK WORD] items, covering ALL 3 modes:
    - Task 1 ("en_to_zh"): provide an authentic English sentence in "sourceEn" containing 1-2 target words, "promptZh" asking to translate it into natural Chinese, and a polished Chinese "referenceAnswer".
    - Task 2 ("zh_to_en"): a Chinese-to-English translation task with natural English "referenceAnswer".
    - Task 3 ("free_sentence"): a free English sentence-making task with natural English "referenceAnswer".
@@ -62,19 +63,10 @@ Return STRICT JSON with this exact shape:
         "en": "Full English sentence...",
         "zh": "地道中文翻译...",
         "targetWordsUsed": ["word1"],
-        "grammarNote": "精炼中文语法拆解（从句/时态/固定搭配）"
+        "grammarNote": "断句顺读：...\\n实用搭配：...\\n小提醒：..."
       }
     ],
-    "blanks": [
-      {
-        "id": 1,
-        "sentenceId": 1,
-        "answer": "exact word form inside sentence en",
-        "baseWord": "base word from target list",
-        "posHint": "v. / adj. / n.",
-        "zhHint": "简短中文提示"
-      }
-    ]
+    "blanks": []
   },
   "grammarDrills": [
     {
@@ -84,7 +76,7 @@ Return STRICT JSON with this exact shape:
       "question": "Sentence with ____ blank.",
       "options": ["optA", "optB", "optC", "optD"],
       "answerIndex": 0,
-      "explanationZh": "简洁准确的中文解析"
+      "explanationZh": "大白话中文解析（初学者一眼能懂）"
     }
   ],
   "writingPrompts": [
@@ -94,7 +86,7 @@ Return STRICT JSON with this exact shape:
       "targetWords": ["word1", "word2"],
       "sourceEn": "An authentic English sentence using word1 and word2.",
       "promptZh": "请将上面的英文句子准确、流畅地翻译成中文。",
-      "grammarFocus": "长难句结构或核心词义辨析",
+      "grammarFocus": "大白话说明本句重点表达",
       "referenceAnswer": "自然流畅的中文参考译文。"
     },
     {
@@ -102,7 +94,7 @@ Return STRICT JSON with this exact shape:
       "mode": "zh_to_en",
       "targetWords": ["word3"],
       "promptZh": "请将这句话翻译成英语：...",
-      "grammarFocus": "定语从句 / 现在完成时等",
+      "grammarFocus": "本句实用句型或搭配提醒",
       "referenceAnswer": "Natural native English reference sentence."
     },
     {
