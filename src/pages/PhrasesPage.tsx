@@ -13,6 +13,7 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  Compass,
   Eye,
   EyeOff,
   FileUp,
@@ -31,6 +32,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { enrichImportedPhraseItems, generateAiPhraseUnit, isAiConfigured } from '../ai/client';
+import { FoundationCourseView } from '../components/FoundationCourseView';
 import { ClickableText } from '../components/WordLookup';
 import {
   deleteCustomPhraseUnit,
@@ -66,6 +68,7 @@ import type {
 } from '../types';
 
 type PhraseView = 'roadmap' | 'learn' | 'quiz' | 'review';
+type CourseTab = 'foundation' | PhraseTrack;
 
 interface PhraseQuizItem {
   item: PhraseItem;
@@ -118,7 +121,9 @@ export function PhrasesPage() {
   const { settings } = useSettingsStore();
   const { showToast, launchSpeakingWith } = useAppStore();
 
-  const [track, setTrack] = useState<PhraseTrack>('daily');
+  const [courseTab, setCourseTab] = useState<CourseTab>('foundation');
+  const [foundationInDetail, setFoundationInDetail] = useState(false);
+  const track: PhraseTrack = courseTab === 'exam' ? 'exam' : 'daily';
   const [view, setView] = useState<PhraseView>('roadmap');
   const [loading, setLoading] = useState(true);
   const [units, setUnits] = useState<PhraseUnit[]>([]);
@@ -192,9 +197,11 @@ export function PhrasesPage() {
   }, [showToast]);
 
   useEffect(() => {
-    void loadTrackData(track);
     setView('roadmap');
     setActiveUnit(null);
+    if (courseTab !== 'foundation') {
+      void loadTrackData(courseTab);
+    }
     return () => {
       if (miniTimerRef.current !== null) {
         globalThis.clearTimeout(miniTimerRef.current);
@@ -203,7 +210,7 @@ export function PhrasesPage() {
       stopAllAudio();
       recognizerRef.current?.abort();
     };
-  }, [track, loadTrackData]);
+  }, [courseTab, loadTrackData]);
 
   const stopShadowing = () => {
     recognizerRef.current?.stop();
@@ -1519,43 +1526,68 @@ export function PhrasesPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      {/* Header + Dual Track Switcher */}
-      <div className="flex flex-wrap items-end justify-between gap-3 px-1">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-[28px]">
-            短语课程
-          </h1>
-          <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
-            双路线 240 条精编主课从头系统学，支持 AI 无限续写与外部短语表导入
-          </p>
-        </div>
+      {/* Header + 3-Track System Course Switcher */}
+      {!(courseTab === 'foundation' && foundationInDetail) && (
+        <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F] dark:text-white sm:text-[28px]">
+              系统课程
+            </h1>
+            <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#98989D]">
+              20 节零术语系统基础课 + 240 条口语与考试搭配，支持 AI 专属补课与语音对练
+            </p>
+          </div>
 
-        <div className="apple-segment">
-          <button
-            type="button"
-            onClick={() => setTrack('daily')}
-            className={`inline-flex items-center gap-1.5 ${
-              track === 'daily' ? 'apple-segment-item-active' : 'apple-segment-item'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            日常口语 · 从零起步
-          </button>
-          <button
-            type="button"
-            onClick={() => setTrack('exam')}
-            className={`inline-flex items-center gap-1.5 ${
-              track === 'exam' ? 'apple-segment-item-active' : 'apple-segment-item'
-            }`}
-          >
-            <GraduationCap className="h-3.5 w-3.5" />
-            考试高分搭配
-          </button>
+          <div className="apple-segment">
+            <button
+              type="button"
+              onClick={() => {
+                setFoundationInDetail(false);
+                setCourseTab('foundation');
+              }}
+              className={`inline-flex items-center gap-1.5 ${
+                courseTab === 'foundation' ? 'apple-segment-item-active' : 'apple-segment-item'
+              }`}
+            >
+              <Compass className="h-3.5 w-3.5" />
+              基础句型
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFoundationInDetail(false);
+                setCourseTab('daily');
+              }}
+              className={`inline-flex items-center gap-1.5 ${
+                courseTab === 'daily' ? 'apple-segment-item-active' : 'apple-segment-item'
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              口语短语
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFoundationInDetail(false);
+                setCourseTab('exam');
+              }}
+              className={`inline-flex items-center gap-1.5 ${
+                courseTab === 'exam' ? 'apple-segment-item-active' : 'apple-segment-item'
+              }`}
+            >
+              <GraduationCap className="h-3.5 w-3.5" />
+              考试搭配
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Progress & Expansion Toolbar Card */}
-      <div className="surface-card space-y-4 p-5">
+      {courseTab === 'foundation' ? (
+        <FoundationCourseView onSubViewChange={setFoundationInDetail} />
+      ) : (
+        <>
+          {/* Progress & Expansion Toolbar Card */}
+          <div className="surface-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-sm font-semibold text-[#1D1D1F] dark:text-white">
@@ -1865,6 +1897,8 @@ export function PhrasesPage() {
             );
           })}
         </div>
+      )}
+        </>
       )}
     </div>
   );

@@ -46,7 +46,7 @@ interface NavItem {
 const PRIMARY_NAV: NavItem[] = [
   { id: 'dashboard', label: '今日总览', shortLabel: '总览', icon: LayoutDashboard },
   { id: 'study', label: '每日背词', shortLabel: '背词', icon: BookOpen },
-  { id: 'phrases', label: '短语课程', shortLabel: '短语', icon: Layers },
+  { id: 'phrases', label: '系统课程', shortLabel: '课程', icon: Layers },
   { id: 'speaking', label: '语音对练', shortLabel: '对练', icon: MessageSquare },
   { id: 'context', label: '语境短文', shortLabel: '语境', icon: Feather },
 ];

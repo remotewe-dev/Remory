@@ -1,6 +1,9 @@
 import type {
   AiConfig,
   CefrLevel,
+  FoundationExercise,
+  FoundationFormulaBlock,
+  FoundationLesson,
   GrammarDrillItem,
   PhraseItem,
   PhraseTrack,
@@ -23,6 +26,7 @@ import {
   buildBatchEnrichMessages,
   buildContextStudioMessages,
   buildEnrichPhrasesMessages,
+  buildFoundationLessonMessages,
   buildGeneratePhraseUnitMessages,
   buildSingleMnemonicMessages,
   buildSpeakingStartMessages,
@@ -245,7 +249,7 @@ export async function generateContextSession(params: {
 
   const raw = await callLlmForJson<RawContextStudioResult>(config, messages, {
     temperature: config.temperature ?? 0.75,
-    maxTokens: 3200,
+    maxTokens: 3800,
   });
 
   if (!raw.storyData || !Array.isArray(raw.storyData.sentences) || raw.storyData.sentences.length === 0) {
@@ -269,7 +273,18 @@ export async function generateContextSession(params: {
         en: s.en ?? '',
         zh: s.zh ?? '',
         targetWordsUsed: Array.isArray(s.targetWordsUsed) ? s.targetWordsUsed : [],
-        grammarNote: s.grammarNote ?? '',
+        grammarNote: s.grammarNote ?? s.beginnerTip ?? '',
+        chunks: Array.isArray(s.chunks)
+          ? s.chunks
+              .filter((c) => c && typeof c.en === 'string' && typeof c.zh === 'string')
+              .map((c) => ({ en: c.en.trim(), zh: c.zh.trim() }))
+          : undefined,
+        collocations: Array.isArray(s.collocations)
+          ? s.collocations
+              .filter((c) => c && typeof c.en === 'string' && typeof c.zh === 'string')
+              .map((c) => ({ en: c.en.trim(), zh: c.zh.trim() }))
+          : undefined,
+        beginnerTip: typeof s.beginnerTip === 'string' ? s.beginnerTip.trim() : undefined,
       })),
       blanks: Array.isArray(raw.storyData.blanks)
         ? raw.storyData.blanks.map((b, idx) => ({
@@ -653,5 +668,146 @@ export async function sendAiSpeakingTurn(params: {
             targetUsed: h.targetUsed?.trim() || undefined,
           }))
       : [],
+  };
+}
+
+export async function generateAiFoundationLesson(params: {
+  config: AiConfig;
+  topic: string;
+  cefrLevel: CefrLevel;
+  unitNumber: number;
+}): Promise<FoundationLesson> {
+  const { config, topic, cefrLevel, unitNumber } = params;
+  const cleanTopic = topic.trim();
+  if (!cleanTopic) {
+    throw new Error('请先输入想补强的主题或困惑');
+  }
+
+  const messages = buildFoundationLessonMessages({
+    topic: cleanTopic,
+    cefrLevel,
+  });
+
+  const raw = await callLlmForJson<{
+    title?: string;
+    subtitle?: string;
+    summaryGoal?: string;
+    cefrLevel?: CefrLevel;
+    formulas?: Array<{
+      title?: string;
+      formula?: string;
+      plainExplain?: string;
+      compareWrong?: string;
+      compareRight?: string;
+      examples?: Array<{ en?: string; zh?: string; highlight?: string }>;
+    }>;
+    exercises?: Array<{
+      kind?: string;
+      promptZh?: string;
+      questionEn?: string;
+      options?: string[];
+      answerIndex?: number;
+      wordBank?: string[];
+      correctOrder?: string[];
+      explanationZh?: string;
+    }>;
+    speakingPromptHints?: string[];
+  }>(config, messages, {
+    temperature: 0.55,
+    maxTokens: 3200,
+  });
+
+  const now = Date.now();
+  const lessonId = `fnd-ai-${now}`;
+
+  const formulas: FoundationFormulaBlock[] = (Array.isArray(raw.formulas) ? raw.formulas : [])
+    .filter((b) => b && (b.formula?.trim() || b.plainExplain?.trim()))
+    .slice(0, 3)
+    .map((b, idx) => ({
+      title: b.title?.trim() || `核心规律 ${idx + 1}`,
+      formula: b.formula?.trim() || cleanTopic,
+      plainExplain: b.plainExplain?.trim() || '记住上面的地道骨架，多听例句培养语感。',
+      compareWrong: b.compareWrong?.trim() || undefined,
+      compareRight: b.compareRight?.trim() || undefined,
+      examples: Array.isArray(b.examples)
+        ? b.examples
+            .filter((e) => e && e.en?.trim())
+            .slice(0, 3)
+            .map((e) => ({
+              en: e.en!.trim(),
+              zh: e.zh?.trim() || '',
+              highlight: e.highlight?.trim() || undefined,
+            }))
+        : [],
+    }));
+
+  const exercises: FoundationExercise[] = [];
+  const rawExercises = Array.isArray(raw.exercises) ? raw.exercises : [];
+  for (let i = 0; i < rawExercises.length && exercises.length < 5; i += 1) {
+    const ex = rawExercises[i];
+    if (!ex) continue;
+
+    if (ex.kind === 'word_order') {
+      const order = Array.isArray(ex.correctOrder)
+        ? ex.correctOrder.map((s) => String(s).trim()).filter(Boolean)
+        : Array.isArray(ex.wordBank)
+          ? ex.wordBank.map((s) => String(s).trim()).filter(Boolean)
+          : [];
+      if (order.length >= 2) {
+        exercises.push({
+          id: `${lessonId}-q${exercises.length + 1}`,
+          kind: 'word_order',
+          promptZh: ex.promptZh?.trim() || '按正确英文语序把积木拼成完整句子：',
+          wordBank: [...order],
+          correctOrder: [...order],
+          explanationZh: ex.explanationZh?.trim() || `正确语序为：${order.join(' ')}`,
+        });
+      }
+      continue;
+    }
+
+    const opts = Array.isArray(ex.options)
+      ? ex.options.map((s) => String(s).trim()).filter(Boolean).slice(0, 4)
+      : [];
+    if (opts.length >= 2) {
+      const safeIdx =
+        typeof ex.answerIndex === 'number' && Number.isFinite(ex.answerIndex)
+          ? Math.max(0, Math.min(opts.length - 1, Math.round(ex.answerIndex)))
+          : 0;
+      const kind: 'choice' | 'spot_fix' = ex.kind === 'spot_fix' ? 'spot_fix' : 'choice';
+      exercises.push({
+        id: `${lessonId}-q${exercises.length + 1}`,
+        kind,
+        promptZh: ex.promptZh?.trim() || '选出最地道准确的一项：',
+        questionEn: ex.questionEn?.trim() || undefined,
+        options: opts,
+        answerIndex: safeIdx,
+        explanationZh: ex.explanationZh?.trim() || `正确答案为：${opts[safeIdx]}`,
+      });
+    }
+  }
+
+  if (formulas.length === 0 || exercises.length === 0) {
+    throw new Error('AI 未能生成完整的精讲与互动题，请换个描述重试一次。');
+  }
+
+  const speakingPromptHints = Array.isArray(raw.speakingPromptHints)
+    ? raw.speakingPromptHints.map((s) => String(s).trim()).filter(Boolean).slice(0, 4)
+    : [];
+
+  return {
+    id: lessonId,
+    unitNumber,
+    stage: 'AI 专属补课',
+    cefrLevel: raw.cefrLevel || cefrLevel,
+    title: raw.title?.trim() || cleanTopic.slice(0, 18),
+    subtitle: raw.subtitle?.trim() || `针对「${cleanTopic}」定制的大白话精讲与实战`,
+    summaryGoal: raw.summaryGoal?.trim() || `彻底搞懂并能张口用出「${cleanTopic}」。`,
+    formulas,
+    exercises,
+    speakingPromptHints:
+      speakingPromptHints.length > 0 ? speakingPromptHints : [cleanTopic],
+    isCustom: true,
+    createdAt: now,
   };
 }

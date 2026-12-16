@@ -635,13 +635,16 @@ async function handleCloudSync(request: Request, env: WorkerEnv): Promise<Respon
 }
 
 const WORKERS_AI_ALLOWED_MODELS = [
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/qwen/qwen3.8-27b',
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   '@cf/meta/llama-3.1-8b-instruct-fp8',
   '@cf/meta/llama-3.1-8b-instruct',
-  '@cf/google/gemma-3-12b-it',
 ] as const;
 
 const WORKERS_AI_DEFAULT_CASCADE = [
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/qwen/qwen3.8-27b',
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   '@cf/meta/llama-3.1-8b-instruct-fp8',
   '@cf/meta/llama-3.1-8b-instruct',

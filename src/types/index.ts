@@ -118,12 +118,23 @@ export type StoryGenre =
   | 'humor'
   | 'cinema';
 
+export interface StorySentenceChunk {
+  en: string;
+  zh: string;
+}
+
 export interface StorySentence {
   id: number;
   en: string;
   zh: string;
   targetWordsUsed: string[];
   grammarNote: string;
+  /** Beginner-friendly chunk-by-chunk reading breakdown */
+  chunks?: StorySentenceChunk[];
+  /** Reusable collocations highlighted from this sentence */
+  collocations?: StorySentenceChunk[];
+  /** One plain-Chinese friendly tip (no dry grammar jargon) */
+  beginnerTip?: string;
 }
 
 export interface ClozeBlank {
@@ -237,6 +248,64 @@ export interface UserPhraseProgress {
   isLeech: boolean;
   lastReviewedAt?: number;
   firstLearnedDate?: string;
+}
+
+export type FoundationStage =
+  | '起步小词'
+  | '时间与动作'
+  | '日常交流'
+  | '进阶长句'
+  | '听懂与地道输出'
+  | 'AI 专属补课';
+
+export interface FoundationExample {
+  en: string;
+  zh: string;
+  highlight?: string;
+}
+
+export interface FoundationFormulaBlock {
+  title: string;
+  formula: string;
+  plainExplain: string;
+  compareWrong?: string;
+  compareRight?: string;
+  examples: FoundationExample[];
+}
+
+export interface FoundationExercise {
+  id: string;
+  kind: 'word_order' | 'choice' | 'spot_fix';
+  promptZh: string;
+  questionEn?: string;
+  options?: string[];
+  answerIndex?: number;
+  wordBank?: string[];
+  correctOrder?: string[];
+  explanationZh: string;
+}
+
+export interface FoundationLesson {
+  id: string;
+  unitNumber: number;
+  stage: FoundationStage;
+  cefrLevel: CefrLevel;
+  title: string;
+  subtitle: string;
+  summaryGoal: string;
+  formulas: FoundationFormulaBlock[];
+  exercises: FoundationExercise[];
+  speakingPromptHints: string[];
+  isCustom?: boolean;
+  createdAt?: number;
+}
+
+export interface FoundationLessonProgress {
+  lessonId: string;
+  completedAt: number;
+  bestScore: number;
+  totalExercises: number;
+  completedDate?: string;
 }
 
 export type SpeakingScenarioId =

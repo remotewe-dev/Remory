@@ -368,12 +368,12 @@ export function SettingsPage() {
                   {
                     id: 'auto',
                     title: '智能自动（推荐）',
-                    desc: '优先 70B 高质量，自动回落省流模型',
+                    desc: '优先 Gemma 4 / Qwen 中文强模型，自动兜底',
                   },
                   {
-                    id: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-                    title: 'Llama 3.3 70B',
-                    desc: '英文短文与批改更地道细腻',
+                    id: '@cf/google/gemma-4-26b-a4b-it',
+                    title: 'Gemma 4 26B',
+                    desc: 'Google 开源双语模型，讲解细腻',
                   },
                   {
                     id: '@cf/meta/llama-3.1-8b-instruct-fp8',

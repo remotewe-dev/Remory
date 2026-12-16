@@ -30,8 +30,9 @@ export function buildContextStudioMessages(params: {
     })
     .join('\n');
 
-  const systemPrompt = `You are a warm, clear English coach who explains English sentences in everyday plain Chinese so even beginners understand immediately.
-NEVER use intimidating textbook grammar jargon (avoid terms like "非限制性定语从句", "动名词作表语", "状语从句省略", "宾语补足语"). Explain everything with plain human speech and sentence chunking.
+  const systemPrompt = `You are a patient, crystal-clear Chinese English teacher explaining sentences to beginners.
+STRICT BAN: NEVER write lazy or abstract grammar summaries like "使用了现在时态和被动语态" or "使用了不定式短语，表达了……" — those are useless to beginners and often factually wrong!
+Instead, ALWAYS break every sentence into concrete English-to-Chinese building blocks ("chunks"), concrete reusable phrases ("collocations"), and ONE super specific plain-Chinese tip ("beginnerTip") referencing exact words from that sentence.
 You MUST reply ONLY with a valid JSON object matching the exact schema requested—no markdown fences, no commentary outside JSON.`;
 
   const userPrompt = `Create a cohesive, engaging learning pack using ALL of the following target words:
@@ -41,12 +42,20 @@ Requirements:
 1. Story genre: ${genreMeta.promptHint}
 2. Target CEFR difficulty: ${cefrLevel}. Keep the English completely natural, vivid, and enjoyable—like a real short article or novel excerpt, never robotic!
 3. CRITICAL COLLOCATION QUALITY: Use every target word ONLY in 100% authentic, idiomatic native-English collocations (e.g., "allocate time/resources/funds", "play a significant role" — NEVER unnatural Chinglish like "allocate a role"). If a word needs its own dedicated clause to sound completely natural, give it one.
-4. Write 6 to 8 sentences so every target word appears naturally at least once (inflections like past tense/plural are encouraged when grammatically natural). Give priority/weak words memorable spotlight roles.
-5. For each sentence, provide a natural Chinese translation ("zh") and a beginner-friendly plain-Chinese breakdown ("grammarNote") in EXACTLY 3 short lines separated by "\\n" (NO dry grammar jargon!):
-   - Line 1: "断句顺读：" split the English sentence into 2-3 bite-sized chunks with quick plain-Chinese meaning so a beginner sees how to read it left-to-right.
-   - Line 2: "实用搭配：" highlight 1-2 reusable collocations or expressions from this sentence with Chinese meaning.
-   - Line 3: "小提醒：" give ONE friendly plain-Chinese tip (e.g., why a word adds -ed/-ing, why "had to + 动词原形", or an easy-to-confuse word).
-6. Create 6 "grammarDrills" testing word form ("word_form"), collocations ("collocation"), tense/voice ("tense"), or synonym nuances ("synonym") specifically anchored on these target words. Each drill must have exactly 4 distinct options and an easy-to-understand plain-Chinese explanation ("explanationZh", zero dry jargon).
+4. Write 6 to 7 sentences so every target word appears naturally at least once (inflections like past tense/plural are encouraged when grammatically natural). Give priority/weak words memorable spotlight roles.
+5. For EVERY sentence, provide ALL of the following beginner-friendly fields:
+   - "zh": natural, fluent Chinese translation.
+   - "chunks": break the EXACT English sentence in order into 2 to 4 bite-sized phrases, each paired with its literal plain-Chinese meaning so a beginner can read left-to-right like building blocks!
+     GOOD EXAMPLE for "To solve the mystery, Detective James had to adapt his approach and allocate more time.":
+     [
+       { "en": "To solve the mystery,", "zh": "为了解开这个谜团，" },
+       { "en": "Detective James had to adapt his approach", "zh": "侦探詹姆斯不得不调整自己的做法" },
+       { "en": "and allocate more time.", "zh": "并且腾出更多时间。" }
+     ]
+   - "collocations": 1 to 2 reusable English expressions taken directly from this sentence with plain Chinese meaning (e.g. { "en": "adapt one's approach", "zh": "调整做法" }, { "en": "allocate time", "zh": "分配/腾出时间" }).
+   - "beginnerTip": ONE concrete, friendly tip pointing to an ACTUAL word/pattern in this sentence (e.g. "had to 表示'过去不得不'，后面接动词原形，所以 adapt 和 allocate 都不用加 -ed。"). NEVER write vague lines like "使用了现在时态/被动语态"!
+   - "grammarNote": short plain-Chinese fallback summary (same as beginnerTip).
+6. Create 6 "grammarDrills" testing word form ("word_form"), collocations ("collocation"), tense/voice ("tense"), or synonym nuances ("synonym") specifically anchored on these target words. Each drill must have exactly 4 distinct options and a crystal-clear plain-Chinese explanation ("explanationZh") naming the exact reason why the right option fits.
 7. Create 3 "writingPrompts" focusing on the hardest / [PRIORITY WEAK WORD] items, covering ALL 3 modes:
    - Task 1 ("en_to_zh"): provide an authentic English sentence in "sourceEn" containing 1-2 target words, "promptZh" asking to translate it into natural Chinese, and a polished Chinese "referenceAnswer".
    - Task 2 ("zh_to_en"): a Chinese-to-English translation task with natural English "referenceAnswer".
@@ -60,10 +69,20 @@ Return STRICT JSON with this exact shape:
     "sentences": [
       {
         "id": 1,
-        "en": "Full English sentence...",
-        "zh": "地道中文翻译...",
-        "targetWordsUsed": ["word1"],
-        "grammarNote": "断句顺读：...\\n实用搭配：...\\n小提醒：..."
+        "en": "To solve the mystery, Detective James had to adapt his approach and allocate more time.",
+        "zh": "为了解开这个谜团，侦探詹姆斯不得不调整自己的做法并腾出更多时间。",
+        "targetWordsUsed": ["adapt", "approach", "allocate"],
+        "chunks": [
+          { "en": "To solve the mystery,", "zh": "为了解开这个谜团，" },
+          { "en": "Detective James had to adapt his approach", "zh": "侦探詹姆斯不得不调整自己的做法" },
+          { "en": "and allocate more time.", "zh": "并腾出更多时间。" }
+        ],
+        "collocations": [
+          { "en": "adapt one's approach", "zh": "调整做法" },
+          { "en": "allocate time", "zh": "分配/腾出时间" }
+        ],
+        "beginnerTip": "had to 表示“过去不得不”，后面必须接动词原形，所以 adapt 和 allocate 都不加 -ed。",
+        "grammarNote": "had to 表示“过去不得不”，后面必须接动词原形，所以 adapt 和 allocate 都不加 -ed。"
       }
     ],
     "blanks": []
@@ -454,6 +473,97 @@ Return STRICT JSON:
       "enSuggestion": "Natural English reply idea 2.",
       "targetUsed": "optional target word/phrase used"
     }
+  ]
+}`,
+    },
+  ];
+}
+
+export function buildFoundationLessonMessages(params: {
+  topic: string;
+  cefrLevel: CefrLevel;
+}): ChatMessage[] {
+  const { topic, cefrLevel } = params;
+  return [
+    {
+      role: 'system',
+      content: `You are a beloved, crystal-clear English coach for Chinese beginners and intermediate learners (CEFR ${cefrLevel}).
+Your superpower is explaining tricky English grammar, sentence patterns, or practical usage in PLAIN, friendly Chinese — NEVER intimidating textbook jargon!
+Every lesson you design MUST include:
+1. Exactly 2 clear formula blocks with plain-Chinese intuition, a concrete Chinese-English mistake comparison ("compareWrong" vs "compareRight"), and 2-3 natural spoken/daily examples with an exact substring "highlight".
+2. Exactly 4 fun, practical exercises: 2 "word_order" (3-5 natural phrase chunks in "correctOrder" & "wordBank"), 1 "spot_fix" (4 options, 1 correct), and 1 "choice" (4 options, 1 correct), each with a warm plain-Chinese "explanationZh".
+3. 3 reusable "speakingPromptHints" the learner can immediately practice in spoken conversation.
+Return ONLY a strict valid JSON object with no markdown fences.`,
+    },
+    {
+      role: 'user',
+      content: `Create a custom zero-jargon mini-lesson on the learner's requested topic:
+"${topic}"
+Target level: CEFR ${cefrLevel}.
+
+Return STRICT JSON:
+{
+  "title": "6-14个汉字的吸睛易懂课名",
+  "subtitle": "一句话大白话说明本课解决什么痛点",
+  "summaryGoal": "学完这节课能立刻掌握什么能力（1句话）",
+  "cefrLevel": "${cefrLevel}",
+  "formulas": [
+    {
+      "title": "规则/场景 1 的大白话标题",
+      "formula": "一眼看懂的句型骨架公式",
+      "plainExplain": "2-3句零术语大白话讲解，让初学者秒懂直觉。",
+      "compareWrong": "常见中式错误例句（英文）",
+      "compareRight": "地道正确英文例句",
+      "examples": [
+        {
+          "en": "Natural English example sentence 1.",
+          "zh": "自然中文翻译 1。",
+          "highlight": "exact substring from en to highlight"
+        },
+        {
+          "en": "Natural English example sentence 2.",
+          "zh": "自然中文翻译 2。",
+          "highlight": "exact substring from en to highlight"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "kind": "word_order",
+      "promptZh": "把积木拼成地道英文：...",
+      "wordBank": ["Chunk 1", "chunk 2", "chunk 3", "chunk 4."],
+      "correctOrder": ["Chunk 1", "chunk 2", "chunk 3", "chunk 4."],
+      "explanationZh": "大白话解释为什么按这个语序。"
+    },
+    {
+      "kind": "spot_fix",
+      "promptZh": "找出没有中式错误的一句：",
+      "questionEn": "表达「...」",
+      "options": ["Wrong A.", "Right B.", "Wrong C.", "Wrong D."],
+      "answerIndex": 1,
+      "explanationZh": "大白话解释为什么选 B。"
+    },
+    {
+      "kind": "choice",
+      "promptZh": "场景实战选择：",
+      "questionEn": "Natural English sentence with ____ blank.",
+      "options": ["opt1", "opt2", "opt3", "opt4"],
+      "answerIndex": 0,
+      "explanationZh": "大白话解释原因。"
+    },
+    {
+      "kind": "word_order",
+      "promptZh": "把积木拼成：...",
+      "wordBank": ["Chunk 1", "chunk 2", "chunk 3."],
+      "correctOrder": ["Chunk 1", "chunk 2", "chunk 3."],
+      "explanationZh": "大白话解析。"
+    }
+  ],
+  "speakingPromptHints": [
+    "reusable pattern 1 ...",
+    "reusable pattern 2 ...",
+    "reusable pattern 3 ..."
   ]
 }`,
     },

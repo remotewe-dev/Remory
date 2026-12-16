@@ -809,15 +809,15 @@ export function ContextStudioPage() {
                   >
                     <Lightbulb className="h-3.5 w-3.5 text-[#FF9500]" />
                     {expandedGrammarIds.size === activeSession.storyData.sentences.length
-                      ? '收起精讲'
-                      : '全部精讲'}
+                      ? '收起拆句'
+                      : '全部拆句'}
                   </button>
                 </div>
               </div>
 
               <div className="mt-5 space-y-3">
                 <p className="text-xs text-[#86868B]">
-                  蓝色标亮为本组目标词，点击任意英文单词可即点即译，卡壳的句子可展开「大白话精讲」：
+                  蓝色标亮为本组目标词，点击任意英文单词可即点即译，卡壳的句子点「积木拆句」一步步顺读：
                 </p>
 
                 {/* Sentence Cards (Pure English by default, tap per-sentence 译文 / 大白话精讲) */}
@@ -877,7 +877,10 @@ export function ContextStudioPage() {
                               {revealedZhIds.has(sentence.id) ? '隐藏译文' : '查看译文'}
                             </button>
                           )}
-                          {sentence.grammarNote && (
+                          {(sentence.chunks?.length ||
+                            sentence.collocations?.length ||
+                            sentence.beginnerTip ||
+                            sentence.grammarNote) && (
                             <button
                               type="button"
                               onClick={() =>
@@ -891,16 +894,86 @@ export function ContextStudioPage() {
                               className="inline-flex items-center gap-1 text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
                             >
                               <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
-                              {grammarOpen ? '收起精讲' : '大白话精讲'}
+                              {grammarOpen ? '收起拆句' : '积木拆句'}
                             </button>
                           )}
                         </div>
 
-                        {sentence.grammarNote && grammarOpen && (
-                          <div className="mt-2 animate-fade-up whitespace-pre-line rounded-xl border border-black/[0.06] bg-white p-3.5 text-xs leading-6 text-[#1D1D1F] dark:border-white/[0.08] dark:bg-[#1C1C1E] dark:text-[#D1D1D6]">
-                            {sentence.grammarNote}
-                          </div>
-                        )}
+                        {grammarOpen &&
+                          (sentence.chunks?.length ||
+                            sentence.collocations?.length ||
+                            sentence.beginnerTip ||
+                            sentence.grammarNote) && (
+                            <div className="mt-2.5 animate-fade-up space-y-3 rounded-xl border border-black/[0.06] bg-white p-3.5 text-xs dark:border-white/[0.08] dark:bg-[#1C1C1E]">
+                              {sentence.chunks && sentence.chunks.length > 0 ? (
+                                <>
+                                  {/* Building-block chunk-by-chunk breakdown */}
+                                  <div className="space-y-1.5">
+                                    <div className="text-[11px] font-semibold text-[#86868B]">
+                                      像搭积木一样顺读
+                                    </div>
+                                    <div className="space-y-1.5">
+                                      {sentence.chunks.map((ch, cIdx) => (
+                                        <div
+                                          key={cIdx}
+                                          className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-lg bg-[#F5F5F7]/80 px-2.5 py-1.5 dark:bg-[#2C2C2E]/70"
+                                        >
+                                          <span className="font-serif text-[13px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+                                            {ch.en}
+                                          </span>
+                                          <span className="text-[11px] text-[#86868B]">→</span>
+                                          <span className="text-xs text-[#6E6E73] dark:text-[#D1D1D6]">
+                                            {ch.zh}
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  {/* Reusable collocations */}
+                                  {sentence.collocations && sentence.collocations.length > 0 && (
+                                    <div className="space-y-1.5">
+                                      <div className="text-[11px] font-semibold text-[#86868B]">
+                                        可以直接抄来用的搭配
+                                      </div>
+                                      <div className="flex flex-wrap gap-1.5">
+                                        {sentence.collocations.map((col, colIdx) => (
+                                          <span
+                                            key={colIdx}
+                                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0071E3]/[0.08] px-2.5 py-1 text-[11.5px] dark:bg-[#0A84FF]/15"
+                                          >
+                                            <strong className="font-mono font-semibold text-[#0071E3] dark:text-[#64D2FF]">
+                                              {col.en}
+                                            </strong>
+                                            <span className="text-[#6E6E73] dark:text-[#D1D1D6]">
+                                              {col.zh}
+                                            </span>
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Friendly beginner tip */}
+                                  {(sentence.beginnerTip || sentence.grammarNote) && (
+                                    <div className="rounded-lg bg-[#FF9500]/[0.08] px-3 py-2 leading-relaxed text-[#7A4100] dark:bg-[#FF9F0A]/15 dark:text-[#FFD180]">
+                                      <strong className="mr-1 font-semibold">小提醒：</strong>
+                                      {sentence.beginnerTip || sentence.grammarNote}
+                                    </div>
+                                  )}
+                                </>
+                              ) : (
+                                <div className="space-y-1.5">
+                                  <div className="whitespace-pre-line leading-6 text-[#1D1D1F] dark:text-[#D1D1D6]">
+                                    {sentence.grammarNote}
+                                  </div>
+                                  <div className="text-[11px] text-[#86868B]">
+                                    注：这篇是之前生成的旧档案，点击上方「生成语境短文」重新生成一篇，即可体验新版逐块积木拆句。
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
                       </div>
                     );
                   })}

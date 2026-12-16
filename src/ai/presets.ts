@@ -20,7 +20,8 @@ export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
     defaultModel: 'auto',
     suggestedModels: [
       'auto',
-      '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      '@cf/google/gemma-4-26b-a4b-it',
+      '@cf/qwen/qwen3.8-27b',
       '@cf/meta/llama-3.1-8b-instruct-fp8',
     ],
     description:

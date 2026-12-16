@@ -9,6 +9,8 @@ import type {
   AppSettings,
   CloudSyncConfig,
   DailyLog,
+  FoundationLesson,
+  FoundationLessonProgress,
   PhraseUnit,
   PracticeSession,
   SpeakingSession,
@@ -22,6 +24,8 @@ import { isNativeApp, nativeAwareFetch } from '../utils/platform';
 
 const DEFAULT_NATIVE_SYNC_ENDPOINT = 'https://remory.dpdns.org/api/sync';
 const STUDY_CHECKPOINT_KEY = 'remory-study-session-v1';
+const FOUNDATION_PROGRESS_KEY = 'remory-foundation-progress-v1';
+const CUSTOM_FOUNDATION_LESSONS_KEY = 'remory-foundation-custom-v1';
 const CLOUD_BOOK_IDS = new Set(CLOUD_WORDBOOK_CATALOG.map((b) => b.id));
 
 export interface CloudSyncPayload {
@@ -39,6 +43,8 @@ export interface CloudSyncPayload {
   customPhraseUnits: PhraseUnit[];
   phraseProgress: UserPhraseProgress[];
   speakingSessions: SpeakingSession[];
+  foundationProgress?: Record<string, FoundationLessonProgress>;
+  customFoundationLessons?: FoundationLesson[];
   studyCheckpoint?: string | null;
 }
 
@@ -232,11 +238,40 @@ async function collectLocalSyncPayload(settings: AppSettings): Promise<CloudSync
   const customPhraseUnits = allPhraseUnits.filter((u) => !u.isBuiltin);
 
   let studyCheckpoint: string | null = null;
+  let foundationProgress: Record<string, FoundationLessonProgress> = {};
+  let customFoundationLessons: FoundationLesson[] = [];
   if (typeof window !== 'undefined') {
     try {
       studyCheckpoint = window.localStorage.getItem(STUDY_CHECKPOINT_KEY);
     } catch {
       studyCheckpoint = null;
+    }
+    try {
+      const rawFoundation = window.localStorage.getItem(FOUNDATION_PROGRESS_KEY);
+      if (rawFoundation) {
+        const parsed = JSON.parse(rawFoundation) as unknown;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const entries = Object.entries(parsed as Record<string, FoundationLessonProgress>).sort(
+            ([a], [b]) => a.localeCompare(b)
+          );
+          foundationProgress = Object.fromEntries(entries);
+        }
+      }
+    } catch {
+      foundationProgress = {};
+    }
+    try {
+      const rawCustomLessons = window.localStorage.getItem(CUSTOM_FOUNDATION_LESSONS_KEY);
+      if (rawCustomLessons) {
+        const parsed = JSON.parse(rawCustomLessons) as unknown;
+        if (Array.isArray(parsed)) {
+          customFoundationLessons = (parsed as FoundationLesson[])
+            .filter((l) => l && typeof l.id === 'string')
+            .sort((a, b) => a.id.localeCompare(b.id));
+        }
+      }
+    } catch {
+      customFoundationLessons = [];
     }
   }
 
@@ -255,6 +290,8 @@ async function collectLocalSyncPayload(settings: AppSettings): Promise<CloudSync
     customPhraseUnits: [...customPhraseUnits].sort((a, b) => a.id.localeCompare(b.id)),
     phraseProgress: [...phraseProgress].sort((a, b) => a.phraseId.localeCompare(b.phraseId)),
     speakingSessions: [...speakingSessions].sort((a, b) => a.id.localeCompare(b.id)),
+    foundationProgress,
+    customFoundationLessons,
     studyCheckpoint,
   };
 }
@@ -336,6 +373,35 @@ function mergeStudyCheckpoint(
   const r = parse(remoteRaw);
   if (l && r) return r.updatedAt > l.updatedAt ? r.raw : l.raw;
   return l?.raw ?? r?.raw ?? null;
+}
+
+function mergeFoundationProgress(
+  localMap?: Record<string, FoundationLessonProgress>,
+  remoteMap?: Record<string, FoundationLessonProgress>
+): Record<string, FoundationLessonProgress> {
+  const keys = Array.from(
+    new Set([...Object.keys(localMap ?? {}), ...Object.keys(remoteMap ?? {})])
+  ).sort((a, b) => a.localeCompare(b));
+  const merged: Record<string, FoundationLessonProgress> = {};
+  for (const key of keys) {
+    const a = localMap?.[key];
+    const b = remoteMap?.[key];
+    if (a && b) {
+      const newer = (b.completedAt ?? 0) >= (a.completedAt ?? 0) ? b : a;
+      merged[key] = {
+        lessonId: key,
+        completedAt: Math.max(a.completedAt ?? 0, b.completedAt ?? 0),
+        bestScore: Math.max(a.bestScore ?? 0, b.bestScore ?? 0),
+        totalExercises: Math.max(a.totalExercises ?? 0, b.totalExercises ?? 0),
+        completedDate: newer.completedDate ?? a.completedDate ?? b.completedDate,
+      };
+    } else if (a) {
+      merged[key] = a;
+    } else if (b) {
+      merged[key] = b;
+    }
+  }
+  return merged;
 }
 
 export function mergeSyncPayloads(
@@ -441,6 +507,17 @@ export function mergeSyncPayloads(
   const remoteTs = remote.settingsUpdatedAt ?? 0;
   const remoteSettingsWon = remoteTs > localTs;
 
+  const customFoundationMap = new Map<string, FoundationLesson>();
+  for (const l of local.customFoundationLessons ?? []) {
+    customFoundationMap.set(l.id, l);
+  }
+  for (const l of remote.customFoundationLessons ?? []) {
+    const existing = customFoundationMap.get(l.id);
+    if (!existing || (l.createdAt ?? 0) > (existing.createdAt ?? 0)) {
+      customFoundationMap.set(l.id, l);
+    }
+  }
+
   const merged: CloudSyncPayload = {
     schemaVersion: 3,
     appName: 'Remory',
@@ -460,6 +537,13 @@ export function mergeSyncPayloads(
       a.phraseId.localeCompare(b.phraseId)
     ),
     speakingSessions: Array.from(speakingMap.values()).sort((a, b) => a.id.localeCompare(b.id)),
+    foundationProgress: mergeFoundationProgress(
+      local.foundationProgress,
+      remote.foundationProgress
+    ),
+    customFoundationLessons: Array.from(customFoundationMap.values()).sort((a, b) =>
+      a.id.localeCompare(b.id)
+    ),
     studyCheckpoint: mergeStudyCheckpoint(local.studyCheckpoint, remote.studyCheckpoint),
   };
 
@@ -512,6 +596,36 @@ async function applyMergedPayloadToLocal(
   if (typeof window !== 'undefined' && merged.studyCheckpoint) {
     try {
       window.localStorage.setItem(STUDY_CHECKPOINT_KEY, merged.studyCheckpoint);
+    } catch {
+      // Ignore storage error
+    }
+  }
+
+  if (
+    typeof window !== 'undefined' &&
+    merged.foundationProgress &&
+    Object.keys(merged.foundationProgress).length > 0
+  ) {
+    try {
+      window.localStorage.setItem(
+        FOUNDATION_PROGRESS_KEY,
+        JSON.stringify(merged.foundationProgress)
+      );
+    } catch {
+      // Ignore storage error
+    }
+  }
+
+  if (
+    typeof window !== 'undefined' &&
+    merged.customFoundationLessons &&
+    merged.customFoundationLessons.length > 0
+  ) {
+    try {
+      window.localStorage.setItem(
+        CUSTOM_FOUNDATION_LESSONS_KEY,
+        JSON.stringify(merged.customFoundationLessons)
+      );
     } catch {
       // Ignore storage error
     }

@@ -1,0 +1,1973 @@
+[
+  {
+    "id": "fnd-01",
+    "unitNumber": 1,
+    "stage": "起步小词",
+    "cefrLevel": "A2",
+    "title": "英语最底层语序",
+    "subtitle": "谁 + 做什么 + 什么 + 地点时间（告别中式倒装）",
+    "summaryGoal": "掌握英文最核心的说话顺序，以及形容词前必须加 am / is / are 的铁律。",
+    "formulas": [
+      {
+        "title": "铁律 1：先说「谁干了啥」，地点和时间放最后",
+        "formula": "谁 + 动词 + 对象 + [地点] + [时间]",
+        "plainExplain": "中文习惯把时间和地点放在前面（我昨天在咖啡馆遇见了她），但英文习惯先把核心动作直接抛出来，再把地点和时间像尾巴一样补在后面。",
+        "compareWrong": "I yesterday at the cafe met her.",
+        "compareRight": "I met her at the cafe yesterday.",
+        "examples": [
+          {
+            "en": "I met her at the cafe yesterday.",
+            "zh": "我昨天在咖啡馆遇见了她。",
+            "highlight": "at the cafe yesterday"
+          },
+          {
+            "en": "She practices English in her room every evening.",
+            "zh": "她每天晚上在房间里练习英语。",
+            "highlight": "in her room every evening"
+          },
+          {
+            "en": "We finished the project at the office last Friday.",
+            "zh": "我们上周五在办公室完成了这个项目。",
+            "highlight": "at the office last Friday"
+          }
+        ]
+      },
+      {
+        "title": "铁律 2：描述状态时，必须用 am / is / are 粘起来",
+        "formula": "谁 + am / is / are + 形容词或身份",
+        "plainExplain": "英文每个完整句子都必须有动词。形容词（tired / busy / happy）不是动词，所以绝不能说 I very tired，中间一定要塞进 am / is / are。",
+        "compareWrong": "I very busy today.",
+        "compareRight": "I am very busy today.",
+        "examples": [
+          {
+            "en": "I am a bit tired today.",
+            "zh": "我今天有点累。",
+            "highlight": "am a bit tired"
+          },
+          {
+            "en": "This coffee is really smooth.",
+            "zh": "这杯咖啡真的很顺口。",
+            "highlight": "is really smooth"
+          },
+          {
+            "en": "The subway is usually crowded in the morning.",
+            "zh": "早上地铁通常很挤。",
+            "highlight": "is usually crowded"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-01-q1",
+        "kind": "word_order",
+        "promptZh": "按英文语序把积木拼成一句：我昨天在公园看到了他。",
+        "wordBank": ["I", "saw him", "in the park", "yesterday."],
+        "correctOrder": ["I", "saw him", "in the park", "yesterday."],
+        "explanationZh": "英文先说「谁干了啥」（I saw him），再补「地点」（in the park），最后放「时间」（yesterday）。"
+      },
+      {
+        "id": "fnd-01-q2",
+        "kind": "spot_fix",
+        "promptZh": "下面哪一句才是地道、没有漏掉动词的英文？",
+        "questionEn": "表达「她今天很开心」",
+        "options": [
+          "She very happy today.",
+          "She is very happy today.",
+          "She today is very happy.",
+          "Very happy she is today."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "happy 是形容词不是动词，必须用 is 连接；时间 today 放在句尾最自然。"
+      },
+      {
+        "id": "fnd-01-q3",
+        "kind": "word_order",
+        "promptZh": "把积木排成地道英文：他每天早上在家里喝咖啡。",
+        "wordBank": ["He", "drinks coffee", "at home", "every morning."],
+        "correctOrder": ["He", "drinks coffee", "at home", "every morning."],
+        "explanationZh": "先说主干 He drinks coffee，再补地点 at home，最后补时间 every morning。"
+      },
+      {
+        "id": "fnd-01-q4",
+        "kind": "choice",
+        "promptZh": "选出最符合英文表达习惯的句子：",
+        "questionEn": "表达「这家店周末总是很忙」",
+        "options": [
+          "This shop always busy on weekends.",
+          "This shop is always busy on weekends.",
+          "On weekends always busy this shop.",
+          "This shop are always busy on weekends."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "This shop 是单数，所以用 is 连接形容词 busy，时间 on weekends 放句尾。"
+      }
+    ],
+    "speakingPromptHints": [
+      "I am ... today",
+      "at home every evening",
+      "in the morning"
+    ]
+  },
+  {
+    "id": "fnd-02",
+    "unitNumber": 2,
+    "stage": "起步小词",
+    "cefrLevel": "A2",
+    "title": "一分钟搞懂 a / an / the",
+    "subtitle": "告别「冠词随缘加」，记住 3 条极简直觉",
+    "summaryGoal": "分清泛指一个（a/an）、双方心照不宣的那个（the），以及什么时候干脆不加冠词。",
+    "formulas": [
+      {
+        "title": "直觉 1：第一次提、随便哪一个 → a / an；你我都知道是哪一个 → the",
+        "formula": "第一次提到：a / an + 单数名词　｜　特指/再次提到：the + 名词",
+        "plainExplain": "a/an 相当于中文的「某个、一个」（按读音选：元音开头如 apple / hour 用 an）；the 相当于「刚才说的那个、屋里唯一那个」（比如关一下门 close the door，因为屋里就那扇门）。",
+        "compareWrong": "I bought phone yesterday. Phone is very light.",
+        "compareRight": "I bought a phone yesterday. The phone is very light.",
+        "examples": [
+          {
+            "en": "I bought a new jacket yesterday, and the jacket fits great.",
+            "zh": "我昨天买了件新外套，这件外套特别合身。",
+            "highlight": "a new jacket ... the jacket"
+          },
+          {
+            "en": "Could you close the window? It's getting chilly.",
+            "zh": "能把窗户关一下吗？有点变凉了。",
+            "highlight": "the window"
+          },
+          {
+            "en": "It takes about an hour to get to the airport.",
+            "zh": "去机场大概需要一个小时。",
+            "highlight": "an hour ... the airport"
+          }
+        ]
+      },
+      {
+        "title": "直觉 2：泛指一大类事物、三餐和日常抽象概念 → 不加 the",
+        "formula": "复数泛指（cats / books）或不可数泛指（coffee / music）→ 裸奔最自然",
+        "plainExplain": "说「我喜欢喝咖啡、我喜欢猫、我们去吃午饭」是在聊整个大类，千万别多此一举加 the！只有特指「桌子上那杯咖啡」时才加 the。",
+        "compareWrong": "I love the coffee and the music.",
+        "compareRight": "I love coffee and music.",
+        "examples": [
+          {
+            "en": "I usually drink coffee after breakfast.",
+            "zh": "我通常早饭后喝咖啡。",
+            "highlight": "drink coffee after breakfast"
+          },
+          {
+            "en": "The coffee at that corner cafe is amazing.",
+            "zh": "街角那家咖啡馆的咖啡超赞（特指那家的）。",
+            "highlight": "The coffee"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-02-q1",
+        "kind": "choice",
+        "promptZh": "第一次提起「我找了份新工作」，前面该加什么？",
+        "questionEn": "Guess what? I just got ____ new job in Shanghai.",
+        "options": ["the", "a", "an", "不填"],
+        "answerIndex": 1,
+        "explanationZh": "第一次提到某一份工作（对方还不知道具体是哪份），new 是辅音开头，所以用 a。"
+      },
+      {
+        "id": "fnd-02-q2",
+        "kind": "choice",
+        "promptZh": "「去那儿要一小时」—— hour 的 h 不发音，选哪个？",
+        "questionEn": "We waited for almost ____ hour outside the museum.",
+        "options": ["a", "an", "the", "不填"],
+        "answerIndex": 1,
+        "explanationZh": "a 还是 an 看「发音」不看字母！hour 读 /ˈaʊər/ 元音开头，所以配 an hour。"
+      },
+      {
+        "id": "fnd-02-q3",
+        "kind": "spot_fix",
+        "promptZh": "想泛指「我特别喜欢猫，也喜欢听音乐」，哪一句最地道？",
+        "questionEn": "泛指一大类事物不加 the",
+        "options": [
+          "I really love the cats and the music.",
+          "I really love cats and music.",
+          "I really love a cat and a music.",
+          "I really love the cat and music."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "泛指所有猫用复数 cats，泛指音乐用不可数 music，都不加 the。"
+      },
+      {
+        "id": "fnd-02-q4",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：请把桌上那本书递给我。",
+        "wordBank": ["Please pass me", "the book", "on the table."],
+        "correctOrder": ["Please pass me", "the book", "on the table."],
+        "explanationZh": "特指桌上那一本，双方一眼就能看到，所以用 the book 和 on the table。"
+      }
+    ],
+    "speakingPromptHints": [
+      "a new ... / the ...",
+      "an hour",
+      "I love coffee / music"
+    ]
+  },
+  {
+    "id": "fnd-03",
+    "unitNumber": 3,
+    "stage": "起步小词",
+    "cefrLevel": "A2",
+    "title": "in / on / at 画面感与 for / since",
+    "subtitle": "用「盒子 / 表面 / 钉子点」一秒记住所有高频介词",
+    "summaryGoal": "再也不用死背介词表，用空间与时间画面感秒选 in / on / at，并分清 for 和 since。",
+    "formulas": [
+      {
+        "title": "时间 & 空间倒三角：in 是大盒子，on 是具体一天/表面，at 是精确一点",
+        "formula": "in（年/月/季节/城市/房间内） → on（具体某天/星期/表面） → at（几点钟/具体小地点）",
+        "plainExplain": "想象一个倒三角：越大越包住你的用 in（in 2026 / in July / in Beijing）；贴在表面或具体到「某一天」用 on（on Monday / on May 1st / on the desk）；精确到一个小点或具体时刻用 at（at 7:30 / at the station / at home）。",
+        "compareWrong": "Let's meet in Friday at the morning.",
+        "compareRight": "Let's meet on Friday morning.",
+        "examples": [
+          {
+            "en": "I was born in October, and my birthday is on October 12th.",
+            "zh": "我出生在十月，生日是十月十二号。",
+            "highlight": "in October ... on October 12th"
+          },
+          {
+            "en": "The train leaves at 8:15 from Platform 3.",
+            "zh": "火车 8 点 15 分从 3 号站台发车。",
+            "highlight": "at 8:15"
+          },
+          {
+            "en": "Your keys are on the kitchen counter.",
+            "zh": "你的钥匙在厨房台面上。",
+            "highlight": "on the kitchen counter"
+          }
+        ]
+      },
+      {
+        "title": "持续多久用 for + 时间段；从何时开始用 since + 起点",
+        "formula": "for + 多久（three years / two hours）　｜　since + 起点（2022 / last month）",
+        "plainExplain": "数得出「多长一段」用 for（for 20 minutes / for five years）；只给「起始那一刻」用 since（since Monday / since 2021）。",
+        "compareWrong": "I have lived here since three years.",
+        "compareRight": "I have lived here for three years.",
+        "examples": [
+          {
+            "en": "I have been learning English for six months.",
+            "zh": "我学英语已经六个月了。",
+            "highlight": "for six months"
+          },
+          {
+            "en": "We have been close friends since college.",
+            "zh": "我们从大学起就是好朋友了。",
+            "highlight": "since college"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-03-q1",
+        "kind": "choice",
+        "promptZh": "具体到「星期三」和「三点钟」，应该怎么配？",
+        "questionEn": "The team meeting is ____ Wednesday ____ 3:00 p.m.",
+        "options": ["in / on", "on / at", "at / on", "on / in"],
+        "answerIndex": 1,
+        "explanationZh": "具体某一天（Wednesday）用 on，精确时刻（3:00 p.m.）用 at。"
+      },
+      {
+        "id": "fnd-03-q2",
+        "kind": "choice",
+        "promptZh": "「从 2023 年起我就在这里工作」—— 2023 是起点，选哪个？",
+        "questionEn": "I have worked at this company ____ 2023.",
+        "options": ["for", "since", "in", "at"],
+        "answerIndex": 1,
+        "explanationZh": "2023 是一个时间起点，前面必须用 since；如果说「三年了」才用 for three years。"
+      },
+      {
+        "id": "fnd-03-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：我们周五晚上在地铁站见吧。",
+        "wordBank": ["Let's meet", "at the subway station", "on Friday night."],
+        "correctOrder": ["Let's meet", "at the subway station", "on Friday night."],
+        "explanationZh": "具体小地点用 at the subway station，具体某一天的晚上用 on Friday night。"
+      },
+      {
+        "id": "fnd-03-q4",
+        "kind": "spot_fix",
+        "promptZh": "下面哪一句的介词搭配完全没有踩坑？",
+        "questionEn": "表达「我等了二十分钟」",
+        "options": [
+          "I waited here since twenty minutes.",
+          "I waited here for twenty minutes.",
+          "I waited here at twenty minutes.",
+          "I waited here on twenty minutes."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "twenty minutes 是一段时间长度，搭配 for twenty minutes。"
+      }
+    ],
+    "speakingPromptHints": [
+      "on Friday evening",
+      "at ... o'clock",
+      "for two years / since 2023"
+    ]
+  },
+  {
+    "id": "fnd-04",
+    "unitNumber": 4,
+    "stage": "起步小词",
+    "cefrLevel": "A2",
+    "title": "There is / are 与常用数量词",
+    "subtitle": "彻底分清「某处有」与「我拥有」，不再混用 much / many",
+    "summaryGoal": "改掉 There have 的典型中式错误，并轻松选对 many / much 和 a few / a little。",
+    "formulas": [
+      {
+        "title": "铁律：「某地存在某物」只用 There is / There are，绝不说 There have！",
+        "formula": "There is + 单数/不可数名词　｜　There are + 复数名词",
+        "plainExplain": "中文里「我有一本书」和「桌上有一本书」都用“有”，但英文分得很清：人拥有用 have（I have a book），某地存在用 There is/are（There is a book on the desk）。",
+        "compareWrong": "There have many nice cafes near my home.",
+        "compareRight": "There are many nice cafes near my home.",
+        "examples": [
+          {
+            "en": "There is a quiet park right behind my apartment.",
+            "zh": "我公寓正后面有一个很安静的公园。",
+            "highlight": "There is"
+          },
+          {
+            "en": "There are plenty of seats left in the back row.",
+            "zh": "后排还有很多空位。",
+            "highlight": "There are"
+          },
+          {
+            "en": "There isn't much traffic at this hour.",
+            "zh": "这个点路上车不多。",
+            "highlight": "There isn't much"
+          }
+        ]
+      },
+      {
+        "title": "可数配 many / a few；不可数（时间/水/钱/信息）配 much / a little",
+        "formula": "数得清个数的（ideas / friends）：many / a few　｜　数不清的（time / advice / money）：much / a little",
+        "plainExplain": "小技巧：拿不准的时候，a lot of / plenty of 是万能王，可数不可数全都能接！另外注意 information、advice、furniture 在英文里是不可数，绝不加 -s。",
+        "compareWrong": "She gave me many useful advices.",
+        "compareRight": "She gave me a lot of useful advice.",
+        "examples": [
+          {
+            "en": "I only have a few minutes before my next call.",
+            "zh": "距离我下一个电话只剩几分钟了。",
+            "highlight": "a few minutes"
+          },
+          {
+            "en": "Could you give me a little more time to double-check?",
+            "zh": "能多给我一点时间核对一下吗？",
+            "highlight": "a little more time"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-04-q1",
+        "kind": "spot_fix",
+        "promptZh": "找出没有中式「There have」错误的句子：",
+        "questionEn": "表达「这家书店里有很多英文书」",
+        "options": [
+          "There have many English books in this store.",
+          "There is many English books in this store.",
+          "There are many English books in this store.",
+          "Here have many English books in this store."
+        ],
+        "answerIndex": 2,
+        "explanationZh": "某处存在某物用 There be，English books 是复数，所以用 There are。"
+      },
+      {
+        "id": "fnd-04-q2",
+        "kind": "choice",
+        "promptZh": "time（时间）不可数，「我们没多少时间了」怎么选？",
+        "questionEn": "Hurry up, we don't have ____ time left.",
+        "options": ["many", "much", "a few", "few"],
+        "answerIndex": 1,
+        "explanationZh": "time 表示时间时不可数，否定句搭配 much time（或 a lot of time）。"
+      },
+      {
+        "id": "fnd-04-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：附近有一家很棒的咖啡馆。",
+        "wordBank": ["There is", "a great cafe", "right around", "the corner."],
+        "correctOrder": ["There is", "a great cafe", "right around", "the corner."],
+        "explanationZh": "There is + 单数名词 a great cafe，right around the corner 是超地道口语「就在拐角附近」。"
+      },
+      {
+        "id": "fnd-04-q4",
+        "kind": "choice",
+        "promptZh": "「我有几个问题想确认一下」—— questions 可数，选哪个？",
+        "questionEn": "I have ____ quick questions before we start.",
+        "options": ["a little", "a few", "much", "little"],
+        "answerIndex": 1,
+        "explanationZh": "questions 是可数复数，“有几个（肯定语气）”用 a few。"
+      }
+    ],
+    "speakingPromptHints": [
+      "There is a ... near ...",
+      "There are plenty of ...",
+      "a few minutes / a little time"
+    ]
+  },
+  {
+    "id": "fnd-05",
+    "unitNumber": 5,
+    "stage": "时间与动作",
+    "cefrLevel": "A2",
+    "title": "日常习惯 vs 此刻正在做",
+    "subtitle": "轻松区分 I do 与 I am doing，不再用错 -ing",
+    "summaryGoal": "分清长期习惯/事实和眼下正在发生的事，并养成第三人称单数加 -s 的习惯。",
+    "formulas": [
+      {
+        "title": "场景 1：说日常习惯、规律或事实 → 动词原形（他/她/它加 -s）",
+        "formula": "I / You / We / They + 动词原形　｜　He / She / It + 动词-s",
+        "plainExplain": "凡是「平时经常做、一直如此」的事（比如每天上班、喜欢喝茶），不要加 -ing，直接用动词原形；只有主语是单个人或物（he / she / it）时，动词尾巴加个 -s。",
+        "compareWrong": "I am usually waking up at seven.",
+        "compareRight": "I usually wake up at seven.",
+        "examples": [
+          {
+            "en": "I usually wake up at seven.",
+            "zh": "我通常七点起床。",
+            "highlight": "usually wake up"
+          },
+          {
+            "en": "She works for a design studio.",
+            "zh": "她在一家设计工作室上班。",
+            "highlight": "works"
+          },
+          {
+            "en": "Water boils at 100 degrees.",
+            "zh": "水在 100 度沸腾。",
+            "highlight": "boils"
+          }
+        ]
+      },
+      {
+        "title": "场景 2：说「此刻正在做」或「这阵子临时在做」→ be + 动词-ing",
+        "formula": "am / is / are + 动词-ing",
+        "plainExplain": "只要你说话的这一瞬间动作正在进行（或者最近几天临时在忙某件事），就用 am / is / are + 动词-ing，记住 be 动词和 -ing 必须成对出现！",
+        "compareWrong": "I waiting for the bus now.",
+        "compareRight": "I am waiting for the bus now.",
+        "examples": [
+          {
+            "en": "I am waiting for the bus right now.",
+            "zh": "我现在正在等公交车。",
+            "highlight": "am waiting"
+          },
+          {
+            "en": "He is preparing for an interview this week.",
+            "zh": "他这周正在准备一场面试。",
+            "highlight": "is preparing"
+          },
+          {
+            "en": "They are talking about the travel plan.",
+            "zh": "他们正在讨论旅行计划。",
+            "highlight": "are talking"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-05-q1",
+        "kind": "choice",
+        "promptZh": "对方打电话问你「现在在干嘛呢？」，你怎么回答？",
+        "questionEn": "Sorry, I ____ dinner right now. Can I call you back?",
+        "options": ["cook", "am cooking", "cooking", "cooks"],
+        "answerIndex": 1,
+        "explanationZh": "right now 表示此时此刻正在做，必须成对使用 am + cooking，不能漏掉 am。"
+      },
+      {
+        "id": "fnd-05-q2",
+        "kind": "choice",
+        "promptZh": "说她的日常工作习惯，选哪一项？",
+        "questionEn": "My sister ____ to work by subway every day.",
+        "options": ["go", "is going", "goes", "going"],
+        "answerIndex": 2,
+        "explanationZh": "every day 表示日常习惯，不用 -ing；My sister 是单数“她”，所以 go 变 goes。"
+      },
+      {
+        "id": "fnd-05-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：我最近正在学英语。",
+        "wordBank": ["I", "am learning", "English", "these days."],
+        "correctOrder": ["I", "am learning", "English", "these days."],
+        "explanationZh": "these days（这阵子）适合用 am learning 表达当前阶段正在持续进行的动作。"
+      },
+      {
+        "id": "fnd-05-q4",
+        "kind": "spot_fix",
+        "promptZh": "找出语法完全正确的一句：",
+        "questionEn": "表达「他正在听音乐」",
+        "options": [
+          "He listening to music.",
+          "He is listen to music.",
+          "He is listening to music.",
+          "He listens to music right now."
+        ],
+        "answerIndex": 2,
+        "explanationZh": "表示正在进行时，is 和 listening 必须同时出现，缺一不可。"
+      }
+    ],
+    "speakingPromptHints": [
+      "I usually ...",
+      "I am working on ... these days",
+      "right now"
+    ]
+  },
+  {
+    "id": "fnd-06",
+    "unitNumber": 6,
+    "stage": "时间与动作",
+    "cefrLevel": "A2",
+    "title": "讲过去的事 & 已经完成了",
+    "subtitle": "什么时候用 -ed，什么时候用 have done",
+    "summaryGoal": "讲清昨天发生的事（一般过去）与「已经做好/有过经历」（现在完成）的直觉区别。",
+    "formulas": [
+      {
+        "title": "讲明确过去发生的事：动词变过去式（-ed 或不规则）",
+        "formula": "主语 + 动词过去式 + [yesterday / last week / ago]",
+        "plainExplain": "只要你脑子里想到的是一个「已经结束了的过去时间点」（昨天、上周、2023年、五分钟前），就干脆用过去式，干净利落。",
+        "compareWrong": "I go to a great restaurant last night.",
+        "compareRight": "I went to a great restaurant last night.",
+        "examples": [
+          {
+            "en": "I watched a great movie last night.",
+            "zh": "我昨晚看了一部很棒的电影。",
+            "highlight": "watched"
+          },
+          {
+            "en": "She sent the report two hours ago.",
+            "zh": "她两小时前发了报告。",
+            "highlight": "sent"
+          },
+          {
+            "en": "We stayed in Chengdu for three days.",
+            "zh": "我们在成都待了三天。",
+            "highlight": "stayed"
+          }
+        ]
+      },
+      {
+        "title": "强调「已经完成了」或「人生有过某经历」→ have / has + 过去分词",
+        "formula": "have / has + (already / never / just) + done",
+        "plainExplain": "不想强调具体是几点做的，而是想告诉对方「结果已经在这里了」（我已经吃过了，不用再点）或者「我人生去过/试过」，就用 have / has done。",
+        "compareWrong": "I have visited Japan last year.",
+        "compareRight": "I visited Japan last year.",
+        "examples": [
+          {
+            "en": "I have already finished my work.",
+            "zh": "我已经把工作做完了（现在有空）。",
+            "highlight": "have already finished"
+          },
+          {
+            "en": "Have you ever tried Thai food?",
+            "zh": "你以前吃过泰国菜吗？",
+            "highlight": "Have you ever tried"
+          },
+          {
+            "en": "She has lived here for five years.",
+            "zh": "她已经在这里住了五年了。",
+            "highlight": "has lived"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-06-q1",
+        "kind": "choice",
+        "promptZh": "句子后面带着明确时间 last weekend，动词怎么选？",
+        "questionEn": "We ____ a really cozy bookstore last weekend.",
+        "options": ["find", "found", "have found", "finding"],
+        "answerIndex": 1,
+        "explanationZh": "有明确过去时间 last weekend，直接用过去式 found，不要用 have found。"
+      },
+      {
+        "id": "fnd-06-q2",
+        "kind": "choice",
+        "promptZh": "同事问报告写完没，你想强调「我已经发给你了」：",
+        "questionEn": "Don't worry, I ____ already ____ it to your email.",
+        "options": ["am / sending", "have / sent", "did / sent", "has / sent"],
+        "answerIndex": 1,
+        "explanationZh": "主语是 I，强调“已经完成的结果”，用 have + sent。"
+      },
+      {
+        "id": "fnd-06-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：我已经买好票了。",
+        "wordBank": ["I", "have already", "bought", "the tickets."],
+        "correctOrder": ["I", "have already", "bought", "the tickets."],
+        "explanationZh": "already 夹在 have 和过去分词 bought 中间，地道又自然。"
+      },
+      {
+        "id": "fnd-06-q4",
+        "kind": "spot_fix",
+        "promptZh": "哪一句的搭配没有踩坑？",
+        "questionEn": "表达「我去年去了云南」",
+        "options": [
+          "I have been to Yunnan last year.",
+          "I went to Yunnan last year.",
+          "I go to Yunnan last year.",
+          "I have went to Yunnan last year."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "只要出现 last year 这种具体过去时间，一律用简单过去式 went，不能配 have。"
+      }
+    ],
+    "speakingPromptHints": [
+      "last weekend I ...",
+      "I have already ...",
+      "Have you ever tried ...?"
+    ]
+  },
+  {
+    "id": "fnd-07",
+    "unitNumber": 7,
+    "stage": "时间与动作",
+    "cefrLevel": "A2",
+    "title": "谈计划与未来",
+    "subtitle": "临时决定用 will，早有打算用 be going to",
+    "summaryGoal": "自然聊周末安排、未来目标和临时搭把手，不再只会生硬套 will。",
+    "formulas": [
+      {
+        "title": "早已想好的打算 → am / is / are going to + 动词原形",
+        "formula": "主语 + am / is / are going to + 动词原形",
+        "plainExplain": "如果是你提前计划好的事（比如周末打算去看展、下个月准备换工作），老外口语里 80% 都会用 be going to，听起来特别有生活感。",
+        "compareWrong": "I going to visit my parents this Sunday.",
+        "compareRight": "I am going to visit my parents this Sunday.",
+        "examples": [
+          {
+            "en": "I'm going to cook pasta tonight.",
+            "zh": "我今晚打算做意面。",
+            "highlight": "'m going to cook"
+          },
+          {
+            "en": "She is going to take the IELTS exam in May.",
+            "zh": "她打算五月考雅思。",
+            "highlight": "is going to take"
+          }
+        ]
+      },
+      {
+        "title": "当场决定、承诺帮忙或预测 → will + 动词原形",
+        "formula": "主语 + will ('ll) + 动词原形",
+        "plainExplain": "听到对方说东西太重，你立刻脱口而出「我来帮你提！」或者答应对方「我一会儿发给你」，这种临时起意和承诺一律用 will（缩写 'll）。",
+        "compareWrong": "Don't worry, I will to send it soon.",
+        "compareRight": "Don't worry, I will send it soon.",
+        "examples": [
+          {
+            "en": "Wait a second, I'll get the door.",
+            "zh": "等一下，我去开门。",
+            "highlight": "'ll get"
+          },
+          {
+            "en": "I'll send you the notes right after lunch.",
+            "zh": "午饭后我马上把笔记发给你。",
+            "highlight": "'ll send"
+          },
+          {
+            "en": "I think it will rain later.",
+            "zh": "我觉得一会儿会下雨。",
+            "highlight": "will rain"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-07-q1",
+        "kind": "choice",
+        "promptZh": "朋友说「哎呀我忘带伞了」，你当场主动借给他，怎么说最地道？",
+        "questionEn": "No problem, I ____ lend you mine!",
+        "options": ["will", "am going", "went", "am"],
+        "answerIndex": 0,
+        "explanationZh": "当场临时决定帮别人忙，用 will（口语常缩成 I'll）最自然。"
+      },
+      {
+        "id": "fnd-07-q2",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：我这周末打算去爬山。",
+        "wordBank": ["I'm", "going to", "go hiking", "this weekend."],
+        "correctOrder": ["I'm", "going to", "go hiking", "this weekend."],
+        "explanationZh": "提前规划好的周末安排，用 be going to + 动词原形（go hiking）。"
+      },
+      {
+        "id": "fnd-07-q3",
+        "kind": "spot_fix",
+        "promptZh": "找出完全正确的一句：",
+        "questionEn": "表达「我明天会给你打电话」",
+        "options": [
+          "I will to call you tomorrow.",
+          "I will calling you tomorrow.",
+          "I will call you tomorrow.",
+          "I going to call you tomorrow."
+        ],
+        "answerIndex": 2,
+        "explanationZh": "will 后面永远直接跟动词原形 call，千万别多加 to 或 -ing。"
+      },
+      {
+        "id": "fnd-07-q4",
+        "kind": "choice",
+        "promptZh": "聊提前定好的旅行计划：",
+        "questionEn": "They ____ spend a week in Kyoto next month.",
+        "options": ["are going to", "going to", "will to", "is going to"],
+        "answerIndex": 0,
+        "explanationZh": "主语 They 对应复数 are，完整结构是 are going to + 动词原形 spend。"
+      }
+    ],
+    "speakingPromptHints": [
+      "I'm going to ... this weekend",
+      "I'll send you ...",
+      "I think it will ..."
+    ]
+  },
+  {
+    "id": "fnd-08",
+    "unitNumber": 8,
+    "stage": "时间与动作",
+    "cefrLevel": "B1",
+    "title": "讲故事必备：was doing 与 had done",
+    "subtitle": "轻松交代「当时正在发生」与「在那之前早就发生了」",
+    "summaryGoal": "看懂英文故事和新闻里的时间线层次，自己聊经历时也能铺垫背景画面。",
+    "formulas": [
+      {
+        "title": "铺垫背景画面：「当时正在做某事，突然……」→ was / were + doing",
+        "formula": "I was doing A when B happened.",
+        "plainExplain": "讲昨天发生的小插曲特别好用：拉长背景动作（我当时正在洗澡/正在散步）用 was/were doing，突然打断的动作（电话响了/下起雨了）用一般过去式。",
+        "compareWrong": "I took a shower when the phone rang.",
+        "compareRight": "I was taking a shower when the phone rang.",
+        "examples": [
+          {
+            "en": "I was walking home when it suddenly started to pour.",
+            "zh": "我当时正走着回家，突然下起倾盆大雨。",
+            "highlight": "was walking ... started"
+          },
+          {
+            "en": "What were you doing at nine last night?",
+            "zh": "昨晚九点的时候你在干嘛呢？",
+            "highlight": "were you doing"
+          }
+        ]
+      },
+      {
+        "title": "过去的过去：「等我到的时候，早就……」→ had + 过去分词",
+        "formula": "By the time + 过去动作, 主语 + had already + done",
+        "plainExplain": "过去有两件事一前一后发生，先发生、已经早早结束的那一件用 had done（比如「我到车站时，火车早就开走了」），时间先后瞬间一清二楚。",
+        "compareWrong": "When I arrived, the movie already started.",
+        "compareRight": "When I arrived, the movie had already started.",
+        "examples": [
+          {
+            "en": "By the time I got to the station, the train had already left.",
+            "zh": "等我赶到车站时，火车早就开走了。",
+            "highlight": "had already left"
+          },
+          {
+            "en": "I realized I had left my wallet at home.",
+            "zh": "我才意识到我把钱包落家里了。",
+            "highlight": "had left"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-08-q1",
+        "kind": "choice",
+        "promptZh": "讲故事铺垫背景：「我当时正在做饭，门铃响了」",
+        "questionEn": "I ____ dinner when the doorbell rang.",
+        "options": ["cooked", "was cooking", "am cooking", "had cook"],
+        "answerIndex": 1,
+        "explanationZh": "doorbell rang 是过去突然打断的动作，背景持续动作「当时正在做饭」用 was cooking。"
+      },
+      {
+        "id": "fnd-08-q2",
+        "kind": "choice",
+        "promptZh": "「等我打开手机时，她早就发了三条消息」—— 更早发生的事用什么？",
+        "questionEn": "When I checked my phone, she ____ already ____ three messages.",
+        "options": ["has / sent", "had / sent", "was / sending", "did / send"],
+        "answerIndex": 1,
+        "explanationZh": "checked 是过去，发消息比看手机更早（过去的过去），所以用 had sent。"
+      },
+      {
+        "id": "fnd-08-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：等我们到餐厅时，他们已经点好菜了。",
+        "wordBank": ["When we arrived,", "they", "had already", "ordered."],
+        "correctOrder": ["When we arrived,", "they", "had already", "ordered."],
+        "explanationZh": "先到的是他们点菜（had already ordered），后发生的是我们到达（arrived）。"
+      },
+      {
+        "id": "fnd-08-q4",
+        "kind": "spot_fix",
+        "promptZh": "哪一句最准确表达「昨天下午三点我当时正在开会」？",
+        "questionEn": "强调过去某个具体时刻正在做",
+        "options": [
+          "I am having a meeting at 3 p.m. yesterday.",
+          "I was having a meeting at 3 p.m. yesterday.",
+          "I have a meeting at 3 p.m. yesterday.",
+          "I were having a meeting at 3 p.m. yesterday."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "I 搭配 was，表达昨天三点那一刻正在开会，用 I was having a meeting。"
+      }
+    ],
+    "speakingPromptHints": [
+      "I was ... when ...",
+      "By the time I got there, ...",
+      "I realized I had ..."
+    ]
+  },
+  {
+    "id": "fnd-09",
+    "unitNumber": 9,
+    "stage": "日常交流",
+    "cefrLevel": "A2",
+    "title": "自然提问与否定",
+    "subtitle": "Do / Did / Are 怎么挑，以及超实用的礼貌问句",
+    "summaryGoal": "不再把疑问句说成陈述句，轻松用英语打听消息、确认细节与表达否定。",
+    "formulas": [
+      {
+        "title": "铁律：句子有实义动词（like / go / work）→ 找 Do / Does / Did 帮忙",
+        "formula": "Do / Does / Did + 主语 + 动词原形 … ?",
+        "plainExplain": "很多初学者会误说 Are you like coffee? 或 Did you went? 记住口诀：有普通动作词就找 do / does / did 当帮手，而且帮手一上场，后面的动词立刻变回原形！",
+        "compareWrong": "Did you saw him yesterday?",
+        "compareRight": "Did you see him yesterday?",
+        "examples": [
+          {
+            "en": "Do you have a minute?",
+            "zh": "你有空聊一分钟吗？",
+            "highlight": "Do you have"
+          },
+          {
+            "en": "Did you sleep well last night?",
+            "zh": "你昨晚睡得好吗？",
+            "highlight": "Did you sleep"
+          },
+          {
+            "en": "I didn't notice that detail.",
+            "zh": "我没注意到那个细节。",
+            "highlight": "didn't notice"
+          }
+        ]
+      },
+      {
+        "title": "万能礼貌问路/问信息句型：疑问词后面变回正常语序",
+        "formula": "Could you tell me + where / when / how + 主语 + 动词 ?",
+        "plainExplain": "直接问 Where is the subway? 有点生硬。前面加上 Could you tell me 瞬间变绅士！唯一小细节：后面的部分要恢复正常语序（where the subway is）。",
+        "compareWrong": "Could you tell me where is the exit?",
+        "compareRight": "Could you tell me where the exit is?",
+        "examples": [
+          {
+            "en": "Could you tell me where the nearest subway is?",
+            "zh": "请问最近的地铁站在哪儿？",
+            "highlight": "where the nearest subway is"
+          },
+          {
+            "en": "Do you know what time the store closes?",
+            "zh": "你知道这家店几点关门吗？",
+            "highlight": "what time the store closes"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-09-q1",
+        "kind": "spot_fix",
+        "promptZh": "选出没有中式错误的一句问话：",
+        "questionEn": "问朋友「你喜欢喝茶吗？」",
+        "options": [
+          "Are you like tea?",
+          "Do you like tea?",
+          "You like tea?",
+          "Does you like tea?"
+        ],
+        "answerIndex": 1,
+        "explanationZh": "like 是实义动作词，不能用 Are，主语是 you 所以找 Do 帮忙。"
+      },
+      {
+        "id": "fnd-09-q2",
+        "kind": "choice",
+        "promptZh": "问同事「你昨天收到那封邮件了吗？」",
+        "questionEn": "____ you ____ my email yesterday?",
+        "options": ["Did / got", "Did / get", "Were / get", "Do / got"],
+        "answerIndex": 1,
+        "explanationZh": "过去的时间用 Did 提问，Did 已经扛下了「过去」的任务，后面 get 必须变回原形！"
+      },
+      {
+        "id": "fnd-09-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成礼貌问句：请问洗手间在哪里？",
+        "wordBank": ["Could you tell me", "where", "the restroom", "is?"],
+        "correctOrder": ["Could you tell me", "where", "the restroom", "is?"],
+        "explanationZh": "礼貌句型 Could you tell me 后面恢复正常语序：where + 主语(the restroom) + is。"
+      },
+      {
+        "id": "fnd-09-q4",
+        "kind": "choice",
+        "promptZh": "表达「我昨天没去健身房」：",
+        "questionEn": "I ____ to the gym yesterday because I was too tired.",
+        "options": ["don't go", "didn't went", "didn't go", "wasn't go"],
+        "answerIndex": 2,
+        "explanationZh": "过去否定用 didn't + 动词原形 go，千万别写成 didn't went。"
+      }
+    ],
+    "speakingPromptHints": [
+      "Did you ...?",
+      "Could you tell me where ... is?",
+      "Do you know what time ...?"
+    ]
+  },
+  {
+    "id": "fnd-10",
+    "unitNumber": 10,
+    "stage": "日常交流",
+    "cefrLevel": "B1",
+    "title": "高情商情态动词",
+    "subtitle": "用 could / would like / should / might 瞬间告别生硬命令",
+    "summaryGoal": "学会用最常用的情态动词礼貌点单、提建议、表达推测，且后面一律接动词原形。",
+    "formulas": [
+      {
+        "title": "点单与请求：用 Could I / Would you 替代生硬的 I want",
+        "formula": "Could I have ...?　｜　I'd like ...　｜　Could you please ...?",
+        "plainExplain": "在国外点咖啡或请同事帮忙，说 I want a latte 或 Help me 会显得很冲。换成 I'd like a latte 或 Could you help me?，礼貌度直接拉满。",
+        "compareWrong": "I want a cup of iced latte.",
+        "compareRight": "Could I get an iced latte, please?",
+        "examples": [
+          {
+            "en": "I'd like an oat milk latte, please.",
+            "zh": "我想要一杯燕麦拿铁，谢谢。",
+            "highlight": "I'd like"
+          },
+          {
+            "en": "Could you speak a little more slowly?",
+            "zh": "您能说慢一点吗？",
+            "highlight": "Could you speak"
+          }
+        ]
+      },
+      {
+        "title": "提建议用 should，不确定/猜测用 might",
+        "formula": "主语 + should / might + 动词原形",
+        "plainExplain": "想给朋友出主意（你应该早点休息）就用 should；拿不准（明天可能会下雨、他可能在开会）就用 might。所有情态动词后面都直接接动词原形！",
+        "compareWrong": "You should to take a break.",
+        "compareRight": "You should take a break.",
+        "examples": [
+          {
+            "en": "You should try the dumplings here.",
+            "zh": "你一定要尝尝这儿的饺子。",
+            "highlight": "should try"
+          },
+          {
+            "en": "I might be ten minutes late because of traffic.",
+            "zh": "路上堵车，我可能会晚到十分钟。",
+            "highlight": "might be"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-10-q1",
+        "kind": "choice",
+        "promptZh": "在餐厅礼貌请服务员拿一份菜单，哪句最地道？",
+        "questionEn": "Excuse me, ____ I have a menu, please?",
+        "options": ["must", "could", "should", "do"],
+        "answerIndex": 1,
+        "explanationZh": "Could I have ...? 是点单和礼貌请求的万能黄金开场。"
+      },
+      {
+        "id": "fnd-10-q2",
+        "kind": "spot_fix",
+        "promptZh": "下面哪一句的用法完全正确？",
+        "questionEn": "表达「你应该多喝点水」",
+        "options": [
+          "You should to drink more water.",
+          "You should drinking more water.",
+          "You should drink more water.",
+          "You should drinks more water."
+        ],
+        "answerIndex": 2,
+        "explanationZh": "情态动词 should / could / might 后面永远直接接动词原形，不加 to，也不加 -s/-ing。"
+      },
+      {
+        "id": "fnd-10-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：我今晚可能会加班。",
+        "wordBank": ["I", "might", "work late", "tonight."],
+        "correctOrder": ["I", "might", "work late", "tonight."],
+        "explanationZh": "might + 动词原形 work late 表示「可能加班」，时间 tonight 放最后。"
+      },
+      {
+        "id": "fnd-10-q4",
+        "kind": "choice",
+        "promptZh": "在咖啡馆礼貌点单：",
+        "questionEn": "Hi, ____ a small Americano to go, please.",
+        "options": ["I'd like", "I like to", "I must", "I should"],
+        "answerIndex": 0,
+        "explanationZh": "I'd like（= I would like）表示「我想要……」，比 I want 礼貌得多。"
+      }
+    ],
+    "speakingPromptHints": [
+      "Could I have ...?",
+      "I'd like ...",
+      "You should try ...",
+      "I might be ..."
+    ]
+  },
+  {
+    "id": "fnd-11",
+    "unitNumber": 11,
+    "stage": "日常交流",
+    "cefrLevel": "A2",
+    "title": "比较级与最高级",
+    "subtitle": "比价格、挑方案、说「最喜欢」与「越……越……」",
+    "summaryGoal": "掌握短词加 -er/-est、长词加 more/most 的直觉规律，以及超高频的 the more..., the more... 句型。",
+    "formulas": [
+      {
+        "title": "两者比较用 -er / more + than；三者以上之最用 the + -est / most",
+        "formula": "短词（fast / cheap）：faster than / the fastest　｜　长词（useful / comfortable）：more useful than / the most useful",
+        "plainExplain": "一口气念完的短词直接加 -er / -est（bigger / easier / best）；比较长、超过两音节的词前面加 more / the most。另外「比……好得多」用 much better，绝不说 more better！",
+        "compareWrong": "This plan is more better than the old one.",
+        "compareRight": "This plan is much better than the old one.",
+        "examples": [
+          {
+            "en": "Taking the subway is much faster than driving during rush hour.",
+            "zh": "高峰期坐地铁比开车快得多。",
+            "highlight": "much faster than"
+          },
+          {
+            "en": "This is the most practical app I have ever used.",
+            "zh": "这是我用过最实用的应用。",
+            "highlight": "the most practical"
+          }
+        ]
+      },
+      {
+        "title": "地道升级句型：越……，就越……",
+        "formula": "The + 比较级 ..., the + 比较级 ...",
+        "plainExplain": "想在口语或写作里显得特别地道？用 The more ..., the better ...（越多越好 / 越练越顺），短短几个词，画面感极强。",
+        "examples": [
+          {
+            "en": "The more you speak, the more confident you become.",
+            "zh": "你开口说得越多，就会变得越自信。",
+            "highlight": "The more ... the more confident"
+          },
+          {
+            "en": "The earlier we leave, the less traffic we'll hit.",
+            "zh": "我们出发越早，遇到的堵车就越少。",
+            "highlight": "The earlier ... the less"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-11-q1",
+        "kind": "spot_fix",
+        "promptZh": "想表达「今天感觉比昨天好多了」，哪一句没有犯双重比较错误？",
+        "questionEn": "加强比较级程度用 much / a lot",
+        "options": [
+          "I feel more better today than yesterday.",
+          "I feel much better today than yesterday.",
+          "I feel very better today than yesterday.",
+          "I feel more good today than yesterday."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "better 本身就是比较级，不能再加 more 或 very，想说「好得多」用 much better / a lot better。"
+      },
+      {
+        "id": "fnd-11-q2",
+        "kind": "choice",
+        "promptZh": "「这家酒店是这附近最安静的」—— 最高级前面别忘了 the：",
+        "questionEn": "This hotel is ____ one in the neighborhood.",
+        "options": ["quieter", "the quietest", "most quiet", "very quietest"],
+        "answerIndex": 1,
+        "explanationZh": "在一个范围里排第一（最高级），前面必须加 the：the quietest。"
+      },
+      {
+        "id": "fnd-11-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：你练得越多，就会变得越轻松。",
+        "wordBank": ["The more", "you practice,", "the easier", "it gets."],
+        "correctOrder": ["The more", "you practice,", "the easier", "it gets."],
+        "explanationZh": "The + 比较级..., the + 比较级... 是极高分的「越……越……」句型。"
+      },
+      {
+        "id": "fnd-11-q4",
+        "kind": "choice",
+        "promptZh": "comfortable 是长形容词，「这双鞋比那双舒服多了」：",
+        "questionEn": "These sneakers are ____ than my leather shoes.",
+        "options": ["comfortabler", "more comfortable", "most comfortable", "much comfortable"],
+        "answerIndex": 1,
+        "explanationZh": "长形容词（三音节以上）变比较级，直接在前面加 more：more comfortable。"
+      }
+    ],
+    "speakingPromptHints": [
+      "much better / faster than ...",
+      "the most ... I've ever ...",
+      "The more ..., the better ..."
+    ]
+  },
+  {
+    "id": "fnd-12",
+    "unitNumber": 12,
+    "stage": "日常交流",
+    "cefrLevel": "B1",
+    "title": "to do vs doing 的直觉密码",
+    "subtitle": "不用死背动词表，用「还没做的目标 vs 正在享受的过程」一秒区分",
+    "summaryGoal": "建立动词后接 to do 还是 doing 的语感直觉，并搞定介词后必接 doing 和 stop to do / doing。",
+    "formulas": [
+      {
+        "title": "直觉 1：to do 指向「未来的目标/打算」；doing 指向「过程/体验/做过的事」",
+        "formula": "want / plan / decide / hope + to do　｜　enjoy / finish / avoid / keep + doing",
+        "plainExplain": "记住画面：to 像一个小箭头「→」，指向还没发生的计划或目标（want to go / decide to learn）；-ing 像一段录影带，强调正在体验或已经完成的过程（enjoy cooking / finish reading）。",
+        "compareWrong": "I really enjoy to cook on weekends.",
+        "compareRight": "I really enjoy cooking on weekends.",
+        "examples": [
+          {
+            "en": "I decided to wake up earlier this month.",
+            "zh": "我决定这个月早点起床（指向目标）。",
+            "highlight": "decided to wake up"
+          },
+          {
+            "en": "She really enjoys listening to podcasts while running.",
+            "zh": "她很享受跑步时听播客的过程。",
+            "highlight": "enjoys listening"
+          },
+          {
+            "en": "I stopped drinking coffee after 4 p.m.",
+            "zh": "我下午四点后就不喝咖啡了（戒掉/停止正在做的事）。",
+            "highlight": "stopped drinking"
+          },
+          {
+            "en": "On the way home, I stopped to grab a coffee.",
+            "zh": "回家路上，我停下脚步去买了杯咖啡（停下来去做另一件事）。",
+            "highlight": "stopped to grab"
+          }
+        ]
+      },
+      {
+        "title": "铁律 2：介词（for / about / in / without / look forward to）后面永远接 doing！",
+        "formula": "介词 + 动词-ing（名词化）",
+        "plainExplain": "英语里介词后面只能放「名词」或「长成 -ing 模样的动词」。最常考的坑是 look forward to —— 这里的 to 是介词，所以后面必须接 doing！",
+        "compareWrong": "Thanks for help me today!",
+        "compareRight": "Thanks for helping me today!",
+        "examples": [
+          {
+            "en": "Thanks for helping me sort this out.",
+            "zh": "谢谢你帮我把这件事理顺。",
+            "highlight": "for helping"
+          },
+          {
+            "en": "I'm looking forward to seeing you next week.",
+            "zh": "我好期待下周见到你。",
+            "highlight": "looking forward to seeing"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-12-q1",
+        "kind": "choice",
+        "promptZh": "「我真的很享受周末在咖啡馆看书」—— enjoy 强调体验过程：",
+        "questionEn": "I really enjoy ____ at a cozy cafe on Sundays.",
+        "options": ["read", "to read", "reading", "reads"],
+        "answerIndex": 2,
+        "explanationZh": "enjoy / finish / keep / avoid 后面一律接动词 -ing，表达体验或持续过程。"
+      },
+      {
+        "id": "fnd-12-q2",
+        "kind": "choice",
+        "promptZh": "高频大坑题：期待收到你的回复（look forward to 的 to 是介词）：",
+        "questionEn": "I look forward to ____ from you soon.",
+        "options": ["hear", "hearing", "heard", "hears"],
+        "answerIndex": 1,
+        "explanationZh": "look forward to 里的 to 是介词，介词后面动词一律变 -ing，所以是 hearing！"
+      },
+      {
+        "id": "fnd-12-q3",
+        "kind": "spot_fix",
+        "promptZh": "表达「谢谢你邀请我参加晚宴」，哪一句完全正确？",
+        "questionEn": "介词 for 后面接 doing",
+        "options": [
+          "Thank you for invite me to dinner.",
+          "Thank you for inviting me to dinner.",
+          "Thank you to invite me to dinner.",
+          "Thank you for invited me to dinner."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "for 是介词，后面接动作必须加 -ing：Thank you for inviting me。"
+      },
+      {
+        "id": "fnd-12-q4",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：她决定报一个英语口语班。",
+        "wordBank": ["She", "decided", "to join", "a speaking club."],
+        "correctOrder": ["She", "decided", "to join", "a speaking club."],
+        "explanationZh": "decide 指向接下来要去做的决定和目标，所以接 to join。"
+      }
+    ],
+    "speakingPromptHints": [
+      "I really enjoy ...-ing",
+      "I decided to ...",
+      "Thanks for ...-ing",
+      "I look forward to ...-ing"
+    ]
+  },
+  {
+    "id": "fnd-13",
+    "unitNumber": 13,
+    "stage": "进阶长句",
+    "cefrLevel": "B1",
+    "title": "短句变长句的 4 根连接绳",
+    "subtitle": "用 because / although / when / if 逻辑清晰地说话",
+    "summaryGoal": "彻底改掉「因为……所以…… / 虽然……但是……」连用的中式错误，流利说出有逻辑的长句。",
+    "formulas": [
+      {
+        "title": "避坑铁律：because 和 so 只用 1 个；although 和 but 只用 1 个！",
+        "formula": "Because A, B.　或　A, so B.　（二选一，绝不同时出现！）",
+        "plainExplain": "中文喜欢成对说「虽然很累，但是我很开心」，英文里 although 和 but 只能留一个！同理，because 和 so 也只能留一个，这是四六级写作和口语最高频扣分点。",
+        "compareWrong": "Although it rained, but we still had fun.",
+        "compareRight": "Although it rained, we still had fun.",
+        "examples": [
+          {
+            "en": "Although it was raining, we still enjoyed the walk.",
+            "zh": "虽然在下雨，但我们依然很享受这次散步。",
+            "highlight": "Although it was raining"
+          },
+          {
+            "en": "I stayed home because I caught a cold.",
+            "zh": "因为感冒了，我待在了家里。",
+            "highlight": "because I caught a cold"
+          }
+        ]
+      },
+      {
+        "title": "讲条件和时间：if / when 后面的将来事，用一般现在时（主将从现）",
+        "formula": "If / When + 一般现在时, 主句 + will / can ...",
+        "plainExplain": "说「如果明天不下雨，我们就去野餐」，if 引导的那半句别写 will，直接用现在时（If it doesn't rain tomorrow），另一半才用 will。",
+        "compareWrong": "If it will be sunny tomorrow, we will go out.",
+        "compareRight": "If it is sunny tomorrow, we will go out.",
+        "examples": [
+          {
+            "en": "If you have time tonight, let's grab dinner.",
+            "zh": "如果你今晚有空，咱们一起吃个晚饭吧。",
+            "highlight": "If you have time"
+          },
+          {
+            "en": "Call me when you arrive at the station.",
+            "zh": "你到车站的时候给我打个电话。",
+            "highlight": "when you arrive"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-13-q1",
+        "kind": "spot_fix",
+        "promptZh": "找出没有「中式连词重复」错误的一句：",
+        "questionEn": "表达「虽然这道菜有点辣，但很好吃」",
+        "options": [
+          "Although this dish is spicy, but it tastes great.",
+          "Although this dish is spicy, it tastes great.",
+          "Because this dish is spicy, so it tastes great.",
+          "Although spicy, but tastes great."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "英文里 although 和 but 不能同时出现，留一个就够了。"
+      },
+      {
+        "id": "fnd-13-q2",
+        "kind": "choice",
+        "promptZh": "「如果明天有空，我就帮你修电脑」—— if 后该用哪个？",
+        "questionEn": "If I ____ free tomorrow, I'll help you fix the laptop.",
+        "options": ["will be", "am", "was", "being"],
+        "answerIndex": 1,
+        "explanationZh": "if 引导的条件半句用一般现在时（am）表示将来，主句才用 will。"
+      },
+      {
+        "id": "fnd-13-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：你到家的时候给我发条消息。",
+        "wordBank": ["Text me", "when", "you get home."],
+        "correctOrder": ["Text me", "when", "you get home."],
+        "explanationZh": "when 引导时间从句，直接用一般现在时 you get home。"
+      },
+      {
+        "id": "fnd-13-q4",
+        "kind": "spot_fix",
+        "promptZh": "下面哪句表达「因为堵车，所以我迟到了」完全正确？",
+        "questionEn": "二选一原则实战",
+        "options": [
+          "Because the traffic was heavy, so I was late.",
+          "The traffic was heavy, so I was late.",
+          "Because of the traffic was heavy, I was late.",
+          "So the traffic was heavy, I was late."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "because 和 so 只能二选一；用 so 连接前后两个完整句子非常自然。"
+      }
+    ],
+    "speakingPromptHints": [
+      "Although ..., ...",
+      "If I have time, I will ...",
+      "because ..."
+    ]
+  },
+  {
+    "id": "fnd-14",
+    "unitNumber": 14,
+    "stage": "进阶长句",
+    "cefrLevel": "B1",
+    "title": "零术语搞懂「补充说明句」",
+    "subtitle": "为什么老外总把修饰放名词后面（who / which / that）",
+    "summaryGoal": "彻底看懂外刊和口语里最常见的「后置修饰长句」，自己也能张口说出高级句子。",
+    "formulas": [
+      {
+        "title": "核心秘密：英文把「长描述」贴在名词后面，用 who / that 当胶水",
+        "formula": "名词 + who(人) / that(人或物) / which(物) + 补充说明",
+        "plainExplain": "中文喜欢把一大串形容全堆在前面（「昨天帮我修电脑的那个朋友」）；英文怕头重脚轻，先喊出核心词「the friend」，再贴个胶水词 who 把细节接在后面：the friend who helped me yesterday！",
+        "compareWrong": "The yesterday helped me friend is very kind.",
+        "compareRight": "The friend who helped me yesterday is very kind.",
+        "examples": [
+          {
+            "en": "I know a quiet cafe that serves amazing matcha.",
+            "zh": "我知道一家很安静的咖啡馆，那儿的抹茶超赞。",
+            "highlight": "that serves amazing matcha"
+          },
+          {
+            "en": "She is the colleague who taught me how to use Excel.",
+            "zh": "她就是教我怎么用 Excel 的那位同事。",
+            "highlight": "who taught me how to use Excel"
+          },
+          {
+            "en": "This is the book that changed my mindset.",
+            "zh": "这就是改变我思维方式的那本书。",
+            "highlight": "that changed my mindset"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-14-q1",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：我喜欢能帮我放松的音乐。",
+        "wordBank": ["I like", "music", "that", "helps me relax."],
+        "correctOrder": ["I like", "music", "that", "helps me relax."],
+        "explanationZh": "先说出核心词 music，再用胶水词 that 把描述「能帮我放松」贴在后面！"
+      },
+      {
+        "id": "fnd-14-q2",
+        "kind": "choice",
+        "promptZh": "补充说明「人」，最自然用哪个胶水词？",
+        "questionEn": "Do you remember the girl ____ sat next to us?",
+        "options": ["which", "who", "what", "where"],
+        "answerIndex": 1,
+        "explanationZh": "前面是人（the girl），用 who（或 that）把补充说明接在后面；which 只用来指物。"
+      },
+      {
+        "id": "fnd-14-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：她就是推荐这家餐厅的朋友。",
+        "wordBank": ["She is", "the friend", "who", "recommended this restaurant."],
+        "correctOrder": ["She is", "the friend", "who", "recommended this restaurant."],
+        "explanationZh": "核心词 the friend 在前，具体事迹 who recommended this restaurant 紧跟其后。"
+      },
+      {
+        "id": "fnd-14-q4",
+        "kind": "choice",
+        "promptZh": "想表达「这是一个能省很多时间的工具」：",
+        "questionEn": "This is a handy tool ____ saves a lot of time.",
+        "options": ["who", "that", "what", "when"],
+        "answerIndex": 1,
+        "explanationZh": "tool 是物品，用 that 或 which 来引出后面的补充说明。"
+      }
+    ],
+    "speakingPromptHints": [
+      "a place that ...",
+      "the friend who ...",
+      "something that helps me ..."
+    ]
+  },
+  {
+    "id": "fnd-15",
+    "unitNumber": 15,
+    "stage": "进阶长句",
+    "cefrLevel": "B1",
+    "title": "「被……」与「做某事很……」",
+    "subtitle": "两大超高频地道结构：be done 与 It is ... to do",
+    "summaryGoal": "学会自然说出「航班延误了 / 手机修好了」，以及外刊/口语高频的 It is + 形容词 + to do。",
+    "formulas": [
+      {
+        "title": "只关心结果、不想提是谁干的 → be + 过去分词（done）",
+        "formula": "事物 + is / was / will be + 过去分词",
+        "plainExplain": "中文常说「会议取消了 / 快递送到了」，不一定要带「被」字；但英文里「会议不能自己取消自己」，必须写成 The meeting was canceled！",
+        "compareWrong": "The flight delayed for two hours.",
+        "compareRight": "The flight was delayed for two hours.",
+        "examples": [
+          {
+            "en": "Our flight was delayed by two hours.",
+            "zh": "我们的航班延误了两小时。",
+            "highlight": "was delayed"
+          },
+          {
+            "en": "The package has been delivered to the front desk.",
+            "zh": "快递已经送到前台了。",
+            "highlight": "has been delivered"
+          }
+        ]
+      },
+      {
+        "title": "评价做一件事的感受 → It is + 形容词 + to do",
+        "formula": "It is + (easy / hard / helpful / important) + (for sb.) + to + 动词原形",
+        "plainExplain": "不要直接翻译成 Learn English is useful，英文习惯用小替身 It 占住开头，把真正的事放到后面：It is useful to learn English!",
+        "compareWrong": "Keep a daily habit is not easy.",
+        "compareRight": "It is not easy to keep a daily habit.",
+        "examples": [
+          {
+            "en": "It is easy to get lost in this huge mall.",
+            "zh": "在这个超大商场里很容易迷路。",
+            "highlight": "It is easy to get lost"
+          },
+          {
+            "en": "It's really helpful for me to read aloud every morning.",
+            "zh": "每天早上大声朗读对我真的很有帮助。",
+            "highlight": "It's really helpful for me to read"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-15-q1",
+        "kind": "spot_fix",
+        "promptZh": "表达「明天的会议被改期了」，哪一句没有漏掉被动结构？",
+        "questionEn": "会议不能自己改期，需要 be + done",
+        "options": [
+          "Tomorrow's meeting moved to Friday.",
+          "Tomorrow's meeting was moved to Friday.",
+          "Tomorrow's meeting is move to Friday.",
+          "Tomorrow's meeting moving to Friday."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "meeting 是被改期的对象，必须用 was moved（be + 过去分词）。"
+      },
+      {
+        "id": "fnd-15-q2",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：每天坚持锻炼很重要。",
+        "wordBank": ["It is", "important", "to exercise", "every day."],
+        "correctOrder": ["It is", "important", "to exercise", "every day."],
+        "explanationZh": "用 It is + 形容词 + to do 结构，地道又规整，口语和作文都能直接用。"
+      },
+      {
+        "id": "fnd-15-q3",
+        "kind": "choice",
+        "promptZh": "表达「这幅画是 1990 年创作的」：",
+        "questionEn": "This painting ____ in 1990.",
+        "options": ["created", "was created", "is create", "creating"],
+        "answerIndex": 1,
+        "explanationZh": "画是被创作的，加上过去时间 1990，用 was created。"
+      },
+      {
+        "id": "fnd-15-q4",
+        "kind": "choice",
+        "promptZh": "表达「对我来说记短语比死背单词更容易」：",
+        "questionEn": "It is much easier for me ____ phrases in context.",
+        "options": ["remember", "to remember", "remembered", "remembers"],
+        "answerIndex": 1,
+        "explanationZh": "记住固定框架：It is + 形容词 + (for sb.) + to + 动词原形。"
+      }
+    ],
+    "speakingPromptHints": [
+      "was delayed / was canceled",
+      "It is really helpful to ...",
+      "It's not easy to ..."
+    ]
+  },
+  {
+    "id": "fnd-16",
+    "unitNumber": 16,
+    "stage": "进阶长句",
+    "cefrLevel": "B2",
+    "title": "读懂外刊的「精简长难句」",
+    "subtitle": "为什么一句话里冒出两个动词？（-ing 主动修饰 vs -ed 被动修饰）",
+    "summaryGoal": "一眼看穿外刊和四六级阅读里的「省略版修饰语」，抓出句子主干不再晕。",
+    "formulas": [
+      {
+        "title": "精简秘密：省掉 who/which + be，留下 -ing（主动）或 -ed（被动）贴在名词后面",
+        "formula": "名词 + doing（自己做的）　｜　名词 + done（被做的）",
+        "plainExplain": "老外嫌 the guy who is sitting next to me 太啰嗦，直接砍掉 who is，变成 the guy sitting next to me！同理，the report that was written by Tom 简写成 the report written by Tom。看到名词后面紧跟 -ing / -ed，记住它只是个「修饰小标签」，不是主句大动词！",
+        "compareWrong": "The girl sits by the window is my cousin.",
+        "compareRight": "The girl sitting by the window is my cousin.",
+        "examples": [
+          {
+            "en": "The girl sitting by the window is my cousin.",
+            "zh": "坐在窗边的那个女孩是我表妹（主动坐 → sitting）。",
+            "highlight": "sitting by the window"
+          },
+          {
+            "en": "I love watching movies made in the 1990s.",
+            "zh": "我喜欢看 90 年代拍的电影（电影是被拍的 → made）。",
+            "highlight": "made in the 1990s"
+          },
+          {
+            "en": "Anyone interested in design can join our workshop.",
+            "zh": "任何对设计感兴趣的人都可以参加我们的工作坊。",
+            "highlight": "interested in design"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-16-q1",
+        "kind": "choice",
+        "promptZh": "「站在门口的那位男士是我的导师」—— 男士主动站着，用什么？",
+        "questionEn": "The man ____ by the door is my mentor.",
+        "options": ["stands", "standing", "stood", "stand"],
+        "answerIndex": 1,
+        "explanationZh": "句子已经有主动词 is，所以修饰「站在门口」不能再用 stands，男士主动站着用 standing。"
+      },
+      {
+        "id": "fnd-16-q2",
+        "kind": "choice",
+        "promptZh": "「她写的这封邮件特别清楚」—— 邮件是被写的，用哪个？",
+        "questionEn": "The email ____ by Sarah was super clear.",
+        "options": ["writing", "written", "wrote", "writes"],
+        "answerIndex": 1,
+        "explanationZh": "email 是被写的（被动），省略 that was 后直接保留过去分词 written。"
+      },
+      {
+        "id": "fnd-16-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：坐在我旁边的那个男生特别友善。",
+        "wordBank": ["The guy", "sitting next to me", "was", "really friendly."],
+        "correctOrder": ["The guy", "sitting next to me", "was", "really friendly."],
+        "explanationZh": "先找主干 The guy was really friendly，中间贴上主动修饰标签 sitting next to me。"
+      },
+      {
+        "id": "fnd-16-q4",
+        "kind": "spot_fix",
+        "promptZh": "下面哪一句没有犯「一句话塞两个主动词」的错误？",
+        "questionEn": "表达「这家店卖的手工甜点很受欢迎」",
+        "options": [
+          "The desserts sell in this shop are very popular.",
+          "The desserts sold in this shop are very popular.",
+          "The desserts selling in this shop are very popular.",
+          "The desserts are sold in this shop are very popular."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "主动词是 are，甜点是被卖的（被动），所以用精简被动修饰 sold in this shop。"
+      }
+    ],
+    "speakingPromptHints": [
+      "the person sitting next to ...",
+      "a movie made in ...",
+      "anyone interested in ..."
+    ]
+  },
+  {
+    "id": "fnd-17",
+    "unitNumber": 17,
+    "stage": "听懂与地道输出",
+    "cefrLevel": "B2",
+    "title": "虚拟与高情商假设",
+    "subtitle": "用 If I were you / I wish 给出温和建议或表达遗憾",
+    "summaryGoal": "学会用「往过去退一步」的魔法表达与现实相反的假设，口语提建议与雅思写作都能直接加分。",
+    "formulas": [
+      {
+        "title": "黄金提建议句型：如果我是你，我会……（与现在相反 → 动词退成过去式）",
+        "formula": "If I were you, I would + 动词原形",
+        "plainExplain": "想给朋友提建议又不想显得指手画脚？说 If I were you, I'd ...（换作是我，我会……）。因为你不是他（假设），所以 am 往过去退一步变成 were，will 退成 would。",
+        "compareWrong": "If I am you, I will take that offer.",
+        "compareRight": "If I were you, I would take that offer.",
+        "examples": [
+          {
+            "en": "If I were you, I would take a few days off to recharge.",
+            "zh": "如果我是你，我会请几天假充充电。",
+            "highlight": "If I were you, I would"
+          },
+          {
+            "en": "If I had more free time, I'd learn how to play the guitar.",
+            "zh": "要是我有更多空闲时间，我就会去学吉他（但现在其实很忙）。",
+            "highlight": "If I had ... I'd learn"
+          }
+        ]
+      },
+      {
+        "title": "表达小遗憾与心愿：I wish + 过去式（真希望现在……）",
+        "formula": "I wish + 主语 + 过去式 / could ...",
+        "plainExplain": "说「真希望我英语说得更流利」「真希望周末再长一点」，I wish 后面也把动词往过去退一步（spoke / had / could），一听就是高级语感！",
+        "compareWrong": "I wish I can speak English fluently.",
+        "compareRight": "I wish I could speak English fluently.",
+        "examples": [
+          {
+            "en": "I wish I could travel to Iceland someday.",
+            "zh": "真希望有一天我能去冰岛旅行。",
+            "highlight": "I wish I could"
+          },
+          {
+            "en": "I wish I had started learning earlier.",
+            "zh": "真希望我当初早点开始学就好了（遗憾过去 → had done）。",
+            "highlight": "I wish I had started"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-17-q1",
+        "kind": "choice",
+        "promptZh": "给朋友委婉提建议：「如果我是你，我就直接发邮件问清楚」",
+        "questionEn": "If I ____ you, I ____ send a quick email to clarify.",
+        "options": ["am / will", "were / would", "was / will", "were / will"],
+        "answerIndex": 1,
+        "explanationZh": "固定高情商虚拟句型：If I were you, I would + 动词原形。"
+      },
+      {
+        "id": "fnd-17-q2",
+        "kind": "choice",
+        "promptZh": "表达小小的心愿：「真希望我现在住得离公司近一点」",
+        "questionEn": "I wish I ____ closer to the office.",
+        "options": ["live", "lived", "will live", "living"],
+        "answerIndex": 1,
+        "explanationZh": "I wish 表达与当前现实相反的愿望，动词往过去退一步变成 lived。"
+      },
+      {
+        "id": "fnd-17-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：如果我是你，我会再试一次。",
+        "wordBank": ["If I were you,", "I would", "give it", "another try."],
+        "correctOrder": ["If I were you,", "I would", "give it", "another try."],
+        "explanationZh": "If I were you, I would give it another try 是母语者极常用的暖心鼓励。"
+      },
+      {
+        "id": "fnd-17-q4",
+        "kind": "spot_fix",
+        "promptZh": "哪一句地道表达了「真希望我能每天多睡一小时」？",
+        "questionEn": "I wish 后动词退一步",
+        "options": [
+          "I wish I can sleep one more hour every day.",
+          "I wish I could sleep one more hour every day.",
+          "I wish I will sleep one more hour every day.",
+          "I wish I sleeping one more hour every day."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "I wish 后面用 could 替代 can，表达「真希望我能够……」。"
+      }
+    ],
+    "speakingPromptHints": [
+      "If I were you, I would ...",
+      "If I had more time, I'd ...",
+      "I wish I could ..."
+    ]
+  },
+  {
+    "id": "fnd-18",
+    "unitNumber": 18,
+    "stage": "听懂与地道输出",
+    "cefrLevel": "B1",
+    "title": "为什么单词都认识却听不懂？连读与弱读",
+    "subtitle": "听懂美剧和播客的 3 把声音钥匙（点击标准 vs 慢速对比听！）",
+    "summaryGoal": "揭开老外「吞音、连读、弱读」的规律，听英文时抓重音实词，不再因为小词听漏而慌张。",
+    "formulas": [
+      {
+        "title": "声音密码 1：辅音结尾 + 元音开头 → 像磁铁一样连成一整个词",
+        "formula": "check it out → che-ki-tout　｜　not at all → no-ta-tall　｜　pick it up → pi-ki-tup",
+        "plainExplain": "老外说话为了省力气，前一个词尾巴的辅音会自动「嫁接」到下一个元音开头的词上！这就是为什么 check it out 听起来像一个三音节生词。点击下面例句的「标准」和「慢速」反复听对比！",
+        "examples": [
+          {
+            "en": "You should check it out when you get a chance.",
+            "zh": "有机会你一定要去看看（check-it-out 连读）。",
+            "highlight": "check it out"
+          },
+          {
+            "en": "Not at all, I'm happy to help!",
+            "zh": "一点也不麻烦，我很乐意帮忙（not-at-all 连读）。",
+            "highlight": "Not at all"
+          },
+          {
+            "en": "Could you pick it up on your way back?",
+            "zh": "你回来的路上能顺手拿一下吗（pick-it-up 连读）？",
+            "highlight": "pick it up"
+          }
+        ]
+      },
+      {
+        "title": "声音密码 2：高频小词会「缩水弱读」，只抓重读实词就能听懂 90%",
+        "formula": "going to ≈ gonna　｜　want to ≈ wanna　｜　kind of ≈ kinda　｜　a cup of ≈ a cuppa",
+        "plainExplain": "英语是「重音节奏」语言：动词、名词、形容词读得又响又长；而 to / of / and / for 这些小胶水词会被飞快带过。听听力时别死盯每个小词，抓住重音关键词意思就出来了！（注：写作仍写完整 going to / want to，口语听懂即可）",
+        "examples": [
+          {
+            "en": "I'm going to grab a cup of coffee.",
+            "zh": "我去买杯咖啡（口语听起来像 I'm gonna grab a cuppa coffee）。",
+            "highlight": "going to ... a cup of"
+          },
+          {
+            "en": "Do you want to hang out this weekend?",
+            "zh": "这周末要不要出来玩（口语听起来像 D'you wanna hang out）？",
+            "highlight": "want to"
+          },
+          {
+            "en": "I'm kind of tired after the long meeting.",
+            "zh": "开完长会我有点累（口语听起来像 kinda tired）。",
+            "highlight": "kind of"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-18-q1",
+        "kind": "choice",
+        "promptZh": "老外口语飞快说了一句「I'm gonna head out soon」，实际对应哪一组标准英文？",
+        "questionEn": "听力常见弱读解码：gonna = ?",
+        "options": ["got to", "going to", "gone to", "want to"],
+        "answerIndex": 1,
+        "explanationZh": "口语里 going to 经常弱读连成 gonna，意思是「打算去……」。"
+      },
+      {
+        "id": "fnd-18-q2",
+        "kind": "choice",
+        "promptZh": "听剧时听到「kinda busy」，它其实是哪个高频短语的口语弱读？",
+        "questionEn": "听力常见弱读解码：kinda = ?",
+        "options": ["kind of", "keep on", "can't do", "know of"],
+        "answerIndex": 0,
+        "explanationZh": "kind of（有点儿、算是）在自然语速里 of 弱读，听起来像 kinda。"
+      },
+      {
+        "id": "fnd-18-q3",
+        "kind": "word_order",
+        "promptZh": "把积木拼成包含经典连读的句子：有机会你一定要去看看。",
+        "wordBank": ["You should", "check it out", "when you", "have time."],
+        "correctOrder": ["You should", "check it out", "when you", "have time."],
+        "explanationZh": "check it out 三个词在口语里会丝滑连成一个节奏群：che-ki-tout。"
+      },
+      {
+        "id": "fnd-18-q4",
+        "kind": "choice",
+        "promptZh": "下面哪一句最符合英文「听重音抓主干」的规律？",
+        "questionEn": "英文听力提速心法",
+        "options": [
+          "每个介词和冠词都要重读清晰才能听懂",
+          "名词、实义动词、形容词重读，介词/冠词通常会快速弱读",
+          "把每个词隔开停顿着读才最地道",
+          "书面正式邮件里也应该把 want to 写成 wanna"
+        ],
+        "answerIndex": 1,
+        "explanationZh": "英文靠重读实词传达核心信息，小词弱读是正常现象；正式写作中仍要写完整 want to / going to。"
+      }
+    ],
+    "speakingPromptHints": [
+      "check it out",
+      "Not at all",
+      "kind of tired",
+      "pick it up"
+    ]
+  },
+  {
+    "id": "fnd-19",
+    "unitNumber": 19,
+    "stage": "听懂与地道输出",
+    "cefrLevel": "B2",
+    "title": "职场与生活高情商功能句",
+    "subtitle": "委婉拒绝、礼貌提不同意见、确认细节的万能骨架",
+    "summaryGoal": "学会老外每天都在用的「先肯定再转折」软化技巧，不管聊天还是开会都不再显得生硬。",
+    "formulas": [
+      {
+        "title": "委婉拒绝：先说很想去 / 很感谢，再给理由",
+        "formula": "I'd love to, but ...　｜　I appreciate the invite, but ...",
+        "plainExplain": "朋友约你周末吃饭但你其实有事，直接说 No, I'm busy 会有点冷冰冰。先垫一句 I'd love to, but...（我很想去，不过……），既守住边界又让人听着舒服。",
+        "compareWrong": "No, I can't go. I have other plans.",
+        "compareRight": "I'd love to, but I already have plans this Saturday.",
+        "examples": [
+          {
+            "en": "I'd love to join, but I have to finish a deadline tonight.",
+            "zh": "我很想一起去，但今晚得赶完一个截止任务。",
+            "highlight": "I'd love to join, but"
+          },
+          {
+            "en": "Maybe next time! Let's definitely catch up next week.",
+            "zh": "下次一定！咱们下周肯定聚一次。",
+            "highlight": "Maybe next time"
+          }
+        ]
+      },
+      {
+        "title": "礼貌提出不同意见 & 确认没听清的细节",
+        "formula": "I see your point, though ...　｜　Just to make sure I got that right, ...",
+        "plainExplain": "开会或讨论方案觉得对方不太对时，别直接抛 I disagree / You're wrong。先认可对方立场（I see your point / That makes sense），再用 though / however 引出你的想法，专业度瞬间拉满。",
+        "compareWrong": "You are wrong. That will cost too much.",
+        "compareRight": "I see your point, though that might go over budget.",
+        "examples": [
+          {
+            "en": "I see your point, though I think we could simplify step two.",
+            "zh": "我理解你的想法，不过我觉得第二步可以再简化一点。",
+            "highlight": "I see your point, though"
+          },
+          {
+            "en": "Just to make sure I'm on the same page, we're launching on Friday, right?",
+            "zh": "我确认一下咱们理解一致，咱们是周五上线对吧？",
+            "highlight": "Just to make sure"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-19-q1",
+        "kind": "choice",
+        "promptZh": "朋友约你今晚看电影但你实在太累了，怎么委婉拒绝最自然？",
+        "questionEn": "____, but I'm totally exhausted today. Rain check?",
+        "options": ["I don't want", "I'd love to", "No way", "You shouldn't"],
+        "answerIndex": 1,
+        "explanationZh": "I'd love to, but... 是最高频的礼貌拒绝开场，Rain check? 表示「下次补上行吗？」。"
+      },
+      {
+        "id": "fnd-19-q2",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：我理解你的观点，不过我们可以换个方法试试。",
+        "wordBank": ["I see your point,", "though", "we could try", "another approach."],
+        "correctOrder": ["I see your point,", "though", "we could try", "another approach."],
+        "explanationZh": "先用 I see your point 肯定对方，再用 though + we could 提出温和替代方案。"
+      },
+      {
+        "id": "fnd-19-q3",
+        "kind": "choice",
+        "promptZh": "开会结束前想礼貌确认一下截止时间，用哪个开场最地道？",
+        "questionEn": "____ we're on the same page, the report is due Thursday, right?",
+        "options": ["Just to make sure", "Tell me again", "You must confirm", "I disagree that"],
+        "answerIndex": 0,
+        "explanationZh": "Just to make sure...（我确认一下……）是职场沟通最实用、不具压迫感的确认句型。"
+      },
+      {
+        "id": "fnd-19-q4",
+        "kind": "spot_fix",
+        "promptZh": "下面哪句在团队讨论里提出不同看法最有礼貌、最专业？",
+        "questionEn": "高情商职场表达",
+        "options": [
+          "Your idea is bad. Let's do mine.",
+          "That makes sense, though I'm a bit worried about the timeline.",
+          "No, I disagree with you completely.",
+          "You don't understand the timeline."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "That makes sense, though... 先肯定合理之处，再客观提出对时间线的担忧，非常专业。"
+      }
+    ],
+    "speakingPromptHints": [
+      "I'd love to, but ...",
+      "I see your point, though ...",
+      "Just to make sure ..."
+    ]
+  },
+  {
+    "id": "fnd-20",
+    "unitNumber": 20,
+    "stage": "听懂与地道输出",
+    "cefrLevel": "B2",
+    "title": "让表达立刻高级的过渡句型",
+    "subtitle": "口语思考缓冲 & 写作观点输出万能框架",
+    "summaryGoal": "掌握老外表达观点、解释原因和两面讨论的高频过渡骨架，口语不卡壳、作文有逻辑。",
+    "formulas": [
+      {
+        "title": "口语救场与解释观点：To be honest / What I mean is...",
+        "formula": "To be honest, ...　｜　What I mean is (that) ...　｜　Actually, ...",
+        "plainExplain": "开口说英语最怕突然卡壳冷场。用 To be honest（说实话）或 What I mean is（我的意思是）自然衔接，既争取了 1 秒思考时间，又像母语者一样流畅。",
+        "examples": [
+          {
+            "en": "To be honest, I prefer working from home on rainy days.",
+            "zh": "说实话，下雨天我更喜欢居家办公。",
+            "highlight": "To be honest"
+          },
+          {
+            "en": "What I mean is that we should focus on quality first.",
+            "zh": "我的意思是，我们应该先把质量放在第一位。",
+            "highlight": "What I mean is that"
+          }
+        ]
+      },
+      {
+        "title": "清晰陈述原因与两面观点：The reason why ... is that ...",
+        "formula": "The reason why + 结果 + is that + 原因　｜　On the one hand ..., on the other hand ...",
+        "plainExplain": "无论是雅思口语 Part 3、四六级作文还是职场开会，用这两个骨架组织观点，逻辑瞬间清晰立体。注意：The reason why 后面接 is that，不要接 is because！",
+        "compareWrong": "The reason why I like it is because it's simple.",
+        "compareRight": "The reason why I like it is that it's simple.",
+        "examples": [
+          {
+            "en": "The reason why I love this app is that it feels calm and focused.",
+            "zh": "我喜欢这款应用的原因是它让人觉得安静专注。",
+            "highlight": "The reason why ... is that"
+          },
+          {
+            "en": "On the one hand, living downtown is convenient; on the other hand, it can be noisy.",
+            "zh": "一方面住市中心很方便；另一方面也挺吵的。",
+            "highlight": "On the one hand ... on the other hand"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "fnd-20-q1",
+        "kind": "spot_fix",
+        "promptZh": "选出四六级/雅思不会扣分的地道原因句：",
+        "questionEn": "表达「我学英语的原因是我想自由看世界」",
+        "options": [
+          "The reason why I learn English is because I want to travel freely.",
+          "The reason why I learn English is that I want to travel freely.",
+          "The reason why I learn English is what I want to travel freely.",
+          "Reason why I learn English is that I want to travel freely."
+        ],
+        "answerIndex": 1,
+        "explanationZh": "The reason 已经包含「原因」的意思，所以后面配 is that，避免和 because 语义重复。"
+      },
+      {
+        "id": "fnd-20-q2",
+        "kind": "word_order",
+        "promptZh": "把积木拼成：说实话，我以前有点怕开口说英语。",
+        "wordBank": ["To be honest,", "I used to be", "a bit shy", "about speaking English."],
+        "correctOrder": ["To be honest,", "I used to be", "a bit shy", "about speaking English."],
+        "explanationZh": "To be honest 放句首引出坦诚的观点，used to be 表示「过去常常/曾经是」。"
+      },
+      {
+        "id": "fnd-20-q3",
+        "kind": "choice",
+        "promptZh": "当你想进一步解释刚才说的话，用哪个开头最自然？",
+        "questionEn": "____ is that daily small steps beat cramming before an exam.",
+        "options": ["What I mean", "That I mean", "How I mean", "Which I mean"],
+        "answerIndex": 0,
+        "explanationZh": "What I mean is that ...（我的意思是……）是口语和讨论中极高频的解释句型。"
+      },
+      {
+        "id": "fnd-20-q4",
+        "kind": "choice",
+        "promptZh": "讨论一件事的利弊两面，用哪一组搭配？",
+        "questionEn": "On the one hand, AI saves time; ____, we still need critical thinking.",
+        "options": [
+          "in the other hand",
+          "on the other hand",
+          "at another hand",
+          "by other hand"
+        ],
+        "answerIndex": 1,
+        "explanationZh": "固定搭配是 On the one hand ..., on the other hand ...（一方面……，另一方面……）。"
+      }
+    ],
+    "speakingPromptHints": [
+      "To be honest, ...",
+      "What I mean is that ...",
+      "The reason why ... is that ...",
+      "On the one hand ..., on the other hand ..."
+    ]
+  }
+]

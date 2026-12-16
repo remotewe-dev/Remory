@@ -6,9 +6,9 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  Compass,
   Feather,
-  Headphones,
-  Keyboard,
+  MessageSquare,
   Minus,
   Plus,
   SlidersHorizontal,
@@ -16,6 +16,7 @@ import {
 import { Heatmap } from '../components/Heatmap';
 import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
+import { getFoundationProgressSummary } from '../engine/foundationCourse';
 import { buildDailyStudyPlan, classifyMastery } from '../engine/fsrs';
 import { getSavedStudySessionSummary } from '../engine/studySessionStorage';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
@@ -160,6 +161,8 @@ export function DashboardPage() {
       allLogs,
     ]
   );
+
+  const foundationSummary = useMemo(() => getFoundationProgressSummary(), [todayKey, allLogs]);
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -408,15 +411,43 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {/* Quiet 3-Item Quick Practice Footer */}
+        {/* Quiet 3-Item Systematic Daily Loop Footer */}
         <div className="grid grid-cols-3 divide-x divide-black/[0.06] border-t border-black/[0.06] dark:divide-white/[0.08] dark:border-white/[0.08]">
           <button
             type="button"
+            onClick={() => navigate('phrases')}
+            className="flex flex-col items-center justify-center gap-0.5 px-2 py-3.5 text-center transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03] sm:flex-row sm:gap-2"
+          >
+            <Compass
+              className={`h-4 w-4 shrink-0 ${
+                foundationSummary.completedToday || foundationSummary.allCompleted
+                  ? 'text-[#34C759] dark:text-[#30D158]'
+                  : 'text-[#0071E3] dark:text-[#0A84FF]'
+              }`}
+              strokeWidth={1.75}
+            />
+            <span className="text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+              系统一课
+            </span>
+            {foundationSummary.completedToday ? (
+              <Check
+                className="hidden h-3.5 w-3.5 text-[#34C759] dark:text-[#30D158] sm:inline"
+                strokeWidth={2.5}
+              />
+            ) : !foundationSummary.allCompleted ? (
+              <span className="hidden rounded-full bg-black/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D] sm:inline">
+                第{foundationSummary.nextUnitNumber}课
+              </span>
+            ) : null}
+          </button>
+
+          <button
+            type="button"
             onClick={() => navigate('context')}
-            className="flex flex-col items-center justify-center gap-1 px-2 py-3.5 text-center transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03] sm:flex-row sm:gap-2"
+            className="flex flex-col items-center justify-center gap-0.5 px-2 py-3.5 text-center transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03] sm:flex-row sm:gap-2"
           >
             <Feather
-              className={`h-4 w-4 ${
+              className={`h-4 w-4 shrink-0 ${
                 contextDoneToday
                   ? 'text-[#34C759] dark:text-[#30D158]'
                   : 'text-[#0071E3] dark:text-[#0A84FF]'
@@ -424,32 +455,27 @@ export function DashboardPage() {
               strokeWidth={1.75}
             />
             <span className="text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
-              语境短文
+              语境精读
             </span>
             {contextDoneToday && (
-              <Check className="hidden h-3.5 w-3.5 text-[#34C759] dark:text-[#30D158] sm:inline" strokeWidth={2.5} />
+              <Check
+                className="hidden h-3.5 w-3.5 text-[#34C759] dark:text-[#30D158] sm:inline"
+                strokeWidth={2.5}
+              />
             )}
           </button>
 
           <button
             type="button"
-            onClick={() => navigate('spelling')}
-            className="flex flex-col items-center justify-center gap-1 px-2 py-3.5 text-center transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03] sm:flex-row sm:gap-2"
+            onClick={() => navigate('speaking')}
+            className="flex flex-col items-center justify-center gap-0.5 px-2 py-3.5 text-center transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03] sm:flex-row sm:gap-2"
           >
-            <Keyboard className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
+            <MessageSquare
+              className="h-4 w-4 shrink-0 text-[#0071E3] dark:text-[#0A84FF]"
+              strokeWidth={1.75}
+            />
             <span className="text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
-              拼写特训
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('autoplay')}
-            className="flex flex-col items-center justify-center gap-1 px-2 py-3.5 text-center transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03] sm:flex-row sm:gap-2"
-          >
-            <Headphones className="h-4 w-4 text-[#6E6E73] dark:text-[#98989D]" strokeWidth={1.75} />
-            <span className="text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
-              磨耳朵
+              语音对练
             </span>
           </button>
         </div>
