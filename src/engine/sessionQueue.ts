@@ -242,11 +242,36 @@ export interface QuizChoiceOption {
   wordKey: string;
   /** Original English word for this option (undefined for synthetic fallbacks) */
   wordText?: string;
+  /** Concise POS tag(s) like "n." or "n./v." — revealed after answering */
+  posLabel?: string;
   /** Pure Chinese meaning without POS prefix — shown before answering */
   label: string;
   /** Full meaning with POS prefix (e.g. "v. 区分；辨别") — revealed after answering */
   fullMeaning: string;
   isCorrect: boolean;
+}
+
+export function formatWordPosLabel(item: WordItem): string {
+  const uniquePos = Array.from(
+    new Set(
+      item.meanings
+        .slice(0, 2)
+        .map((m) => (m.pos || '').trim())
+        .filter(Boolean)
+    )
+  );
+  return uniquePos.join('/');
+}
+
+export function formatWordFullMeaning(item: WordItem): string {
+  return item.meanings
+    .slice(0, 2)
+    .map((m) => {
+      const cleanZh = stripLeadingPos(m.zh);
+      return m.pos ? `${m.pos} ${cleanZh}` : cleanZh;
+    })
+    .filter(Boolean)
+    .join('；');
 }
 
 export function buildMultipleChoiceOptions(
@@ -260,18 +285,8 @@ export function buildMultipleChoiceOptions(
       .filter(Boolean)
       .join('；');
 
-  const formatWithPos = (item: WordItem) =>
-    item.meanings
-      .slice(0, 2)
-      .map((m) => {
-        const cleanZh = stripLeadingPos(m.zh);
-        return m.pos ? `${m.pos} ${cleanZh}` : cleanZh;
-      })
-      .filter(Boolean)
-      .join('；');
-
   const correctLabel = formatPureZh(target);
-  const correctFull = formatWithPos(target);
+  const correctFull = formatWordFullMeaning(target);
   const distractors: QuizChoiceOption[] = pool
     .filter((w) => {
       if (w.wordKey === target.wordKey) return false;
@@ -283,8 +298,9 @@ export function buildMultipleChoiceOptions(
     .map((w) => ({
       wordKey: w.wordKey,
       wordText: w.word,
+      posLabel: formatWordPosLabel(w) || undefined,
       label: formatPureZh(w),
-      fullMeaning: formatWithPos(w),
+      fullMeaning: formatWordFullMeaning(w),
       isCorrect: false,
     }));
 
@@ -303,6 +319,7 @@ export function buildMultipleChoiceOptions(
     {
       wordKey: target.wordKey,
       wordText: target.word,
+      posLabel: formatWordPosLabel(target) || undefined,
       label: correctLabel,
       fullMeaning: correctFull,
       isCorrect: true,

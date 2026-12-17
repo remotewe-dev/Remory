@@ -219,6 +219,21 @@ async function handleDictLookup(request: Request): Promise<Response> {
   let phoneticUs = '';
   let phoneticUk = '';
   let enDef = '';
+  let freeDictPos = '';
+
+  const POS_ABBR_MAP: Record<string, string> = {
+    noun: 'n.',
+    verb: 'v.',
+    adjective: 'adj.',
+    adverb: 'adv.',
+    preposition: 'prep.',
+    conjunction: 'conj.',
+    pronoun: 'pron.',
+    interjection: 'int.',
+    determiner: 'det.',
+    article: 'art.',
+    numeral: 'num.',
+  };
 
   const youdaoPromise = fetch(
     `https://dict.youdao.com/suggest?num=3&ver=3.0&doctype=json&cache=false&le=en&q=${encodeURIComponent(word)}`,
@@ -247,7 +262,10 @@ async function handleDictLookup(request: Request): Promise<Response> {
       const arr = (await r.json()) as Array<{
         phonetic?: string;
         phonetics?: Array<{ text?: string; audio?: string }>;
-        meanings?: Array<{ definitions?: Array<{ definition?: string }> }>;
+        meanings?: Array<{
+          partOfSpeech?: string;
+          definitions?: Array<{ definition?: string }>;
+        }>;
       }>;
       const first = arr[0];
       if (!first) return;
@@ -258,10 +276,25 @@ async function handleDictLookup(request: Request): Promise<Response> {
       phoneticUs = us || fallbackPh;
       phoneticUk = uk || fallbackPh;
       enDef = first.meanings?.[0]?.definitions?.[0]?.definition || '';
+      const posSet = Array.from(
+        new Set(
+          (first.meanings ?? [])
+            .map((m) => POS_ABBR_MAP[(m.partOfSpeech || '').toLowerCase()] || '')
+            .filter(Boolean)
+        )
+      ).slice(0, 2);
+      freeDictPos = posSet.join('/');
     })
     .catch(() => {});
 
   await Promise.all([youdaoPromise, freeDictPromise]);
+
+  // Extract POS tags from Youdao explain if present (e.g. "n. 打字机" or "n. 广告；v. 登广告")
+  const youdaoPosMatches = Array.from(
+    zhExplain.matchAll(/(?:^|[;\s；])(n|v|vt|vi|adj|adv|prep|conj|pron|art|int|num|aux)\./gi)
+  ).map((m) => `${m[1].toLowerCase()}.`);
+  const youdaoPos = Array.from(new Set(youdaoPosMatches)).slice(0, 2).join('/');
+  const resolvedPos = youdaoPos || freeDictPos;
 
   // Fallback to MyMemory free EN->ZH translation if Youdao missed
   if (!zhExplain) {
@@ -286,6 +319,7 @@ async function handleDictLookup(request: Request): Promise<Response> {
   return new Response(
     JSON.stringify({
       word: matchedWord,
+      pos: resolvedPos,
       explain: zhExplain,
       phoneticUs,
       phoneticUk,

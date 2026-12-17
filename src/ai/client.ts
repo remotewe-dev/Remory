@@ -439,6 +439,7 @@ export async function enrichSingleWordMnemonic(
   config: AiConfig,
   word: WordItem
 ): Promise<{
+  pos: string;
   mnemonic: string;
   collocations: string[];
   exampleEn: string;
@@ -446,6 +447,7 @@ export async function enrichSingleWordMnemonic(
 }> {
   const messages = buildSingleMnemonicMessages(word);
   const res = await callLlmForJson<{
+    pos?: string;
     mnemonic?: string;
     collocations?: string[];
     exampleEn?: string;
@@ -453,6 +455,7 @@ export async function enrichSingleWordMnemonic(
   }>(config, messages, { temperature: 0.4, maxTokens: 550 });
 
   return {
+    pos: res.pos?.trim() ?? '',
     mnemonic: res.mnemonic ?? '',
     collocations: Array.isArray(res.collocations) ? res.collocations : [],
     exampleEn: res.exampleEn ?? '',

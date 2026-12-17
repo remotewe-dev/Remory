@@ -9,7 +9,6 @@ import {
   Eye,
   EyeOff,
   Feather,
-  Headphones,
   Keyboard,
   Lightbulb,
   ListOrdered,
@@ -42,6 +41,8 @@ import {
   advanceQueueAfterQuizPass,
   buildMultipleChoiceOptions,
   createInitialStudyQueue,
+  formatWordFullMeaning,
+  formatWordPosLabel,
   reinsertFailedQuiz,
   removeRemainingRetriesForWord,
   type QuizChoiceOption,
@@ -53,6 +54,7 @@ import {
   saveStudySessionCheckpoint,
   type StudySessionMatchCriteria,
 } from '../engine/studySessionStorage';
+import { hydrateWordPos } from '../engine/wordLookup';
 import { enrichSingleWordMnemonic, isAiConfigured } from '../ai/client';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type { FsrsRating, StudyMixMode, UserWordProgress, WordItem } from '../types';
@@ -339,6 +341,7 @@ export function StudyPage() {
     const item = queueRef.current[idx];
     if (!item || item.uid !== currentUid) return;
 
+    let active = true;
     cardStartTimeRef.current = Date.now();
     setRevealed(false);
     setPendingRating(null);
@@ -348,8 +351,53 @@ export function StudyPage() {
     setLastWrongSpelling(null);
     setInputShaking(false);
 
+    const wordsToHydrate: WordItem[] = [];
+    if (item.word.meanings.every((m) => !m.pos?.trim())) {
+      wordsToHydrate.push(item.word);
+    }
+
     if (item.kind === 'quiz_choice') {
-      setChoiceOptions(buildMultipleChoiceOptions(item.word, bookWordsRef.current));
+      const builtOpts = buildMultipleChoiceOptions(item.word, bookWordsRef.current);
+      setChoiceOptions(builtOpts);
+      for (const opt of builtOpts) {
+        if (opt.posLabel || opt.wordKey === item.word.wordKey) continue;
+        const found = bookWordsRef.current.find((w) => w.wordKey === opt.wordKey);
+        if (found && found.meanings.every((m) => !m.pos?.trim())) {
+          wordsToHydrate.push(found);
+        }
+      }
+    }
+
+    if (wordsToHydrate.length > 0) {
+      void Promise.all(wordsToHydrate.map((w) => hydrateWordPos(w))).then((hydratedList) => {
+        const updatedMap = new Map<string, WordItem>();
+        for (const updated of hydratedList) {
+          if (updated) updatedMap.set(updated.wordKey, updated);
+        }
+        if (updatedMap.size === 0) return;
+
+        bookWordsRef.current = bookWordsRef.current.map((w) => updatedMap.get(w.wordKey) ?? w);
+        setQueue((prev) =>
+          prev.map((q) => {
+            const hit = updatedMap.get(q.word.wordKey);
+            return hit ? { ...q, word: { ...q.word, meanings: hit.meanings } } : q;
+          })
+        );
+
+        if (active && item.kind === 'quiz_choice') {
+          setChoiceOptions((prev) =>
+            prev.map((opt) => {
+              const hit = updatedMap.get(opt.wordKey);
+              if (!hit) return opt;
+              return {
+                ...opt,
+                posLabel: formatWordPosLabel(hit) || opt.posLabel,
+                fullMeaning: formatWordFullMeaning(hit) || opt.fullMeaning,
+              };
+            })
+          );
+        }
+      });
     }
 
     if (settings.autoPlayPronunciation) {
@@ -366,6 +414,10 @@ export function StudyPage() {
     if (nextItem) {
       preloadWordAudio(nextItem.word.word, settings.accent);
     }
+
+    return () => {
+      active = false;
+    };
   }, [
     sessionId,
     currentUid,
@@ -444,7 +496,10 @@ export function StudyPage() {
   );
 
   const enrichWordInPlace = useCallback(
-    async (targetWord: WordItem, options: { silent?: boolean } = {}) => {
+    async (
+      targetWord: WordItem,
+      options: { silent?: boolean; forceRefresh?: boolean } = {}
+    ) => {
       if (inFlightEnrichIdsRef.current.has(targetWord.id)) return;
       if (!isAiConfigured(settings.ai)) {
         if (!options.silent) {
@@ -468,17 +523,35 @@ export function StudyPage() {
           throw new Error('模型未返回有效助记与例句，请重试');
         }
 
+        const latestWord = (await db.words.get(targetWord.id).catch(() => undefined)) ?? targetWord;
+        const nextMeanings =
+          enriched.pos?.trim() && latestWord.meanings.every((m) => !m.pos?.trim())
+            ? latestWord.meanings.map((m, idx) =>
+                idx === 0 ? { ...m, pos: enriched.pos.trim() } : m
+              )
+            : latestWord.meanings;
+
+        const incomingMnemonic = enriched.mnemonic?.trim();
+        const shouldReplaceMnemonic =
+          Boolean(incomingMnemonic) &&
+          (options.forceRefresh ||
+            !latestWord.mnemonic?.trim() ||
+            !/[\u4e00-\u9fa5]/.test(latestWord.mnemonic));
+
         const updatedWord: WordItem = {
-          ...targetWord,
-          mnemonic: enriched.mnemonic?.trim() || targetWord.mnemonic,
+          ...latestWord,
+          meanings: nextMeanings,
+          mnemonic: shouldReplaceMnemonic ? incomingMnemonic : latestWord.mnemonic,
           collocations:
-            enriched.collocations.length > 0
+            enriched.collocations.length > 0 &&
+            (options.forceRefresh || !latestWord.collocations?.length)
               ? enriched.collocations
-              : targetWord.collocations,
+              : latestWord.collocations,
           examples:
-            enriched.exampleEn?.trim() && targetWord.examples.length === 0
+            enriched.exampleEn?.trim() &&
+            (options.forceRefresh || latestWord.examples.length === 0)
               ? [{ en: enriched.exampleEn.trim(), zh: enriched.exampleZh?.trim() || '' }]
-              : targetWord.examples,
+              : latestWord.examples,
         };
 
         await db.words.put(updatedWord);
@@ -489,7 +562,7 @@ export function StudyPage() {
           prev.map((q) => (q.word.id === updatedWord.id ? { ...q, word: updatedWord } : q))
         );
         if (!options.silent) {
-          showToast('已补充词根助记与例句并保存至本地词库', 'success');
+          showToast('已更新中文词根助记与例句', 'success');
         }
       } catch (err) {
         setEnrichErrorWordId(targetWord.id);
@@ -513,11 +586,13 @@ export function StudyPage() {
       setPendingRating(rating);
       setRevealed(true);
 
-      // Auto-enrich missing root/affix mnemonic & example quietly when learner clicks 不认识 or 模糊
+      // Auto-enrich missing (or English-only) mnemonic & example quietly when learner clicks 不认识 or 模糊
+      const needsChineseMnemonic =
+        !currentItem.word.mnemonic?.trim() || !/[\u4e00-\u9fa5]/.test(currentItem.word.mnemonic);
       if (
         (rating === 1 || rating === 2) &&
         isAiConfigured(settings.ai) &&
-        (!currentItem.word.mnemonic || currentItem.word.examples.length === 0)
+        (needsChineseMnemonic || currentItem.word.examples.length === 0)
       ) {
         void enrichWordInPlace(currentItem.word, { silent: true });
       }
@@ -592,7 +667,7 @@ export function StudyPage() {
         });
       }
       clearAutoAdvanceTimer();
-      autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 800);
+      autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 950);
     } else {
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
     }
@@ -749,14 +824,6 @@ export function StudyPage() {
             >
               <Plus className="h-4 w-4 text-neutral-500" strokeWidth={1.75} />
               加练 10 词
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('autoplay')}
-              className="btn-secondary"
-            >
-              <Headphones className="h-4 w-4 text-neutral-500" strokeWidth={1.75} />
-              磨耳朵
             </button>
           </div>
         </div>
@@ -999,9 +1066,32 @@ export function StudyPage() {
                 {/* Calm Mnemonic Note */}
                 {currentItem.word.mnemonic && (
                   <div className="surface-subtle animate-fade-up p-3.5">
-                    <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-neutral-500">
-                      <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      词根与助记
+                    <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-medium text-neutral-500">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        词根与助记
+                      </span>
+                      {isAiConfigured(settings.ai) && (
+                        <button
+                          type="button"
+                          disabled={enrichingWordIds.includes(currentItem.word.id)}
+                          onClick={() =>
+                            void enrichWordInPlace(currentItem.word, {
+                              silent: false,
+                              forceRefresh: true,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 text-[11px] text-[#86868B] transition hover:text-[#0071E3] disabled:opacity-50 dark:hover:text-[#409CFF]"
+                          title="重新生成中文词根助记与例句"
+                        >
+                          <RefreshCw
+                            className={`h-3 w-3 ${
+                              enrichingWordIds.includes(currentItem.word.id) ? 'animate-spin' : ''
+                            }`}
+                          />
+                          {enrichingWordIds.includes(currentItem.word.id) ? '更新中…' : '重新生成'}
+                        </button>
+                      )}
                     </div>
                     <p className="text-sm text-neutral-800 dark:text-neutral-200">
                       {currentItem.word.mnemonic}
@@ -1205,10 +1295,11 @@ export function StudyPage() {
             <div className="mt-6 space-y-2">
               {choiceOptions.map((opt) => {
                 const isSelected = selectedChoice === opt.wordKey;
-                const showDetail = selectedChoice !== null && (opt.isCorrect || isSelected);
+                const answered = selectedChoice !== null;
+                const showDetail = answered && (opt.isCorrect || isSelected);
                 let cls =
                   'border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-[#141416] dark:hover:border-neutral-600';
-                if (selectedChoice !== null) {
+                if (answered) {
                   if (opt.isCorrect) {
                     cls =
                       'border-emerald-500 bg-emerald-50/70 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200';
@@ -1217,7 +1308,7 @@ export function StudyPage() {
                       'border-rose-500 bg-rose-50/70 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200';
                   } else {
                     cls =
-                      'border-neutral-200/70 bg-white/60 text-neutral-400 opacity-65 dark:border-neutral-800/70 dark:bg-[#141416]/60 dark:text-neutral-500';
+                      'border-neutral-200/70 bg-white/60 text-neutral-400 opacity-55 dark:border-neutral-800/70 dark:bg-[#141416]/60 dark:text-neutral-500';
                   }
                 }
                 return (
@@ -1227,8 +1318,19 @@ export function StudyPage() {
                     onClick={() => handleSelectChoice(opt)}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left text-sm font-medium transition ${cls}`}
                   >
-                    <span className="min-w-0 flex-1">
-                      {showDetail ? opt.fullMeaning : opt.label}
+                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-1.5">
+                      {showDetail && opt.posLabel && (
+                        <span
+                          className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
+                            opt.isCorrect
+                              ? 'bg-emerald-600/15 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200'
+                              : 'bg-rose-600/15 text-rose-800 dark:bg-rose-400/20 dark:text-rose-200'
+                          }`}
+                        >
+                          {opt.posLabel}
+                        </span>
+                      )}
+                      <span className="min-w-0 break-words">{opt.label}</span>
                     </span>
                     {showDetail && opt.wordText && (
                       <span
@@ -1257,8 +1359,13 @@ export function StudyPage() {
             </div>
 
             {choiceIsCorrect && (
-              <div className="mt-4 rounded-xl bg-[#34C759]/10 px-4 py-2 text-center text-xs font-semibold text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]">
-                {displayPassed >= required ? '本轮已过关' : '答对了'}
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 rounded-xl bg-[#34C759]/10 px-4 py-2 text-center text-xs font-semibold text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]">
+                <span>{displayPassed >= required ? '本轮已过关' : '答对了'}</span>
+                <span className="opacity-40">·</span>
+                <span className="font-mono">{currentItem.word.word}</span>
+                {correctOption?.fullMeaning && (
+                  <span className="font-normal opacity-90">{correctOption.fullMeaning}</span>
+                )}
               </div>
             )}
 

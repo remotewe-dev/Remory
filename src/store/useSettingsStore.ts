@@ -211,7 +211,6 @@ const VALID_PAGES = new Set<AppPage>([
   'phrases',
   'speaking',
   'spelling',
-  'autoplay',
   'context',
   'wordbooks',
   'settings',

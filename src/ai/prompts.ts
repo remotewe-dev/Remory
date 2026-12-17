@@ -262,21 +262,24 @@ export function buildSingleMnemonicMessages(word: WordItem): ChatMessage[] {
   return [
     {
       role: 'system',
-      content: 'You are an English etymology and memory coach. Return ONLY a strict JSON object.',
+      content:
+        '你是面向中国英语学习者的资深词根词缀与助记教练。请严格只输出一个合法 JSON 对象，不要 markdown 代码块。mnemonic 和 exampleZh 必须使用简明自然的简体中文，严禁只写纯英文。',
     },
     {
       role: 'user',
-      content: `For the English word "${word.word}" (${meaningStr}), provide:
-1. A memorable Chinese root/affix or vivid association mnemonic ("mnemonic")
-2. 3 common collocations ("collocations")
-3. 1 natural example sentence with Chinese translation ("exampleEn", "exampleZh")
+      content: `请为英文单词 "${word.word}"（中文释义：${meaningStr}）生成学习卡片补充内容：
+1. "pos"：最常用词性缩写（如 "n."、"v."、"adj."、"adv."、"n./v."）
+2. "mnemonic"：必须用**简体中文**写 1 条直观好记的词根词缀拆解或合成词联想（格式示例："pre-(提前) + dict(说) → 提前说出来 → 预测；预言" 或 "type(打字) + writer(写字的人/器) → 打字机"），严禁只返回纯英文！
+3. "collocations"：3 个地道高频英文搭配
+4. "exampleEn" 与 "exampleZh"：1 句日常或职场常用英文例句及对应的自然简体中文翻译
 
-Return STRICT JSON:
+严格返回 JSON（注意 mnemonic 和 exampleZh 必须是简体中文）：
 {
-  "mnemonic": "...",
-  "collocations": ["...", "...", "..."],
-  "exampleEn": "...",
-  "exampleZh": "..."
+  "pos": "v.",
+  "mnemonic": "pre-(提前) + dict(说) → 提前说出来 → 预测；预言",
+  "collocations": ["predict the future", "hard to predict", "accurately predict"],
+  "exampleEn": "It is hard to predict how the weather will change tomorrow.",
+  "exampleZh": "很难预测明天的天气会怎么变化。"
 }`,
     },
   ];

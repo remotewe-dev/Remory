@@ -50,8 +50,30 @@ async function queryLocalDb(candidates: string[]): Promise<WordItem | undefined>
   return undefined;
 }
 
+const POS_ABBR_MAP: Record<string, string> = {
+  noun: 'n.',
+  verb: 'v.',
+  adjective: 'adj.',
+  adverb: 'adv.',
+  preposition: 'prep.',
+  conjunction: 'conj.',
+  pronoun: 'pron.',
+  interjection: 'int.',
+  determiner: 'det.',
+  article: 'art.',
+  numeral: 'num.',
+};
+
+function extractPosFromExplain(explain: string): string {
+  const matches = Array.from(
+    explain.matchAll(/(?:^|[;\s；])(n|v|vt|vi|adj|adv|prep|conj|pron|art|int|num|aux)\./gi)
+  ).map((m) => `${m[1].toLowerCase()}.`);
+  return Array.from(new Set(matches)).slice(0, 2).join('/');
+}
+
 async function queryFreeOnlineDict(word: string): Promise<{
   word: string;
+  pos: string;
   explain: string;
   phoneticUs: string;
   phoneticUk: string;
@@ -64,10 +86,12 @@ async function queryFreeOnlineDict(word: string): Promise<{
     let phoneticUs = '';
     let phoneticUk = '';
     let enDef = '';
+    let freeDictPos = '';
 
     await Promise.all([
       nativeAwareFetch(
-        `https://dict.youdao.com/suggest?num=3&ver=3.0&doctype=json&cache=false&le=en&q=${encodeURIComponent(word)}`
+        `https://dict.youdao.com/suggest?num=3&ver=3.0&doctype=json&cache=false&le=en&q=${encodeURIComponent(word)}`,
+        { timeoutMs: 4500 }
       )
         .then(async (r) => {
           if (!r.ok) return;
@@ -85,7 +109,8 @@ async function queryFreeOnlineDict(word: string): Promise<{
         })
         .catch(() => {}),
       nativeAwareFetch(
-        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`
+        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`,
+        { timeoutMs: 4500 }
       )
         .then(async (r) => {
           if (!r.ok) return;
@@ -93,7 +118,10 @@ async function queryFreeOnlineDict(word: string): Promise<{
             Array<{
               phonetic?: string;
               phonetics?: Array<{ text?: string }>;
-              meanings?: Array<{ definitions?: Array<{ definition?: string }> }>;
+              meanings?: Array<{
+                partOfSpeech?: string;
+                definitions?: Array<{ definition?: string }>;
+              }>;
             }>
           >();
           const first = arr[0];
@@ -102,27 +130,41 @@ async function queryFreeOnlineDict(word: string): Promise<{
           phoneticUs = ph;
           phoneticUk = ph;
           enDef = first.meanings?.[0]?.definitions?.[0]?.definition || '';
+          const posSet = Array.from(
+            new Set(
+              (first.meanings ?? [])
+                .map((m) => POS_ABBR_MAP[(m.partOfSpeech || '').toLowerCase()] || '')
+                .filter(Boolean)
+            )
+          ).slice(0, 2);
+          freeDictPos = posSet.join('/');
         })
         .catch(() => {}),
     ]);
 
-    if (explain || enDef) {
-      return { word: matchedWord, explain, phoneticUs, phoneticUk, enDef };
+    const resolvedPos = extractPosFromExplain(explain) || freeDictPos;
+    if (explain || enDef || resolvedPos) {
+      return { word: matchedWord, pos: resolvedPos, explain, phoneticUs, phoneticUk, enDef };
     }
   } else {
     try {
-      const res = await fetch(`/api/dict-lookup?word=${encodeURIComponent(word)}`);
+      const res = await nativeAwareFetch(`/api/dict-lookup?word=${encodeURIComponent(word)}`, {
+        timeoutMs: 4500,
+      });
       if (res.ok) {
-        const data = (await res.json()) as {
+        const data = await res.json<{
           word?: string;
+          pos?: string;
           explain?: string;
           phoneticUs?: string;
           phoneticUk?: string;
           enDef?: string;
-        };
-        if (data.explain || data.enDef) {
+        }>();
+        const resolvedPos = (data.pos || '').trim() || extractPosFromExplain(data.explain || '');
+        if (data.explain || data.enDef || resolvedPos) {
           return {
             word: data.word || word,
+            pos: resolvedPos,
             explain: data.explain || '',
             phoneticUs: data.phoneticUs || '',
             phoneticUk: data.phoneticUk || '',
@@ -137,20 +179,81 @@ async function queryFreeOnlineDict(word: string): Promise<{
 
   // Browser direct fallback (Free Dictionary + MyMemory support CORS)
   try {
-    const mmRes = await fetch(
-      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-CN`
+    const mmRes = await nativeAwareFetch(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-CN`,
+      { timeoutMs: 4500 }
     );
     if (mmRes.ok) {
-      const mm = (await mmRes.json()) as { responseData?: { translatedText?: string } };
+      const mm = await mmRes.json<{ responseData?: { translatedText?: string } }>();
       const zh = (mm.responseData?.translatedText || '').trim();
       if (zh && zh.toLowerCase() !== word.toLowerCase()) {
-        return { word, explain: zh, phoneticUs: '', phoneticUk: '', enDef: '' };
+        return { word, pos: '', explain: zh, phoneticUs: '', phoneticUk: '', enDef: '' };
       }
     }
   } catch {
     // Ignore
   }
   return null;
+}
+
+const posHydrationCache = new Map<string, string | null>();
+const posHydrationInFlight = new Map<string, Promise<string | null>>();
+
+/**
+ * Quietly resolves missing part-of-speech (e.g. "n.", "v.", "adj.") for a cloud-downloaded
+ * word using the free dictionary endpoint (zero AI quota) and saves it permanently to IndexedDB.
+ */
+export async function hydrateWordPos(word: WordItem): Promise<WordItem | null> {
+  if (!word || word.meanings.some((m) => Boolean(m.pos?.trim()))) {
+    return null;
+  }
+
+  const key = normalizeWordKey(word.word);
+  if (!key) return null;
+
+  let resolvedPos: string | null | undefined = posHydrationCache.get(key);
+  if (resolvedPos === undefined) {
+    let pending = posHydrationInFlight.get(key);
+    if (!pending) {
+      pending = queryFreeOnlineDict(word.word)
+        .then((dict) => {
+          const found = dict?.pos?.trim() || null;
+          posHydrationCache.set(key, found);
+          return found;
+        })
+        .catch(() => {
+          posHydrationCache.set(key, null);
+          return null;
+        })
+        .finally(() => {
+          posHydrationInFlight.delete(key);
+        });
+      posHydrationInFlight.set(key, pending);
+    }
+    resolvedPos = await pending;
+  }
+
+  if (!resolvedPos) return null;
+
+  const latest = (await db.words.get(word.id).catch(() => undefined)) ?? word;
+  const updatedMeanings =
+    latest.meanings.length > 0
+      ? latest.meanings.map((m, idx) =>
+          idx === 0 && !m.pos?.trim() ? { ...m, pos: resolvedPos! } : m
+        )
+      : [{ pos: resolvedPos, zh: '' }];
+
+  const updatedWord: WordItem = {
+    ...latest,
+    meanings: updatedMeanings,
+  };
+
+  try {
+    await db.words.put(updatedWord);
+  } catch {
+    // Still return updated in-memory object even if storage write fails
+  }
+  return updatedWord;
 }
 
 export async function lookupWordInstant(rawWord: string): Promise<WordLookupResult> {

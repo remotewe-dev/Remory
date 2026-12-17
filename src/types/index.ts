@@ -4,7 +4,6 @@ export type AppPage =
   | 'phrases'
   | 'speaking'
   | 'spelling'
-  | 'autoplay'
   | 'context'
   | 'wordbooks'
   | 'settings';

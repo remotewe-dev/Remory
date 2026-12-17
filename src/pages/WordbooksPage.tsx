@@ -706,10 +706,10 @@ export function WordbooksPage() {
             {weakWordsList.length > 0 && (
               <button
                 type="button"
-                onClick={() => navigate('autoplay')}
+                onClick={() => navigate('spelling')}
                 className="btn-primary px-3.5 py-2 text-xs"
               >
-                去磨耳朵专听薄弱词 →
+                去拼写特训巩固薄弱词 →
               </button>
             )}
           </div>

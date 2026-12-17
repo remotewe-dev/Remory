@@ -5,7 +5,6 @@ import {
   Cloud,
   CloudOff,
   Feather,
-  Headphones,
   Keyboard,
   Layers,
   LayoutDashboard,
@@ -19,7 +18,6 @@ import {
 import { WordLookupProvider } from './components/WordLookup';
 import { ensureBuiltinWordbookCatalog } from './db/seed';
 import { flushPendingAutoSync, pullCloudIfStale, syncNow } from './engine/cloudSync';
-import { AutoPlayPage } from './pages/AutoPlayPage';
 import { ContextStudioPage } from './pages/ContextStudioPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { PhrasesPage } from './pages/PhrasesPage';
@@ -53,7 +51,6 @@ const PRIMARY_NAV: NavItem[] = [
 
 const SECONDARY_NAV: NavItem[] = [
   { id: 'spelling', label: '拼写特训', shortLabel: '拼写', icon: Keyboard },
-  { id: 'autoplay', label: '磨耳朵', shortLabel: '磨耳', icon: Headphones },
   { id: 'wordbooks', label: '词库书架', shortLabel: '词库', icon: BookMarked },
   { id: 'settings', label: '系统设置', shortLabel: '设置', icon: Settings },
 ];
@@ -181,8 +178,6 @@ export function App() {
         return <SpellingPage />;
       case 'context':
         return <ContextStudioPage />;
-      case 'autoplay':
-        return <AutoPlayPage />;
       case 'wordbooks':
         return <WordbooksPage />;
       case 'settings':
