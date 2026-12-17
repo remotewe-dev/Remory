@@ -1,4 +1,5 @@
 import type { NewWordOrder, StudyMixMode, WordItem } from '../types';
+import { getLocalDateKey } from '../utils/date';
 import type { QueueItemKind, StudyQueueItem } from './sessionQueue';
 
 const STORAGE_KEY = 'remory-study-session-v1';
@@ -31,6 +32,8 @@ interface PersistedStudySession {
   currentIndex: number;
   sessionStats: StudySessionStats;
   items: PersistedStudySessionItem[];
+  /** True when the session finished cleanly; acts as a timestamped tombstone for cloud sync */
+  cleared?: boolean;
   updatedAt: number;
 }
 
@@ -50,9 +53,11 @@ function readRawCheckpoint(): PersistedStudySession | null {
     const parsed = JSON.parse(raw) as Partial<PersistedStudySession>;
     if (
       parsed.version !== 1 ||
+      parsed.cleared === true ||
       typeof parsed.date !== 'string' ||
       typeof parsed.wordbookId !== 'string' ||
       !Array.isArray(parsed.items) ||
+      parsed.items.length === 0 ||
       typeof parsed.currentIndex !== 'number'
     ) {
       return null;
@@ -76,10 +81,26 @@ function matchesCriteria(
   );
 }
 
-export function clearStudySessionCheckpoint(): void {
+export function clearStudySessionCheckpoint(options?: { onlyIfActive?: boolean }): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.removeItem(STORAGE_KEY);
+    if (options?.onlyIfActive && !readRawCheckpoint()) {
+      return;
+    }
+    const tombstone: PersistedStudySession = {
+      version: 1,
+      date: getLocalDateKey(),
+      wordbookId: '',
+      mixMode: 'mixed',
+      newWordOrder: 'random',
+      reviewOnlyMode: false,
+      currentIndex: 0,
+      sessionStats: { reviewed: 0, newLearned: 0, reinforced: 0, weakFlagged: 0 },
+      items: [],
+      cleared: true,
+      updatedAt: Date.now(),
+    };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tombstone));
   } catch {
     // Ignore storage errors
   }

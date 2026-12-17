@@ -158,6 +158,7 @@ export function DashboardPage() {
       studyMixMode,
       settings.newWordOrder,
       settings.reviewOnlyMode,
+      settings.cloudSync?.lastSyncedAt,
       allLogs,
     ]
   );

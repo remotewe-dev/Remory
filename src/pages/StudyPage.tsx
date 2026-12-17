@@ -35,6 +35,7 @@ import {
   stopAllAudio,
   unlockAudioPlayback,
 } from '../engine/audio';
+import { scheduleAutoSync } from '../engine/cloudSync';
 import { buildDailyStudyPlan, createEmptyCard, isWeakWordProgress, previewRatings } from '../engine/fsrs';
 import {
   advanceQueueAfterCardRating,
@@ -168,6 +169,7 @@ export function StudyPage() {
 
   const cardStartTimeRef = useRef<number>(Date.now());
   const submittingRef = useRef(false);
+  const completingFinalCardRef = useRef(false);
   const autoAdvanceTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
   const shakeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
   const spellingInputRef = useRef<HTMLInputElement | null>(null);
@@ -268,7 +270,7 @@ export function StudyPage() {
             );
           }
         } else {
-          clearStudySessionCheckpoint();
+          clearStudySessionCheckpoint({ onlyIfActive: true });
           const freshQueue = createInitialStudyQueue(plan.dueReviews, plan.newWords, mixMode);
           setQueue(freshQueue);
           setCurrentIndex(0);
@@ -280,6 +282,7 @@ export function StudyPage() {
           });
         }
 
+        completingFinalCardRef.current = false;
         setSessionId((n) => n + 1);
         setPostSessionPendingDueCount(0);
         setRevealed(false);
@@ -319,8 +322,13 @@ export function StudyPage() {
   // Persist in-progress queue & index so exiting mid-session always resumes right where you left off
   useEffect(() => {
     if (loading || !sessionCriteriaRef.current) return;
-    if (queue.length === 0 || currentIndex >= queue.length) {
+    if (queue.length === 0) {
+      clearStudySessionCheckpoint({ onlyIfActive: true });
+      return;
+    }
+    if (completingFinalCardRef.current || currentIndex >= queue.length) {
       clearStudySessionCheckpoint();
+      scheduleAutoSync(1200);
       return;
     }
     saveStudySessionCheckpoint({
@@ -709,6 +717,11 @@ export function StudyPage() {
     setSelectedChoice(opt.wordKey);
     if (opt.isCorrect) {
       const passRes = advanceQueueAfterQuizPass(queueRef.current, currentIndex);
+      if (passRes.wordMasteredThisSession && currentIndex + 1 >= passRes.queue.length) {
+        completingFinalCardRef.current = true;
+        clearStudySessionCheckpoint();
+        scheduleAutoSync(1200);
+      }
       setQueue(passRes.queue);
       if (passRes.wordMasteredThisSession) {
         setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
@@ -756,6 +769,11 @@ export function StudyPage() {
       setInputShaking(false);
       setSpellingFeedback('correct');
       const passRes = advanceQueueAfterQuizPass(queueRef.current, currentIndex);
+      if (passRes.wordMasteredThisSession && currentIndex + 1 >= passRes.queue.length) {
+        completingFinalCardRef.current = true;
+        clearStudySessionCheckpoint();
+        scheduleAutoSync(1200);
+      }
       setQueue(passRes.queue);
       if (passRes.wordMasteredThisSession) {
         setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));

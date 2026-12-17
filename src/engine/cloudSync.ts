@@ -359,19 +359,31 @@ function mergeStudyCheckpoint(
   remoteRaw?: string | null
 ): string | null {
   const today = getLocalDateKey();
-  const parse = (raw?: string | null): { date: string; updatedAt: number; raw: string } | null => {
+  const parse = (
+    raw?: string | null
+  ): { date: string; updatedAt: number; cleared: boolean; raw: string } | null => {
     if (!raw) return null;
     try {
-      const p = JSON.parse(raw) as { date?: string; updatedAt?: number };
+      const p = JSON.parse(raw) as {
+        date?: string;
+        updatedAt?: number;
+        cleared?: boolean;
+        items?: unknown[];
+      };
       if (p.date !== today || typeof p.updatedAt !== 'number') return null;
-      return { date: p.date, updatedAt: p.updatedAt, raw };
+      const cleared = Boolean(p.cleared) || !Array.isArray(p.items) || p.items.length === 0;
+      return { date: p.date, updatedAt: p.updatedAt, cleared, raw };
     } catch {
       return null;
     }
   };
   const l = parse(localRaw);
   const r = parse(remoteRaw);
-  if (l && r) return r.updatedAt > l.updatedAt ? r.raw : l.raw;
+  if (l && r) {
+    if (r.updatedAt > l.updatedAt) return r.raw;
+    if (l.updatedAt > r.updatedAt) return l.raw;
+    return l.cleared ? l.raw : r.cleared ? r.raw : l.raw;
+  }
   return l?.raw ?? r?.raw ?? null;
 }
 
