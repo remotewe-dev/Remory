@@ -13,6 +13,7 @@ import {
   Keyboard,
   Lightbulb,
   ListOrdered,
+  Loader2,
   MessageSquare,
   Plus,
   RefreshCw,
@@ -159,13 +160,15 @@ export function StudyPage() {
   const [spellingFeedback, setSpellingFeedback] = useState<'idle' | 'correct' | 'wrong'>('idle');
   const [lastWrongSpelling, setLastWrongSpelling] = useState<string | null>(null);
   const [inputShaking, setInputShaking] = useState(false);
-  const [enrichingMnemonic, setEnrichingMnemonic] = useState(false);
+  const [enrichingWordIds, setEnrichingWordIds] = useState<string[]>([]);
+  const [enrichErrorWordId, setEnrichErrorWordId] = useState<string | null>(null);
 
   const cardStartTimeRef = useRef<number>(Date.now());
   const submittingRef = useRef(false);
   const autoAdvanceTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
   const shakeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
   const spellingInputRef = useRef<HTMLInputElement | null>(null);
+  const inFlightEnrichIdsRef = useRef<Set<string>>(new Set());
   const queueRef = useRef<StudyQueueItem[]>([]);
   const bookWordsRef = useRef<WordItem[]>([]);
   const currentIndexRef = useRef<number>(0);
@@ -440,6 +443,67 @@ export function StudyPage() {
     [currentItem, currentIndex, queue, settings.studyMode]
   );
 
+  const enrichWordInPlace = useCallback(
+    async (targetWord: WordItem, options: { silent?: boolean } = {}) => {
+      if (inFlightEnrichIdsRef.current.has(targetWord.id)) return;
+      if (!isAiConfigured(settings.ai)) {
+        if (!options.silent) {
+          showToast('请先在「设置」中启用内置免费 AI 或填入模型 API Key', 'error');
+        }
+        return;
+      }
+
+      inFlightEnrichIdsRef.current.add(targetWord.id);
+      setEnrichingWordIds((prev) => (prev.includes(targetWord.id) ? prev : [...prev, targetWord.id]));
+      setEnrichErrorWordId((prev) => (prev === targetWord.id ? null : prev));
+
+      try {
+        const enriched = await enrichSingleWordMnemonic(settings.ai, targetWord);
+        const hasNewContent = Boolean(
+          enriched.mnemonic?.trim() ||
+            enriched.exampleEn?.trim() ||
+            enriched.collocations.length > 0
+        );
+        if (!hasNewContent) {
+          throw new Error('模型未返回有效助记与例句，请重试');
+        }
+
+        const updatedWord: WordItem = {
+          ...targetWord,
+          mnemonic: enriched.mnemonic?.trim() || targetWord.mnemonic,
+          collocations:
+            enriched.collocations.length > 0
+              ? enriched.collocations
+              : targetWord.collocations,
+          examples:
+            enriched.exampleEn?.trim() && targetWord.examples.length === 0
+              ? [{ en: enriched.exampleEn.trim(), zh: enriched.exampleZh?.trim() || '' }]
+              : targetWord.examples,
+        };
+
+        await db.words.put(updatedWord);
+        bookWordsRef.current = bookWordsRef.current.map((w) =>
+          w.id === updatedWord.id ? updatedWord : w
+        );
+        setQueue((prev) =>
+          prev.map((q) => (q.word.id === updatedWord.id ? { ...q, word: updatedWord } : q))
+        );
+        if (!options.silent) {
+          showToast('已补充词根助记与例句并保存至本地词库', 'success');
+        }
+      } catch (err) {
+        setEnrichErrorWordId(targetWord.id);
+        if (!options.silent) {
+          showToast(err instanceof Error ? err.message : '助记生成失败，请稍后重试', 'error');
+        }
+      } finally {
+        inFlightEnrichIdsRef.current.delete(targetWord.id);
+        setEnrichingWordIds((prev) => prev.filter((id) => id !== targetWord.id));
+      }
+    },
+    [settings.ai, showToast]
+  );
+
   const handleFrontRatingClick = useCallback(
     (rating: FsrsRating) => {
       if (!currentItem || currentItem.kind !== 'card') return;
@@ -448,8 +512,17 @@ export function StudyPage() {
       // you didn't confuse similar words before locking in a long FSRS interval.
       setPendingRating(rating);
       setRevealed(true);
+
+      // Auto-enrich missing root/affix mnemonic & example quietly when learner clicks 不认识 or 模糊
+      if (
+        (rating === 1 || rating === 2) &&
+        isAiConfigured(settings.ai) &&
+        (!currentItem.word.mnemonic || currentItem.word.examples.length === 0)
+      ) {
+        void enrichWordInPlace(currentItem.word, { silent: true });
+      }
     },
-    [currentItem]
+    [currentItem, settings.ai, enrichWordInPlace]
   );
 
   const advanceCleanly = useCallback(() => {
@@ -596,37 +669,9 @@ export function StudyPage() {
     advanceCleanly();
   };
 
-  const handleAiEnrichWord = async () => {
+  const handleAiEnrichWord = () => {
     if (!currentItem) return;
-    if (!isAiConfigured(settings.ai)) {
-      showToast('请先在「设置」中启用内置免费 AI 或填入模型 API Key', 'error');
-      return;
-    }
-    setEnrichingMnemonic(true);
-    try {
-      const enriched = await enrichSingleWordMnemonic(settings.ai, currentItem.word);
-      const updatedWord: WordItem = {
-        ...currentItem.word,
-        mnemonic: enriched.mnemonic || currentItem.word.mnemonic,
-        collocations:
-          enriched.collocations.length > 0
-            ? enriched.collocations
-            : currentItem.word.collocations,
-        examples:
-          enriched.exampleEn && currentItem.word.examples.length === 0
-            ? [{ en: enriched.exampleEn, zh: enriched.exampleZh }]
-            : currentItem.word.examples,
-      };
-      await db.words.put(updatedWord);
-      setQueue((prev) =>
-        prev.map((q) => (q.word.id === updatedWord.id ? { ...q, word: updatedWord } : q))
-      );
-      showToast('已补充词根助记并保存至本地词库', 'success');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : '助记生成失败', 'error');
-    } finally {
-      setEnrichingMnemonic(false);
-    }
+    void enrichWordInPlace(currentItem.word, { silent: false });
   };
 
   if (loading) {
@@ -952,8 +997,8 @@ export function StudyPage() {
                 </div>
 
                 {/* Calm Mnemonic Note */}
-                {currentItem.word.mnemonic ? (
-                  <div className="surface-subtle p-3.5">
+                {currentItem.word.mnemonic && (
+                  <div className="surface-subtle animate-fade-up p-3.5">
                     <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-neutral-500">
                       <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
                       词根与助记
@@ -962,16 +1007,28 @@ export function StudyPage() {
                       {currentItem.word.mnemonic}
                     </p>
                   </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void handleAiEnrichWord()}
-                    disabled={enrichingMnemonic}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white"
-                  >
-                    <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    {enrichingMnemonic ? '正在补充助记与例句…' : '补充词根助记与例句'}
-                  </button>
+                )}
+
+                {(!currentItem.word.mnemonic || currentItem.word.examples.length === 0) && (
+                  <div>
+                    {enrichingWordIds.includes(currentItem.word.id) ? (
+                      <div className="inline-flex items-center gap-2 rounded-full bg-[#0071E3]/[0.07] px-3 py-1.5 text-xs font-medium text-[#0071E3] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        正在补充词根助记与例句…
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleAiEnrichWord}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white"
+                      >
+                        <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        {enrichErrorWordId === currentItem.word.id
+                          ? '补充超时或失败 · 点此重试'
+                          : '补充词根助记与例句'}
+                      </button>
+                    )}
+                  </div>
                 )}
 
                 {/* Collocations */}

@@ -87,6 +87,8 @@ export async function callLlmChat(
     ...(options.maxTokens ? { max_tokens: options.maxTokens } : {}),
   };
 
+  const requestTimeoutMs = (options.maxTokens ?? 2200) <= 800 ? 18000 : 45000;
+
   const doFetch = async (): Promise<SimpleFetchResponse> => {
     if (isBuiltInFree) {
       const freeEndpoint = isNativeApp() ? DEFAULT_NATIVE_FREE_AI_ENDPOINT : '/api/ai-free';
@@ -94,6 +96,7 @@ export async function callLlmChat(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
+        timeoutMs: requestTimeoutMs,
       });
     }
 
@@ -114,6 +117,7 @@ export async function callLlmChat(
         method: 'POST',
         headers,
         body: JSON.stringify(payload),
+        timeoutMs: requestTimeoutMs,
       });
     }
     if (config.useProxy) {
@@ -126,18 +130,20 @@ export async function callLlmChat(
           headers,
           payload,
         }),
+        timeoutMs: requestTimeoutMs,
       });
     }
     return nativeAwareFetch(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
+      timeoutMs: requestTimeoutMs,
     });
   };
 
   let res!: SimpleFetchResponse;
   let rawBody = '';
-  const maxAttempts = 3;
+  const maxAttempts = isBuiltInFree ? 2 : 3;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     res = await doFetch();
@@ -146,7 +152,7 @@ export async function callLlmChat(
 
     const isTransient = res.status === 503 || res.status === 429 || res.status === 502;
     if (isTransient && attempt < maxAttempts) {
-      await new Promise((resolve) => globalThis.setTimeout(resolve, attempt * 1500));
+      await new Promise((resolve) => globalThis.setTimeout(resolve, attempt * 1200));
       continue;
     }
     break;
@@ -444,7 +450,7 @@ export async function enrichSingleWordMnemonic(
     collocations?: string[];
     exampleEn?: string;
     exampleZh?: string;
-  }>(config, messages, { temperature: 0.5, maxTokens: 400 });
+  }>(config, messages, { temperature: 0.4, maxTokens: 550 });
 
   return {
     mnemonic: res.mnemonic ?? '',

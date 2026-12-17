@@ -635,37 +635,93 @@ async function handleCloudSync(request: Request, env: WorkerEnv): Promise<Respon
 }
 
 const WORKERS_AI_ALLOWED_MODELS = [
-  '@cf/google/gemma-4-26b-a4b-it',
-  '@cf/qwen/qwen3.8-27b',
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/google/gemma-3-12b-it',
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/meta/llama-4-scout-17b-16e-instruct',
+  '@cf/meta/llama-3.1-8b-instruct-fp8',
+  '@cf/meta/llama-3.1-8b-instruct',
+  '@cf/qwen/qwen3.8-27b',
+] as const;
+
+// Fast, high-quality non-reasoning models first so single-word & interactive requests finish in 1-3s
+const WORKERS_AI_FAST_CASCADE = [
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/google/gemma-3-12b-it',
   '@cf/meta/llama-3.1-8b-instruct-fp8',
   '@cf/meta/llama-3.1-8b-instruct',
 ] as const;
 
-const WORKERS_AI_DEFAULT_CASCADE = [
-  '@cf/google/gemma-4-26b-a4b-it',
-  '@cf/qwen/qwen3.8-27b',
+const WORKERS_AI_RICH_CASCADE = [
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/google/gemma-3-12b-it',
   '@cf/meta/llama-3.1-8b-instruct-fp8',
-  '@cf/meta/llama-3.1-8b-instruct',
 ] as const;
+
+function extractTextFromContentField(field: unknown): string {
+  if (typeof field === 'string') return field;
+  if (Array.isArray(field)) {
+    return field
+      .map((part) => {
+        if (typeof part === 'string') return part;
+        if (part && typeof part === 'object' && typeof (part as { text?: unknown }).text === 'string') {
+          return (part as { text: string }).text;
+        }
+        return '';
+      })
+      .join('');
+  }
+  if (field && typeof field === 'object') {
+    try {
+      return JSON.stringify(field);
+    } catch {
+      return '';
+    }
+  }
+  return '';
+}
 
 function extractWorkersAiText(result: unknown): string {
+  if (typeof result === 'string') {
+    return result.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  }
   if (!result || typeof result !== 'object') return '';
   const obj = result as {
     response?: unknown;
+    message?: { content?: unknown };
     choices?: Array<{ message?: { content?: unknown } }>;
   };
+
   let text = '';
-  if (typeof obj.response === 'string') {
-    text = obj.response;
-  } else if (
-    Array.isArray(obj.choices) &&
-    typeof obj.choices[0]?.message?.content === 'string'
-  ) {
-    text = obj.choices[0].message.content;
+  if (obj.response !== undefined && obj.response !== null) {
+    text = extractTextFromContentField(obj.response);
+  }
+  if (!text && obj.message?.content !== undefined) {
+    text = extractTextFromContentField(obj.message.content);
+  }
+  if (!text && Array.isArray(obj.choices) && obj.choices[0]?.message?.content !== undefined) {
+    text = extractTextFromContentField(obj.choices[0].message.content);
   }
   return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+
+function runWithTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`模型响应超时 (${Math.round(timeoutMs / 1000)}s)`));
+    }, timeoutMs);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
 }
 
 async function handleBuiltInFreeAi(request: Request, env: WorkerEnv): Promise<Response> {
@@ -777,6 +833,10 @@ async function handleBuiltInFreeAi(request: Request, env: WorkerEnv): Promise<Re
   }
 
   const requested = (body.model || 'auto').trim();
+  const isFastRequest = maxTokens <= 800;
+  const defaultCascade = isFastRequest ? WORKERS_AI_FAST_CASCADE : WORKERS_AI_RICH_CASCADE;
+  const perModelTimeoutMs = isFastRequest ? 10000 : 22000;
+
   const candidates: string[] = [];
   if (
     requested !== 'auto' &&
@@ -784,7 +844,7 @@ async function handleBuiltInFreeAi(request: Request, env: WorkerEnv): Promise<Re
   ) {
     candidates.push(requested);
   }
-  for (const fallback of WORKERS_AI_DEFAULT_CASCADE) {
+  for (const fallback of defaultCascade) {
     if (!candidates.includes(fallback)) {
       candidates.push(fallback);
     }
@@ -793,11 +853,15 @@ async function handleBuiltInFreeAi(request: Request, env: WorkerEnv): Promise<Re
   let lastErr = 'Workers AI 暂不可用';
   for (const modelId of candidates) {
     try {
-      const aiRes = await env.AI.run(modelId, {
+      const aiInputs: Record<string, unknown> = {
         messages: sanitizedMessages,
         temperature,
         max_tokens: maxTokens,
-      });
+      };
+      if (modelId.includes('gemma-4') || modelId.includes('qwen3')) {
+        aiInputs.chat_template_kwargs = { enable_thinking: false };
+      }
+      const aiRes = await runWithTimeout(env.AI.run(modelId, aiInputs), perModelTimeoutMs);
       const content = extractWorkersAiText(aiRes);
       if (content) {
         return new Response(
@@ -819,6 +883,7 @@ async function handleBuiltInFreeAi(request: Request, env: WorkerEnv): Promise<Re
           { status: 200, headers: jsonHeaders }
         );
       }
+      lastErr = `${modelId} 返回空内容`;
     } catch (err) {
       lastErr = err instanceof Error ? err.message : String(err);
     }

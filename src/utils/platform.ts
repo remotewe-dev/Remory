@@ -51,10 +51,12 @@ export async function nativeAwareFetch(
     method?: string;
     headers?: Record<string, string>;
     body?: string;
+    timeoutMs?: number;
   }
 ): Promise<SimpleFetchResponse> {
   const cap = getCapacitorGlobal();
   const httpPlugin = cap?.isNativePlatform?.() ? cap.Plugins?.CapacitorHttp : undefined;
+  const timeoutMs = init?.timeoutMs;
 
   if (httpPlugin && /^https?:\/\//i.test(url)) {
     const method = (init?.method ?? 'GET').toUpperCase();
@@ -74,12 +76,31 @@ export async function nativeAwareFetch(
       }
     }
 
-    const res = await httpPlugin.request({
+    const reqPromise = httpPlugin.request({
       url,
       method,
       headers,
       data,
     });
+    const res =
+      timeoutMs && timeoutMs > 0
+        ? await new Promise<CapacitorHttpPluginResponse>((resolve, reject) => {
+            const timer = globalThis.setTimeout(
+              () => reject(new Error('请求超时，请检查网络后重试')),
+              timeoutMs
+            );
+            reqPromise.then(
+              (v) => {
+                globalThis.clearTimeout(timer);
+                resolve(v);
+              },
+              (err) => {
+                globalThis.clearTimeout(timer);
+                reject(err);
+              }
+            );
+          })
+        : await reqPromise;
 
     const ok = res.status >= 200 && res.status < 300;
     return {
@@ -99,11 +120,34 @@ export async function nativeAwareFetch(
     };
   }
 
-  const res = await fetch(url, init);
-  return {
-    ok: res.ok,
-    status: res.status,
-    text: () => res.text(),
-    json: <T = unknown>() => res.json() as Promise<T>,
-  };
+  let controller: AbortController | null = null;
+  let timer: ReturnType<typeof globalThis.setTimeout> | null = null;
+  if (timeoutMs && timeoutMs > 0 && typeof AbortController !== 'undefined') {
+    controller = new AbortController();
+    timer = globalThis.setTimeout(() => controller?.abort(), timeoutMs);
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: init?.method,
+      headers: init?.headers,
+      body: init?.body,
+      signal: controller?.signal,
+    });
+    return {
+      ok: res.ok,
+      status: res.status,
+      text: () => res.text(),
+      json: <T = unknown>() => res.json() as Promise<T>,
+    };
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error('AI 响应超时，请稍后重试');
+    }
+    throw err;
+  } finally {
+    if (timer !== null) {
+      globalThis.clearTimeout(timer);
+    }
+  }
 }
