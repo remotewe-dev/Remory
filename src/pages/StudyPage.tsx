@@ -101,6 +101,39 @@ const RATING_META: Array<{
   },
 ];
 
+function PassDots({
+  total,
+  passed,
+  justLitIndex,
+}: {
+  total: number;
+  passed: number;
+  justLitIndex?: number;
+}) {
+  if (total <= 0) return null;
+  return (
+    <span
+      className="inline-flex items-center gap-1.5"
+      aria-label={`本轮过关进度 ${passed}/${total}`}
+    >
+      {Array.from({ length: total }).map((_, idx) => {
+        const isLit = idx < passed;
+        const isJustLit = isLit && justLitIndex === idx;
+        return (
+          <span
+            key={idx}
+            className={`h-2.5 w-2.5 rounded-full transition-all duration-300 ${
+              isLit
+                ? `bg-[#34C759] dark:bg-[#30D158] ${isJustLit ? 'animate-pass-dot-pop' : ''}`
+                : 'border-[1.5px] border-black/20 bg-transparent dark:border-white/25'
+            }`}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
 export function StudyPage() {
   const { settings, updateSettings } = useSettingsStore();
   const { navigate, showToast } = useAppStore();
@@ -784,6 +817,13 @@ export function StudyPage() {
       {currentItem.kind === 'card' && (
         <div key={currentItem.uid} className="surface-card animate-fade-up overflow-hidden">
           <div className="p-6 sm:p-9">
+            {revealed &&
+              settings.studyMode === 'scientific' &&
+              (pendingRating === 1 || pendingRating === 2) && (
+                <div className="mb-3 flex justify-center animate-fade-up">
+                  <PassDots total={pendingRating === 1 ? 2 : 1} passed={0} />
+                </div>
+              )}
             <div className="flex flex-col items-center text-center">
               {settings.blindListenFirst && !revealed ? (
                 <button
@@ -978,13 +1018,7 @@ export function StudyPage() {
                               onClick={() => void handleRateCard(pendingRating)}
                               className="btn-primary w-full py-3 text-sm"
                             >
-                              {pendingRating === 1
-                                ? settings.studyMode === 'scientific'
-                                  ? '记住了，下一个（本轮需过关 2 次）'
-                                  : '记住了，下一个'
-                                : settings.studyMode === 'scientific'
-                                  ? '看清楚了，下一个（本轮需过关 1 次）'
-                                  : '看清楚了，下一个'}
+                              {pendingRating === 1 ? '记住了，下一个' : '看清楚了，下一个'}
                               <ArrowRight className="h-4 w-4" />
                             </button>
                           )}
@@ -1043,22 +1077,12 @@ export function StudyPage() {
           <div key={currentItem.uid} className="surface-card animate-fade-up p-6 sm:p-8">
             <div className="text-center">
               <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] px-3 py-1 text-[11px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]">
-                <span>{required >= 2 ? '第 1 关 · 选择释义' : '本轮强化 · 选择释义'}</span>
-                <span className="inline-flex items-center gap-1" aria-label={`过关进度 ${displayPassed}/${required}`}>
-                  {Array.from({ length: required }).map((_, idx) => (
-                    <span
-                      key={idx}
-                      className={`h-2 w-2 rounded-full transition-colors ${
-                        idx < displayPassed
-                          ? 'bg-[#34C759] dark:bg-[#30D158]'
-                          : 'bg-black/[0.15] dark:bg-white/[0.22]'
-                      }`}
-                    />
-                  ))}
-                </span>
-                <span className="font-mono text-[10.5px] tabular-nums">
-                  {displayPassed}/{required}
-                </span>
+                <span>选择释义</span>
+                <PassDots
+                  total={required}
+                  passed={displayPassed}
+                  justLitIndex={choiceIsCorrect ? displayPassed - 1 : undefined}
+                />
               </div>
               <h2 className="mt-4 text-3xl font-bold tracking-tight">{currentItem.word.word}</h2>
               <button
@@ -1109,10 +1133,8 @@ export function StudyPage() {
             </div>
 
             {choiceIsCorrect && (
-              <div className="mt-4 rounded-xl bg-[#34C759]/10 px-4 py-2.5 text-center text-xs font-semibold text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]">
-                {displayPassed >= required
-                  ? '本轮已过关！'
-                  : `第 1 关通过（${displayPassed}/${required}）· 稍后拼写 1 次即过关`}
+              <div className="mt-4 rounded-xl bg-[#34C759]/10 px-4 py-2 text-center text-xs font-semibold text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]">
+                {displayPassed >= required ? '本轮已过关' : '答对了'}
               </div>
             )}
 
@@ -1172,22 +1194,12 @@ export function StudyPage() {
           <div key={currentItem.uid} className="surface-card animate-fade-up p-6 sm:p-8">
             <div className="text-center">
               <div className="inline-flex items-center gap-2 rounded-full bg-black/[0.04] px-3 py-1 text-[11px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]">
-                <span>{required >= 2 ? '第 2 关 · 拼写过关' : '拼写过关'}</span>
-                <span className="inline-flex items-center gap-1" aria-label={`过关进度 ${displayPassed}/${required}`}>
-                  {Array.from({ length: required }).map((_, idx) => (
-                    <span
-                      key={idx}
-                      className={`h-2 w-2 rounded-full transition-colors ${
-                        idx < displayPassed
-                          ? 'bg-[#34C759] dark:bg-[#30D158]'
-                          : 'bg-black/[0.15] dark:bg-white/[0.22]'
-                      }`}
-                    />
-                  ))}
-                </span>
-                <span className="font-mono text-[10.5px] tabular-nums">
-                  {displayPassed}/{required}
-                </span>
+                <span>拼写</span>
+                <PassDots
+                  total={required}
+                  passed={displayPassed}
+                  justLitIndex={spellingFeedback === 'correct' ? displayPassed - 1 : undefined}
+                />
               </div>
               <p className="mt-4 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
                 {currentItem.word.meanings
@@ -1251,10 +1263,8 @@ export function StudyPage() {
             </form>
 
             {spellingFeedback === 'correct' && (
-              <div className="mt-3 rounded-xl bg-[#34C759]/10 px-4 py-2.5 text-center text-xs font-semibold text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]">
-                {displayPassed >= required
-                  ? '拼写正确 · 本轮已过关！'
-                  : `拼写正确（${displayPassed}/${required}）· 稍后再巩固 1 次`}
+              <div className="mt-3 rounded-xl bg-[#34C759]/10 px-4 py-2 text-center text-xs font-semibold text-[#1E7E34] dark:bg-[#30D158]/15 dark:text-[#30D158]">
+                {displayPassed >= required ? '拼写正确 · 已过关' : '拼写正确'}
               </div>
             )}
             {spellingFeedback === 'wrong' && (
