@@ -75,6 +75,9 @@ export function SpellingPage() {
 
   // Per-question interaction state
   const [inputVal, setInputVal] = useState('');
+  const [lastWrongInput, setLastWrongInput] = useState('');
+  const [recordedWrongThisWord, setRecordedWrongThisWord] = useState(false);
+  const [inputShaking, setInputShaking] = useState(false);
   const [status, setStatus] = useState<'answering' | 'correct' | 'wrong'>('answering');
   const [usedHintThisWord, setUsedHintThisWord] = useState(false);
   const [showExtraCue, setShowExtraCue] = useState(false);
@@ -86,6 +89,22 @@ export function SpellingPage() {
   const [enrichingExamples, setEnrichingExamples] = useState(false);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const shakeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
+
+  const triggerInputShake = useCallback(() => {
+    if (shakeTimerRef.current !== null) {
+      globalThis.clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = null;
+    }
+    setInputShaking(false);
+    globalThis.requestAnimationFrame(() => {
+      setInputShaking(true);
+      shakeTimerRef.current = globalThis.setTimeout(() => {
+        setInputShaking(false);
+        shakeTimerRef.current = null;
+      }, 360);
+    });
+  }, []);
 
   const loadWords = useCallback(
     async (selectedSource: WordSource) => {
@@ -134,7 +153,13 @@ export function SpellingPage() {
 
   useEffect(() => {
     void loadWords(source);
-    return () => stopAllAudio();
+    return () => {
+      if (shakeTimerRef.current !== null) {
+        globalThis.clearTimeout(shakeTimerRef.current);
+        shakeTimerRef.current = null;
+      }
+      stopAllAudio();
+    };
   }, [source, loadWords]);
 
   // Rebuild questions when poolWords or mode changes
@@ -143,6 +168,9 @@ export function SpellingPage() {
     setQuestions(built);
     setCurrentIdx(0);
     setInputVal('');
+    setLastWrongInput('');
+    setRecordedWrongThisWord(false);
+    setInputShaking(false);
     setStatus('answering');
     setUsedHintThisWord(false);
     setShowExtraCue(false);
@@ -162,6 +190,9 @@ export function SpellingPage() {
   useEffect(() => {
     if (!currentQuestion) return;
     setInputVal('');
+    setLastWrongInput('');
+    setRecordedWrongThisWord(false);
+    setInputShaking(false);
     setStatus('answering');
     setUsedHintThisWord(false);
     setShowExtraCue(false);
@@ -199,7 +230,7 @@ export function SpellingPage() {
   }, [currentQuestion, settings.accent, settings.speechRate, settings.cloudTts]);
 
   const handleHintNextLetter = () => {
-    if (!currentQuestion || status !== 'answering') return;
+    if (!currentQuestion || status === 'correct') return;
     const nextPrefix = getNextHintPrefix(inputVal, currentQuestion.answer);
     setInputVal(nextPrefix);
     setUsedHintThisWord(true);
@@ -214,28 +245,32 @@ export function SpellingPage() {
     e.preventDefault();
     if (!currentQuestion) return;
 
-    if (status !== 'answering') {
+    if (status === 'correct') {
       handleNextQuestion();
       return;
     }
 
-    if (!inputVal.trim()) {
+    const rawTyped = inputVal.trim();
+    if (!rawTyped) {
       inputRef.current?.focus();
       return;
     }
 
-    const exact = isSpellingMatch(inputVal, currentQuestion.answer);
+    const exact = isSpellingMatch(rawTyped, currentQuestion.answer);
     const baseAccepted =
       !exact &&
       currentQuestion.answer.toLowerCase() !== currentQuestion.baseWord.toLowerCase() &&
-      isSpellingMatch(inputVal, currentQuestion.baseWord);
+      isSpellingMatch(rawTyped, currentQuestion.baseWord);
 
     if (exact || baseAccepted) {
       setStatus('correct');
-      setResults((prev) => [
-        ...prev,
-        { word: currentQuestion.word, passed: true, cleanPass: !usedHintThisWord },
-      ]);
+      setInputShaking(false);
+      if (!recordedWrongThisWord) {
+        setResults((prev) => [
+          ...prev,
+          { word: currentQuestion.word, passed: true, cleanPass: !usedHintThisWord },
+        ]);
+      }
       void playWordAudio({
         word: currentQuestion.answer,
         accent: settings.accent,
@@ -243,29 +278,36 @@ export function SpellingPage() {
         cloudTts: settings.cloudTts,
       });
     } else {
+      setLastWrongInput(rawTyped);
+      setInputVal('');
       setStatus('wrong');
-      setResults((prev) => [
-        ...prev,
-        { word: currentQuestion.word, passed: false, cleanPass: false },
-      ]);
-      void recordWeaknessFromDrills([currentQuestion.word.wordKey]);
+      triggerInputShake();
+      if (!recordedWrongThisWord) {
+        setRecordedWrongThisWord(true);
+        setResults((prev) => [
+          ...prev,
+          { word: currentQuestion.word, passed: false, cleanPass: false },
+        ]);
+        void recordWeaknessFromDrills([currentQuestion.word.wordKey]);
+      }
       void playWordAudio({
         word: currentQuestion.answer,
         accent: settings.accent,
         rate: settings.speechRate,
         cloudTts: settings.cloudTts,
       });
+      inputRef.current?.focus();
     }
   };
 
-  // Global keyboard shortcut: Enter to proceed after graded, Tab for letter hint
+  // Global keyboard shortcut: Enter to proceed after correct, Tab for letter hint
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!currentQuestion) return;
-      if (e.key === 'Tab' && status === 'answering') {
+      if (e.key === 'Tab' && status !== 'correct') {
         e.preventDefault();
         handleHintNextLetter();
-      } else if (e.key === 'Enter' && status !== 'answering') {
+      } else if (e.key === 'Enter' && status === 'correct') {
         e.preventDefault();
         handleNextQuestion();
       }
@@ -326,9 +368,9 @@ export function SpellingPage() {
   };
 
   const letterDiff = useMemo(() => {
-    if (!currentQuestion || status !== 'wrong') return [];
-    return computeLetterDiff(inputVal, currentQuestion.answer);
-  }, [currentQuestion, inputVal, status]);
+    if (!currentQuestion || status !== 'wrong' || !lastWrongInput) return [];
+    return computeLetterDiff(lastWrongInput, currentQuestion.answer);
+  }, [currentQuestion, lastWrongInput, status]);
 
   const progressPct = Math.round((currentIdx / Math.max(1, questions.length)) * 100);
   const wrongResults = results.filter((r) => !r.passed);
@@ -683,7 +725,7 @@ export function SpellingPage() {
             </div>
 
             {/* Tactile Letter Slots Preview */}
-            {showLetterSlots && status === 'answering' && (
+            {showLetterSlots && status !== 'correct' && (
               <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5">
                 {currentQuestion.answer.split('').map((ch, idx) => {
                   if (ch === ' ') {
@@ -715,17 +757,25 @@ export function SpellingPage() {
                 <input
                   ref={inputRef}
                   type="text"
-                  disabled={status !== 'answering'}
+                  disabled={status === 'correct'}
                   autoComplete="off"
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
                   value={inputVal}
                   onChange={(e) => setInputVal(e.target.value)}
-                  placeholder="输入英文单词拼写，回车核对（Tab 提示下一字母）…"
-                  className="input-field flex-1 py-3 text-center font-mono text-base tracking-wider sm:text-left"
+                  placeholder={
+                    status === 'wrong'
+                      ? '已自动清空，直接重输正确拼写（或点下一题）…'
+                      : '输入英文单词拼写，回车核对（Tab 提示下一字母）…'
+                  }
+                  className={`input-field flex-1 py-3 text-center font-mono text-base tracking-wider sm:text-left ${
+                    inputShaking
+                      ? 'animate-input-shake border-[#FF3B30] focus:border-[#FF3B30] focus:ring-[#FF3B30]/20 dark:border-[#FF453A]'
+                      : ''
+                  }`}
                 />
-                {status === 'answering' ? (
+                {status !== 'correct' ? (
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -742,6 +792,15 @@ export function SpellingPage() {
                     >
                       核对
                     </button>
+                    {status === 'wrong' && (
+                      <button
+                        type="button"
+                        onClick={handleNextQuestion}
+                        className="btn-secondary shrink-0 px-4"
+                      >
+                        下一题
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <button
@@ -780,10 +839,12 @@ export function SpellingPage() {
                       }`}
                     >
                       {status === 'correct'
-                        ? usedHintThisWord
-                          ? '拼写正确（借助了字母提示）'
-                          : '零提示拼写完全正确'
-                        : '拼写有偏差，已记入薄弱词本'}
+                        ? recordedWrongThisWord
+                          ? '重拼正确！已加深肌肉记忆'
+                          : usedHintThisWord
+                            ? '拼写正确（借助了字母提示）'
+                            : '零提示拼写完全正确'
+                        : '拼写有偏差，已自动清空可直接重拼'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">

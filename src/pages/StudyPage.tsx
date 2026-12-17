@@ -157,11 +157,15 @@ export function StudyPage() {
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [spellingInput, setSpellingInput] = useState('');
   const [spellingFeedback, setSpellingFeedback] = useState<'idle' | 'correct' | 'wrong'>('idle');
+  const [lastWrongSpelling, setLastWrongSpelling] = useState<string | null>(null);
+  const [inputShaking, setInputShaking] = useState(false);
   const [enrichingMnemonic, setEnrichingMnemonic] = useState(false);
 
   const cardStartTimeRef = useRef<number>(Date.now());
   const submittingRef = useRef(false);
   const autoAdvanceTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
+  const shakeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
+  const spellingInputRef = useRef<HTMLInputElement | null>(null);
   const queueRef = useRef<StudyQueueItem[]>([]);
   const bookWordsRef = useRef<WordItem[]>([]);
   const currentIndexRef = useRef<number>(0);
@@ -177,6 +181,25 @@ export function StudyPage() {
       autoAdvanceTimerRef.current = null;
     }
   }, []);
+
+  const clearShakeTimer = useCallback(() => {
+    if (shakeTimerRef.current !== null) {
+      globalThis.clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = null;
+    }
+  }, []);
+
+  const triggerSpellingShake = useCallback(() => {
+    clearShakeTimer();
+    setInputShaking(false);
+    globalThis.requestAnimationFrame(() => {
+      setInputShaking(true);
+      shakeTimerRef.current = globalThis.setTimeout(() => {
+        setInputShaking(false);
+        shakeTimerRef.current = null;
+      }, 360);
+    });
+  }, [clearShakeTimer]);
 
   const loadStudySession = useCallback(
     async (extraPracticeBatch: boolean = false) => {
@@ -280,9 +303,10 @@ export function StudyPage() {
     void loadStudySession(false);
     return () => {
       clearAutoAdvanceTimer();
+      clearShakeTimer();
       stopAllAudio();
     };
-  }, [loadStudySession, clearAutoAdvanceTimer]);
+  }, [loadStudySession, clearAutoAdvanceTimer, clearShakeTimer]);
 
   // Persist in-progress queue & index so exiting mid-session always resumes right where you left off
   useEffect(() => {
@@ -318,6 +342,8 @@ export function StudyPage() {
     setSelectedChoice(null);
     setSpellingInput('');
     setSpellingFeedback('idle');
+    setLastWrongSpelling(null);
+    setInputShaking(false);
 
     if (item.kind === 'quiz_choice') {
       setChoiceOptions(buildMultipleChoiceOptions(item.word, bookWordsRef.current));
@@ -403,6 +429,8 @@ export function StudyPage() {
         setSelectedChoice(null);
         setSpellingInput('');
         setSpellingFeedback('idle');
+        setLastWrongSpelling(null);
+        setInputShaking(false);
         setQueue(nextQueue);
         setCurrentIndex((idx) => idx + 1);
       } finally {
@@ -426,14 +454,17 @@ export function StudyPage() {
 
   const advanceCleanly = useCallback(() => {
     clearAutoAdvanceTimer();
+    clearShakeTimer();
     unlockAudioPlayback();
     setRevealed(false);
     setPendingRating(null);
     setSelectedChoice(null);
     setSpellingInput('');
     setSpellingFeedback('idle');
+    setLastWrongSpelling(null);
+    setInputShaking(false);
     setCurrentIndex((idx) => idx + 1);
-  }, [clearAutoAdvanceTimer]);
+  }, [clearAutoAdvanceTimer, clearShakeTimer]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -505,12 +536,18 @@ export function StudyPage() {
   const handleCheckSpelling = (e: FormEvent) => {
     e.preventDefault();
     if (!currentItem || spellingFeedback === 'correct') return;
-    const actual = spellingInput.trim().toLowerCase();
-    if (!actual) return;
+    const rawTyped = spellingInput.trim();
+    const actual = rawTyped.toLowerCase();
+    if (!actual) {
+      spellingInputRef.current?.focus();
+      return;
+    }
 
     unlockAudioPlayback();
     const expected = currentItem.word.word.trim().toLowerCase();
     if (actual === expected) {
+      setLastWrongSpelling(null);
+      setInputShaking(false);
       setSpellingFeedback('correct');
       const passRes = advanceQueueAfterQuizPass(queueRef.current, currentIndex);
       setQueue(passRes.queue);
@@ -529,17 +566,25 @@ export function StudyPage() {
       clearAutoAdvanceTimer();
       autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 800);
     } else {
+      setLastWrongSpelling(rawTyped);
+      setSpellingInput('');
       setSpellingFeedback('wrong');
+      triggerSpellingShake();
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
+      handlePlayWord();
+      spellingInputRef.current?.focus();
     }
   };
 
   const handleSpellingUnknown = () => {
     if (!currentItem || spellingFeedback !== 'idle') return;
     unlockAudioPlayback();
+    setLastWrongSpelling(null);
+    setSpellingInput('');
     setSpellingFeedback('wrong');
     setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
     handlePlayWord();
+    spellingInputRef.current?.focus();
   };
 
   const handleDeferToughWord = () => {
@@ -1292,18 +1337,25 @@ export function StudyPage() {
 
             <form onSubmit={handleCheckSpelling} className="mt-6 space-y-3">
               <input
+                ref={spellingInputRef}
                 type="text"
                 autoFocus
                 autoComplete="off"
                 autoCapitalize="none"
+                autoCorrect="off"
                 spellCheck={false}
                 value={spellingInput}
-                onChange={(e) => {
-                  setSpellingInput(e.target.value);
-                  if (spellingFeedback !== 'idle') setSpellingFeedback('idle');
-                }}
-                placeholder="输入完整拼写后回车…"
-                className="input-field py-3 text-center font-mono text-lg tracking-wide"
+                onChange={(e) => setSpellingInput(e.target.value)}
+                placeholder={
+                  spellingFeedback === 'wrong'
+                    ? '已自动清空，直接重输正确拼写…'
+                    : '输入完整拼写后回车…'
+                }
+                className={`input-field py-3 text-center font-mono text-lg tracking-wide ${
+                  inputShaking
+                    ? 'animate-input-shake border-[#FF3B30] focus:border-[#FF3B30] focus:ring-[#FF3B30]/20 dark:border-[#FF453A]'
+                    : ''
+                }`}
               />
               <div className="flex gap-2">
                 {spellingFeedback === 'idle' && (
@@ -1337,11 +1389,24 @@ export function StudyPage() {
             )}
             {spellingFeedback === 'wrong' && (
               <div className="mt-3 space-y-2 rounded-xl bg-[#FF3B30]/[0.07] p-3.5 text-center text-xs text-[#D70015] dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
-                <div>
-                  正确拼写：<strong className="font-mono text-sm">{currentItem.word.word}</strong>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {lastWrongSpelling && (
+                    <>
+                      <span className="font-mono text-sm line-through opacity-75">
+                        {lastWrongSpelling}
+                      </span>
+                      <span className="text-[#86868B]">→</span>
+                    </>
+                  )}
+                  <span className="text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    正确拼写：
+                    <strong className="font-mono text-sm text-[#1E7E34] dark:text-[#30D158]">
+                      {currentItem.word.word}
+                    </strong>
+                  </span>
                 </div>
                 <div className="text-[11px] opacity-85">
-                  可以直接重输一遍加深印象，或点「继续」隔几词再考一次。
+                  已自动清空，可直接重拼加深印象，或点「继续」隔几词再考。
                 </div>
                 {canDefer && (
                   <button
