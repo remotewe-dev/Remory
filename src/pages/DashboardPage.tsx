@@ -17,7 +17,7 @@ import { Heatmap } from '../components/Heatmap';
 import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
 import { getFoundationProgressSummary } from '../engine/foundationCourse';
-import { buildDailyStudyPlan, classifyMastery } from '../engine/fsrs';
+import { buildDailyStudyPlan, classifyMastery, isWeakWordProgress } from '../engine/fsrs';
 import { getSavedStudySessionSummary } from '../engine/studySessionStorage';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type { StudyMixMode } from '../types';
@@ -33,7 +33,7 @@ const MIX_MODE_LABELS: Record<StudyMixMode, string> = {
 
 export function DashboardPage() {
   const { settings, updateSettings } = useSettingsStore();
-  const { navigate } = useAppStore();
+  const { navigate, openWordbooksTab } = useAppStore();
   const [seeding, setSeeding] = useState(false);
   const [showPlanDrawer, setShowPlanDrawer] = useState(false);
   const [newWordsInput, setNewWordsInput] = useState(String(settings.dailyNewWords));
@@ -90,7 +90,7 @@ export function DashboardPage() {
       buckets[classifyMastery(progressMap.get(w.wordKey))] += 1;
     }
 
-    const leechCount = allProgress.filter((p) => p.isLeech).length;
+    const leechCount = allProgress.filter((p) => isWeakWordProgress(p)).length;
     const activeDates = new Set(
       allLogs
         .filter(
@@ -205,7 +205,7 @@ export function DashboardPage() {
               {activeBook && activeBook.totalWords <= 100 && (
                 <button
                   type="button"
-                  onClick={() => navigate('wordbooks')}
+                  onClick={() => openWordbooksTab('store')}
                   className="text-[11px] font-medium text-[#0071E3] hover:underline dark:text-[#0A84FF]"
                 >
                   下载完整四六级 / 雅思词书 →
@@ -368,7 +368,15 @@ export function DashboardPage() {
                 {remainingNew}
               </div>
               <div className="mt-1 text-[11px] text-[#86868B]">
-                已学 {newDoneToday} / {settings.reviewOnlyMode ? 0 : settings.dailyNewWords}
+                {!settings.reviewOnlyMode && remainingNew === 0 && newDoneToday > 0 ? (
+                  <span className="font-medium text-[#248A3D] dark:text-[#30D158]">
+                    新词已达标 · 已学 {newDoneToday} / {settings.dailyNewWords}
+                  </span>
+                ) : (
+                  <>
+                    已学 {newDoneToday} / {settings.reviewOnlyMode ? 0 : settings.dailyNewWords}
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -387,7 +395,11 @@ export function DashboardPage() {
             </div>
             <div className="flex items-center justify-between text-[11px] text-[#86868B]">
               <span>
-                {isTodayCompleted ? '今日背词目标已完成' : `今日进度 ${totalTodayDone} / ${totalTodayPlanned} 词`}
+                {isTodayCompleted
+                  ? '今日背词目标已完成'
+                  : remainingNew === 0 && remainingReview > 0 && newDoneToday > 0
+                    ? `今日新词已达标 · 剩 ${remainingReview} 个到期旧词待复习`
+                    : `今日进度 ${totalTodayDone} / ${totalTodayPlanned} 词`}
               </span>
               <span className="font-mono tabular-nums">{todayProgressPct}%</span>
             </div>
@@ -405,7 +417,13 @@ export function DashboardPage() {
                 ? `继续今日背词（${savedSession.currentIndex}/${savedSession.total}）`
                 : isTodayCompleted
                   ? '今日已完成 · 再加练一轮'
-                  : '开始今日背词'}
+                  : remainingNew === 0 && remainingReview > 0
+                    ? newDoneToday > 0
+                      ? `新词已学完 · 复习剩余 ${remainingReview} 词`
+                      : `复习今日到期 ${remainingReview} 词`
+                    : totalTodayDone > 0
+                      ? '继续今日背词'
+                      : '开始今日背词'}
               <ArrowRight className="h-4 w-4" strokeWidth={2} />
             </button>
           </div>
@@ -499,7 +517,7 @@ export function DashboardPage() {
         </div>
         <button
           type="button"
-          onClick={() => navigate('wordbooks')}
+          onClick={() => openWordbooksTab('weak')}
           className="border-t border-black/[0.06] px-5 py-4 text-left transition hover:bg-black/[0.02] dark:border-white/[0.08] dark:hover:bg-white/[0.03] sm:border-t-0"
         >
           <div className="text-[11px] font-medium text-[#86868B]">薄弱词汇</div>

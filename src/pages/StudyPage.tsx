@@ -35,7 +35,7 @@ import {
   stopAllAudio,
   unlockAudioPlayback,
 } from '../engine/audio';
-import { buildDailyStudyPlan, createEmptyCard, previewRatings } from '../engine/fsrs';
+import { buildDailyStudyPlan, createEmptyCard, isWeakWordProgress, previewRatings } from '../engine/fsrs';
 import {
   advanceQueueAfterCardRating,
   advanceQueueAfterQuizPass,
@@ -164,6 +164,7 @@ export function StudyPage() {
   const [inputShaking, setInputShaking] = useState(false);
   const [enrichingWordIds, setEnrichingWordIds] = useState<string[]>([]);
   const [enrichErrorWordId, setEnrichErrorWordId] = useState<string | null>(null);
+  const [postSessionPendingDueCount, setPostSessionPendingDueCount] = useState(0);
 
   const cardStartTimeRef = useRef<number>(Date.now());
   const submittingRef = useRef(false);
@@ -252,6 +253,7 @@ export function StudyPage() {
           : loadStudySessionCheckpoint({
               criteria,
               bookWords: words,
+              extraPlanDueReviews: plan.dueReviews,
               extraPlanNewWords: plan.newWords,
             });
 
@@ -279,6 +281,7 @@ export function StudyPage() {
         }
 
         setSessionId((n) => n + 1);
+        setPostSessionPendingDueCount(0);
         setRevealed(false);
         setPendingRating(null);
         setSelectedChoice(null);
@@ -332,6 +335,46 @@ export function StudyPage() {
   const currentUid = currentItem?.uid ?? null;
   const isFinished = !loading && queue.length > 0 && currentIndex >= queue.length;
   const isEmptyPlan = !loading && queue.length === 0;
+
+  // Check after finishing a batch whether cloud sync or a wordbook change left due reviews pending
+  useEffect(() => {
+    if (!isFinished) {
+      setPostSessionPendingDueCount(0);
+      return;
+    }
+    let active = true;
+    const checkPendingDue = async () => {
+      try {
+        const allProgress = await db.userWordProgress.toArray();
+        const pMap = new Map(allProgress.map((p) => [p.wordKey, p]));
+        const todayLog = await db.dailyLogs.get(getLocalDateKey());
+        const remainingPlan = buildDailyStudyPlan({
+          bookWords: bookWordsRef.current,
+          progressMap: pMap,
+          todayLog,
+          dailyNewWords: settings.dailyNewWords,
+          dailyReviewCap: settings.dailyReviewCap,
+          reviewOnlyMode: settings.reviewOnlyMode,
+          newWordOrder: settings.newWordOrder ?? 'random',
+        });
+        if (active) {
+          setPostSessionPendingDueCount(remainingPlan.dueReviews.length);
+        }
+      } catch {
+        // Non-critical check
+      }
+    };
+    void checkPendingDue();
+    return () => {
+      active = false;
+    };
+  }, [
+    isFinished,
+    settings.dailyNewWords,
+    settings.dailyReviewCap,
+    settings.reviewOnlyMode,
+    settings.newWordOrder,
+  ]);
 
   // Trigger ONLY when advancing to a different card/quiz (sessionId or currentUid changes),
   // NEVER when queue mutates in place (e.g. re-queuing a failed quiz or enriching mnemonic).
@@ -647,6 +690,19 @@ export function StudyPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [currentItem, revealed, pendingRating, handlePlayWord, handleRateCard, handleFrontRatingClick]);
 
+  const applyQuizWeakness = useCallback((wordKey: string, delta: number = 1.0) => {
+    void recordWeaknessFromDrills([wordKey], delta).then((updatedList) => {
+      if (updatedList.length === 0) return;
+      setProgressMap((prev) => {
+        const next = new Map(prev);
+        for (const item of updatedList) {
+          next.set(item.wordKey, item);
+        }
+        return next;
+      });
+    });
+  }, []);
+
   const handleSelectChoice = (opt: QuizChoiceOption) => {
     if (selectedChoice !== null || !currentItem) return;
     unlockAudioPlayback();
@@ -670,14 +726,16 @@ export function StudyPage() {
       autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 950);
     } else {
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
+      applyQuizWeakness(currentItem.word.wordKey, 1.0);
     }
   };
 
   const handleChoiceUnknown = () => {
-    if (selectedChoice !== null) return;
+    if (selectedChoice !== null || !currentItem) return;
     unlockAudioPlayback();
     setSelectedChoice('__unknown__');
     setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
+    applyQuizWeakness(currentItem.word.wordKey, 1.0);
     handlePlayWord();
   };
 
@@ -714,11 +772,15 @@ export function StudyPage() {
       clearAutoAdvanceTimer();
       autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 800);
     } else {
+      const isFirstMissOnThisCard = spellingFeedback !== 'wrong';
       setLastWrongSpelling(rawTyped);
       setSpellingInput('');
       setSpellingFeedback('wrong');
       triggerSpellingShake();
       setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
+      if (isFirstMissOnThisCard) {
+        applyQuizWeakness(currentItem.word.wordKey, 1.0);
+      }
       handlePlayWord();
       spellingInputRef.current?.focus();
     }
@@ -731,6 +793,7 @@ export function StudyPage() {
     setSpellingInput('');
     setSpellingFeedback('wrong');
     setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
+    applyQuizWeakness(currentItem.word.wordKey, 1.0);
     handlePlayWord();
     spellingInputRef.current?.focus();
   };
@@ -739,7 +802,7 @@ export function StudyPage() {
     if (!currentItem) return;
     const wordKey = currentItem.word.wordKey;
     setQueue((prev) => removeRemainingRetriesForWord(prev, currentIndex, wordKey));
-    void recordWeaknessFromDrills([wordKey]);
+    applyQuizWeakness(wordKey, 1.2);
     showToast('已标记为薄弱词，明天会重点安排复习', 'info');
     advanceCleanly();
   };
@@ -768,10 +831,16 @@ export function StudyPage() {
             <CheckCircle2 className="h-6 w-6" strokeWidth={1.75} />
           </div>
           <h2 className="text-2xl font-bold tracking-tight">
-            {isFinished ? '今日背词已完成' : '今日暂无待背单词'}
+            {isFinished
+              ? postSessionPendingDueCount > 0
+                ? '本轮已完成 · 还有到期旧词待复习'
+                : '今日背词已完成'
+              : '今日暂无待背单词'}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-neutral-500 dark:text-neutral-400">
-            趁记忆清晰，可将刚背的词生成语境短文，或可选进行一轮拼写默写巩固。
+            {isFinished && postSessionPendingDueCount > 0
+              ? `检测到有 ${postSessionPendingDueCount} 个前几天学过的到期旧词（来自云同步或跨词书共享进度），顺手复习完今天就 100% 达标。`
+              : '趁记忆清晰，可将刚背的词生成语境短文，或可选进行一轮拼写默写巩固。'}
           </p>
 
           {isFinished && (
@@ -792,10 +861,25 @@ export function StudyPage() {
           )}
 
           <div className="mt-8 flex flex-wrap justify-center gap-2.5">
+            {isFinished && postSessionPendingDueCount > 0 && (
+              <button
+                type="button"
+                onClick={() => void loadStudySession(false)}
+                className="btn-primary px-5 py-2.5"
+              >
+                <RefreshCw className="h-4 w-4" strokeWidth={1.75} />
+                立即复习剩余 {postSessionPendingDueCount} 词
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => navigate('context')}
-              className="btn-primary px-5 py-2.5"
+              className={
+                isFinished && postSessionPendingDueCount > 0
+                  ? 'btn-secondary px-5 py-2.5'
+                  : 'btn-primary px-5 py-2.5'
+              }
             >
               <Feather className="h-4 w-4" strokeWidth={1.75} />
               进入语境短文巩固
@@ -951,7 +1035,7 @@ export function StudyPage() {
                 本轮强化
               </span>
             )}
-            {currentProgress?.isLeech && (
+            {isWeakWordProgress(currentProgress) && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#FF3B30]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]">
                 <AlertTriangle className="h-3 w-3" />
                 薄弱词

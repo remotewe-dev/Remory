@@ -1,6 +1,11 @@
 import { db } from '../db/schema';
 import { scheduleAutoSync } from '../engine/cloudSync';
-import { createEmptyCard, scheduleCard, updateWeakScore } from '../engine/fsrs';
+import {
+  createEmptyCard,
+  scheduleCard,
+  updateWeakScore,
+  WEAK_WORD_SCORE_THRESHOLD,
+} from '../engine/fsrs';
 import type { DailyLog, FsrsRating, UserWordProgress, WordItem } from '../types';
 import { getLocalDateKey, normalizeWordKey } from '../utils/date';
 
@@ -113,9 +118,13 @@ export async function recordReinforcementPass(
   return updated;
 }
 
-export async function recordWeaknessFromDrills(wrongWordKeys: string[]): Promise<void> {
-  if (wrongWordKeys.length === 0) return;
+export async function recordWeaknessFromDrills(
+  wrongWordKeys: string[],
+  delta: number = 1.2
+): Promise<UserWordProgress[]> {
+  if (wrongWordKeys.length === 0) return [];
   const dateKey = getLocalDateKey();
+  const updatedList: UserWordProgress[] = [];
 
   await db.transaction('rw', db.userWordProgress, db.dailyLogs, async () => {
     const log = await getOrCreateDailyLog(dateKey);
@@ -124,12 +133,16 @@ export async function recordWeaknessFromDrills(wrongWordKeys: string[]): Promise
       if (!key) continue;
       const existing = await db.userWordProgress.get(key);
       if (existing) {
-        const nextScore = Math.min(10, Number((existing.weakScore + 1.2).toFixed(1)));
-        await db.userWordProgress.put({
+        const nextScore = Math.min(10, Number((existing.weakScore + delta).toFixed(1)));
+        const nextProgress: UserWordProgress = {
           ...existing,
           weakScore: nextScore,
-          isLeech: existing.fsrsCard.lapses >= 3 || nextScore >= 3,
-        });
+          isLeech:
+            nextScore >= WEAK_WORD_SCORE_THRESHOLD ||
+            (existing.fsrsCard.lapses >= 3 && nextScore >= 1.5),
+        };
+        await db.userWordProgress.put(nextProgress);
+        updatedList.push(nextProgress);
       }
       if (!log.weakWords.includes(key)) {
         log.weakWords.push(key);
@@ -138,6 +151,7 @@ export async function recordWeaknessFromDrills(wrongWordKeys: string[]): Promise
     await db.dailyLogs.put(log);
   });
   scheduleAutoSync(4000);
+  return updatedList;
 }
 
 export async function markTodayContextCompleted(stats: {

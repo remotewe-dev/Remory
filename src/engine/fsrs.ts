@@ -222,6 +222,15 @@ export function previewRatings(
   };
 }
 
+export const WEAK_WORD_SCORE_THRESHOLD = 3;
+
+export function isWeakWordProgress(
+  progress?: Pick<UserWordProgress, 'isLeech' | 'weakScore'>
+): boolean {
+  if (!progress) return false;
+  return progress.isLeech || progress.weakScore >= WEAK_WORD_SCORE_THRESHOLD;
+}
+
 export function updateWeakScore(
   prevWeakScore: number,
   rating: FsrsRating,
@@ -233,8 +242,11 @@ export function updateWeakScore(
   else if (rating === 3) nextScore = Math.max(0, prevWeakScore - 0.5);
   else if (rating === 4) nextScore = Math.max(0, prevWeakScore - 1.5);
 
-  const isLeech = lapses >= 3 || nextScore >= 3;
-  return { weakScore: Number(nextScore.toFixed(1)), isLeech };
+  const normalizedScore = Number(nextScore.toFixed(1));
+  const isLeech =
+    normalizedScore >= WEAK_WORD_SCORE_THRESHOLD ||
+    (lapses >= 3 && normalizedScore >= 1.5);
+  return { weakScore: normalizedScore, isLeech };
 }
 
 export type MasteryBucket = 'unseen' | 'learning' | 'familiar' | 'mastered';

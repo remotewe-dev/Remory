@@ -191,15 +191,24 @@ export interface PendingSpeakingLaunch {
   expressions: string[];
 }
 
+export type WordbooksPanelTab = 'catalog' | 'store' | 'weak' | 'import' | 'ai_gen';
+export type SpellingWordSource = 'today' | 'weak' | 'book';
+
 interface NavigationState {
   page: AppPage;
   toast: { id: number; message: string; tone: 'info' | 'success' | 'error' } | null;
   pendingSpeakingLaunch: PendingSpeakingLaunch | null;
+  pendingWordbooksTab: WordbooksPanelTab | null;
+  pendingSpellingSource: SpellingWordSource | null;
   syncStatus: 'idle' | 'syncing' | 'error';
   syncError: string | null;
   navigate: (page: AppPage) => void;
   launchSpeakingWith: (payload: PendingSpeakingLaunch) => void;
   clearPendingSpeakingLaunch: () => void;
+  openWordbooksTab: (tab: WordbooksPanelTab) => void;
+  clearPendingWordbooksTab: () => void;
+  openSpellingWithSource: (source: SpellingWordSource) => void;
+  clearPendingSpellingSource: () => void;
   showToast: (message: string, tone?: 'info' | 'success' | 'error') => void;
   clearToast: () => void;
   setSyncState: (status: 'idle' | 'syncing' | 'error', error?: string | null) => void;
@@ -237,6 +246,8 @@ export const useAppStore = create<NavigationState>((set) => ({
   page: readPageFromLocation(),
   toast: null,
   pendingSpeakingLaunch: null,
+  pendingWordbooksTab: null,
+  pendingSpellingSource: null,
   syncStatus: 'idle',
   syncError: null,
   navigate: (page) => {
@@ -257,6 +268,24 @@ export const useAppStore = create<NavigationState>((set) => ({
     set({ page: 'speaking', pendingSpeakingLaunch: payload });
   },
   clearPendingSpeakingLaunch: () => set({ pendingSpeakingLaunch: null }),
+  openWordbooksTab: (tab) => {
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname !== '/wordbooks' || window.location.hash) {
+        window.history.pushState(null, '', '/wordbooks');
+      }
+    }
+    set({ page: 'wordbooks', pendingWordbooksTab: tab });
+  },
+  clearPendingWordbooksTab: () => set({ pendingWordbooksTab: null }),
+  openSpellingWithSource: (source) => {
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname !== '/spelling' || window.location.hash) {
+        window.history.pushState(null, '', '/spelling');
+      }
+    }
+    set({ page: 'spelling', pendingSpellingSource: source });
+  },
+  clearPendingSpellingSource: () => set({ pendingSpellingSource: null }),
   showToast: (message, tone = 'info') => {
     const id = Date.now();
     set({ toast: { id, message, tone } });

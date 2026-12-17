@@ -4,6 +4,7 @@ import {
   classifyMastery,
   createEmptyCard,
   forgettingCurve,
+  isWeakWordProgress,
   previewRatings,
   scheduleCard,
   updateWeakScore,
@@ -73,13 +74,21 @@ describe('FSRS-5 scheduling engine', () => {
     let state = updateWeakScore(0, 1, 1);
     expect(state.weakScore).toBe(2);
     expect(state.isLeech).toBe(false);
+    expect(isWeakWordProgress(state)).toBe(false);
 
     state = updateWeakScore(state.weakScore, 2, 1);
     expect(state.weakScore).toBe(3);
     expect(state.isLeech).toBe(true);
+    expect(isWeakWordProgress(state)).toBe(true);
 
     const recovered = updateWeakScore(state.weakScore, 4, 1);
     expect(recovered.weakScore).toBeLessThan(state.weakScore);
+    expect(isWeakWordProgress(recovered)).toBe(false);
+
+    // Even a historically lapsed word graduates out once weakScore recovers below 1.5
+    const healedLapsed = updateWeakScore(2, 4, 4);
+    expect(healedLapsed.weakScore).toBe(0.5);
+    expect(healedLapsed.isLeech).toBe(false);
   });
 
   it('respects dailyReviewCap and reviewOnlyMode in buildDailyStudyPlan', () => {

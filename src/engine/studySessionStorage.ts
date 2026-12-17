@@ -130,6 +130,7 @@ export function saveStudySessionCheckpoint(params: {
 export function loadStudySessionCheckpoint(params: {
   criteria: StudySessionMatchCriteria;
   bookWords: WordItem[];
+  extraPlanDueReviews?: WordItem[];
   extraPlanNewWords?: WordItem[];
 }): {
   queue: StudyQueueItem[];
@@ -170,14 +171,30 @@ export function loadStudySessionCheckpoint(params: {
     return null;
   }
 
-  // If the user raised dailyNewWords while away, append newly unlocked unseen words
-  // to the tail without disturbing current in-progress position.
-  if (params.extraPlanNewWords && params.extraPlanNewWords.length > 0) {
-    const scheduledNewKeys = new Set(
-      hydrated.filter((i) => i.isNew && i.kind === 'card').map((i) => i.word.wordKey)
+  // Append newly arrived due reviews (e.g. pulled via cloud sync or unlocked after switching/upgrading wordbook)
+  // and newly unlocked unseen words (if dailyNewWords increased) without disturbing current position.
+  const scheduledKeys = new Set(hydrated.map((i) => i.word.wordKey));
+
+  if (params.extraPlanDueReviews && params.extraPlanDueReviews.length > 0) {
+    const reviewAdditions = params.extraPlanDueReviews.filter(
+      (w) => !scheduledKeys.has(w.wordKey)
     );
-    const additions = params.extraPlanNewWords.filter((w) => !scheduledNewKeys.has(w.wordKey));
+    reviewAdditions.forEach((word, idx) => {
+      scheduledKeys.add(word.wordKey);
+      hydrated.push({
+        uid: `rev-ext-${word.wordKey}-${Date.now()}-${idx}`,
+        word,
+        isNew: false,
+        kind: 'card',
+        attempt: 1,
+      });
+    });
+  }
+
+  if (params.extraPlanNewWords && params.extraPlanNewWords.length > 0) {
+    const additions = params.extraPlanNewWords.filter((w) => !scheduledKeys.has(w.wordKey));
     additions.forEach((word, idx) => {
+      scheduledKeys.add(word.wordKey);
       hydrated.push({
         uid: `new-ext-${word.wordKey}-${Date.now()}-${idx}`,
         word,

@@ -21,6 +21,7 @@ import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
 import { getTodayWordsForContext, recordWeaknessFromDrills } from '../db/studyActions';
 import { playSentenceAudio, playWordAudio, stopAllAudio } from '../engine/audio';
+import { isWeakWordProgress } from '../engine/fsrs';
 import {
   buildSpellingQuestions,
   computeLetterDiff,
@@ -29,10 +30,14 @@ import {
   type SpellingMode,
   type SpellingQuestion,
 } from '../engine/spelling';
-import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
+import {
+  useAppStore,
+  useSettingsStore,
+  type SpellingWordSource,
+} from '../store/useSettingsStore';
 import type { WordItem } from '../types';
 
-type WordSource = 'today' | 'weak' | 'book';
+type WordSource = SpellingWordSource;
 
 const SOURCE_OPTIONS: Array<{ id: WordSource; label: string }> = [
   { id: 'today', label: '今日已背单词' },
@@ -60,9 +65,20 @@ const KIND_BADGE: Record<SpellingQuestion['kind'], string> = {
 
 export function SpellingPage() {
   const { settings } = useSettingsStore();
-  const { navigate, showToast } = useAppStore();
+  const {
+    navigate,
+    showToast,
+    pendingSpellingSource,
+    clearPendingSpellingSource,
+  } = useAppStore();
 
-  const [source, setSource] = useState<WordSource>('today');
+  const [source, setSource] = useState<WordSource>(() => pendingSpellingSource ?? 'today');
+
+  useEffect(() => {
+    if (!pendingSpellingSource) return;
+    setSource(pendingSpellingSource);
+    clearPendingSpellingSource();
+  }, [pendingSpellingSource, clearPendingSpellingSource]);
   const [mode, setMode] = useState<SpellingMode>('mixed');
   const [showLetterSlots, setShowLetterSlots] = useState(true);
   const [autoSpeakOnNew, setAutoSpeakOnNew] = useState(true);
@@ -130,7 +146,7 @@ export function SpellingPage() {
           }
         } else if (selectedSource === 'weak') {
           const weakProgress = await db.userWordProgress
-            .filter((p) => p.isLeech || p.weakScore >= 1.5)
+            .filter((p) => isWeakWordProgress(p))
             .toArray();
           for (const p of weakProgress) {
             const found =

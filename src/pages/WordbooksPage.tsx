@@ -27,11 +27,15 @@ import {
   parseCustomWordText,
 } from '../db/seed';
 import { playWordAudio } from '../engine/audio';
-import { classifyMastery } from '../engine/fsrs';
-import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
+import { classifyMastery, isWeakWordProgress } from '../engine/fsrs';
+import {
+  useAppStore,
+  useSettingsStore,
+  type WordbooksPanelTab,
+} from '../store/useSettingsStore';
 import type { CefrLevel, RawWordSeedItem, Wordbook } from '../types';
 
-type PanelTab = 'catalog' | 'store' | 'weak' | 'import' | 'ai_gen';
+type PanelTab = WordbooksPanelTab;
 type StoreGroupFilter = 'all' | CloudWordbookCatalogItem['group'];
 
 const STORE_GROUPS: Array<{ id: StoreGroupFilter; label: string }> = [
@@ -44,9 +48,21 @@ const STORE_GROUPS: Array<{ id: StoreGroupFilter; label: string }> = [
 
 export function WordbooksPage() {
   const { settings, updateSettings } = useSettingsStore();
-  const { navigate, showToast } = useAppStore();
+  const {
+    navigate,
+    showToast,
+    pendingWordbooksTab,
+    clearPendingWordbooksTab,
+    openSpellingWithSource,
+  } = useAppStore();
 
-  const [activeTab, setActiveTab] = useState<PanelTab>('catalog');
+  const [activeTab, setActiveTab] = useState<PanelTab>(() => pendingWordbooksTab ?? 'catalog');
+
+  useEffect(() => {
+    if (!pendingWordbooksTab) return;
+    setActiveTab(pendingWordbooksTab);
+    clearPendingWordbooksTab();
+  }, [pendingWordbooksTab, clearPendingWordbooksTab]);
   const [storeGroup, setStoreGroup] = useState<StoreGroupFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleLimit, setVisibleLimit] = useState(60);
@@ -114,13 +130,12 @@ export function WordbooksPage() {
   const weakWordsList = useMemo(() => {
     const byKey = new Map(allWords.map((w) => [w.wordKey, w]));
     return allProgress
-      .filter((p) => p.isLeech || p.weakScore >= 1.5)
+      .filter((p) => isWeakWordProgress(p))
       .sort((a, b) => b.weakScore - a.weakScore)
       .map((p) => ({
         progress: p,
         word: byKey.get(p.wordKey),
-      }))
-      .filter((item) => Boolean(item.word));
+      }));
   }, [allProgress, allWords]);
 
   const filteredWords = useMemo(() => {
@@ -517,7 +532,7 @@ export function WordbooksPage() {
                               {w.phoneticUs}
                             </span>
                           )}
-                          {prog?.isLeech && (
+                          {isWeakWordProgress(prog) && (
                             <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950 dark:text-rose-300">
                               薄弱
                             </span>
@@ -700,16 +715,16 @@ export function WordbooksPage() {
                 薄弱词专项突击本
               </h2>
               <p className="text-xs text-slate-500">
-                系统会自动追踪你点过「忘记/模糊」以及在语法微测中答错的词，并在 FSRS 复习和 AI 短文中优先安排复现。
+                系统会自动收录背词中当场强化卡壳、复习再次遗忘，或在拼写与语法测验中出错的词，并在 FSRS 复习和语境短文中优先复现；连续记住后会自动移出。
               </p>
             </div>
             {weakWordsList.length > 0 && (
               <button
                 type="button"
-                onClick={() => navigate('spelling')}
+                onClick={() => openSpellingWithSource('weak')}
                 className="btn-primary px-3.5 py-2 text-xs"
               >
-                去拼写特训巩固薄弱词 →
+                去拼写特训专攻薄弱词 →
               </button>
             )}
           </div>
@@ -720,15 +735,16 @@ export function WordbooksPage() {
             </div>
           ) : (
             <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
-              {weakWordsList.map(({ progress, word }) =>
-                word ? (
+              {weakWordsList.map(({ progress, word }) => {
+                const displayWord = word?.word ?? progress.wordKey;
+                return (
                   <div key={progress.wordKey} className="flex items-center justify-between py-3">
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
                         onClick={() =>
                           void playWordAudio({
-                            word: word.word,
+                            word: displayWord,
                             accent: settings.accent,
                             rate: settings.speechRate,
                             cloudTts: settings.cloudTts,
@@ -739,9 +755,11 @@ export function WordbooksPage() {
                         <Volume2 className="h-4 w-4" />
                       </button>
                       <div>
-                        <div className="font-bold">{word.word}</div>
+                        <div className="font-bold">{displayWord}</div>
                         <div className="text-xs text-slate-500">
-                          {word.meanings.map((m) => `${m.pos}${m.zh}`).join('；')}
+                          {word
+                            ? word.meanings.map((m) => `${m.pos}${m.zh}`).join('；')
+                            : '跨设备同步词条（下载所属词书后显示完整释义）'}
                         </div>
                       </div>
                     </div>
@@ -750,12 +768,14 @@ export function WordbooksPage() {
                         薄弱指数 {progress.weakScore}
                       </span>
                       <div className="mt-1 text-[11px] text-slate-400">
-                        遗忘 {progress.fsrsCard.lapses} 次
+                        {progress.fsrsCard.lapses > 0
+                          ? `复习遗忘 ${progress.fsrsCard.lapses} 次`
+                          : '强化 / 测验卡壳'}
                       </div>
                     </div>
                   </div>
-                ) : null
-              )}
+                );
+              })}
             </div>
           )}
         </div>
