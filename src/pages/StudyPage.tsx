@@ -1071,6 +1071,11 @@ export function StudyPage() {
         const choiceIsCorrect =
           selectedChoice !== null &&
           Boolean(choiceOptions.find((o) => o.wordKey === selectedChoice)?.isCorrect);
+        const selectedWrongOption =
+          selectedChoice !== null && selectedChoice !== '__unknown__'
+            ? choiceOptions.find((o) => o.wordKey === selectedChoice && !o.isCorrect)
+            : undefined;
+        const correctOption = choiceOptions.find((o) => o.isCorrect);
         const displayPassed = Math.min(required, basePassed + (choiceIsCorrect ? 1 : 0));
         const canDefer = (currentItem.missCount ?? 0) >= 2;
         return (
@@ -1098,6 +1103,7 @@ export function StudyPage() {
             <div className="mt-6 space-y-2">
               {choiceOptions.map((opt) => {
                 const isSelected = selectedChoice === opt.wordKey;
+                const showDetail = selectedChoice !== null && (opt.isCorrect || isSelected);
                 let cls =
                   'border-neutral-200 bg-white hover:border-neutral-400 dark:border-neutral-800 dark:bg-[#141416] dark:hover:border-neutral-600';
                 if (selectedChoice !== null) {
@@ -1107,6 +1113,9 @@ export function StudyPage() {
                   } else if (isSelected) {
                     cls =
                       'border-rose-500 bg-rose-50/70 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200';
+                  } else {
+                    cls =
+                      'border-neutral-200/70 bg-white/60 text-neutral-400 opacity-65 dark:border-neutral-800/70 dark:bg-[#141416]/60 dark:text-neutral-500';
                   }
                 }
                 return (
@@ -1114,9 +1123,22 @@ export function StudyPage() {
                     key={opt.wordKey}
                     type="button"
                     onClick={() => handleSelectChoice(opt)}
-                    className={`w-full rounded-xl border p-3.5 text-left text-sm font-medium transition ${cls}`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left text-sm font-medium transition ${cls}`}
                   >
-                    {opt.label}
+                    <span className="min-w-0 flex-1">
+                      {showDetail ? opt.fullMeaning : opt.label}
+                    </span>
+                    {showDetail && opt.wordText && (
+                      <span
+                        className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                          opt.isCorrect
+                            ? 'bg-emerald-600/15 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200'
+                            : 'bg-rose-600/15 text-rose-800 dark:bg-rose-400/20 dark:text-rose-200'
+                        }`}
+                      >
+                        {opt.wordText}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -1140,21 +1162,67 @@ export function StudyPage() {
 
             {selectedChoice !== null && !choiceIsCorrect && (
               <div className="mt-4 space-y-3 rounded-xl bg-[#FF3B30]/[0.07] p-4 text-xs dark:bg-[#FF453A]/15">
-                {currentItem.word.examples[0] && (
-                  <div className="rounded-lg bg-white/80 p-2.5 text-[#1D1D1F] dark:bg-[#1C1C1E]/80 dark:text-[#F5F5F7]">
-                    <div className="font-serif text-[13px]">{currentItem.word.examples[0].en}</div>
-                    {currentItem.word.examples[0].zh && (
-                      <div className="mt-0.5 text-[11px] text-[#86868B]">
-                        {currentItem.word.examples[0].zh}
-                      </div>
-                    )}
+                <div className="space-y-1.5 rounded-lg bg-white/85 p-3 text-[#1D1D1F] dark:bg-[#1C1C1E]/85 dark:text-[#F5F5F7]">
+                  <div className="flex flex-wrap items-baseline gap-1.5">
+                    <span className="rounded bg-[#34C759]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#1E7E34] dark:bg-[#30D158]/20 dark:text-[#30D158]">
+                      正确释义
+                    </span>
+                    <strong className="font-mono text-[13px]">{currentItem.word.word}</strong>
+                    <span className="text-[#6E6E73] dark:text-[#D1D1D6]">
+                      {correctOption?.fullMeaning ??
+                        currentItem.word.meanings
+                          .slice(0, 2)
+                          .map((m) => `${m.pos ? `${m.pos} ` : ''}${m.zh}`)
+                          .join('；')}
+                    </span>
                   </div>
-                )}
+
+                  {selectedWrongOption?.wordText && (
+                    <div className="flex flex-wrap items-baseline gap-1.5 border-t border-black/[0.06] pt-1.5 dark:border-white/[0.08]">
+                      <span className="rounded bg-[#FF3B30]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF6961]">
+                        你误选了
+                      </span>
+                      <span className="font-mono text-[13px] font-semibold text-[#1D1D1F] dark:text-white">
+                        <ClickableText text={selectedWrongOption.wordText} />
+                      </span>
+                      <span className="text-[#6E6E73] dark:text-[#D1D1D6]">
+                        {selectedWrongOption.fullMeaning}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void playWordAudio({
+                            word: selectedWrongOption.wordText!,
+                            accent: settings.accent,
+                            rate: settings.speechRate,
+                            cloudTts: settings.cloudTts,
+                          })
+                        }
+                        className="inline-flex items-center rounded-full p-0.5 text-[#86868B] hover:text-[#0071E3] dark:hover:text-[#409CFF]"
+                        title={`朗读 ${selectedWrongOption.wordText}`}
+                      >
+                        <Volume2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+
+                  {currentItem.word.examples[0] && (
+                    <div className="border-t border-black/[0.06] pt-2 dark:border-white/[0.08]">
+                      <div className="font-serif text-[13px]">{currentItem.word.examples[0].en}</div>
+                      {currentItem.word.examples[0].zh && (
+                        <div className="mt-0.5 text-[11px] text-[#86868B]">
+                          {currentItem.word.examples[0].zh}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[#D70015] dark:text-[#FF6961]">
                   <span>
                     {selectedChoice === '__unknown__'
-                      ? '没关系，已标绿正确释义，隔几词再考一次。'
-                      : '选错了，隔几词再考一次，答对即可过关。'}
+                      ? '没关系，隔几词再考一次。'
+                      : '顺手把易混词也记住了，隔几词再考一次。'}
                   </span>
                   <div className="flex items-center gap-2">
                     {canDefer && (

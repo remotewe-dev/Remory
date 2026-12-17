@@ -231,9 +231,21 @@ export function removeRemainingRetriesForWord(
   );
 }
 
+const LEADING_POS_RE =
+  /^(?:(?:n|v|vt|vi|adj|adv|prep|conj|pron|art|num|int|aux|pl|abbr|det|modal)\.\s*)+/i;
+
+function stripLeadingPos(text: string): string {
+  return text.replace(LEADING_POS_RE, '').trim();
+}
+
 export interface QuizChoiceOption {
   wordKey: string;
+  /** Original English word for this option (undefined for synthetic fallbacks) */
+  wordText?: string;
+  /** Pure Chinese meaning without POS prefix — shown before answering */
   label: string;
+  /** Full meaning with POS prefix (e.g. "v. 区分；辨别") — revealed after answering */
+  fullMeaning: string;
   isCorrect: boolean;
 }
 
@@ -241,28 +253,48 @@ export function buildMultipleChoiceOptions(
   target: WordItem,
   pool: WordItem[]
 ): QuizChoiceOption[] {
-  const formatMeaning = (item: WordItem) =>
+  const formatPureZh = (item: WordItem) =>
     item.meanings
       .slice(0, 2)
-      .map((m) => `${m.pos ? `${m.pos} ` : ''}${m.zh}`)
+      .map((m) => stripLeadingPos(m.zh))
+      .filter(Boolean)
       .join('；');
 
-  const correctLabel = formatMeaning(target);
-  const distractors = pool
-    .filter((w) => w.wordKey !== target.wordKey && formatMeaning(w) !== correctLabel)
+  const formatWithPos = (item: WordItem) =>
+    item.meanings
+      .slice(0, 2)
+      .map((m) => {
+        const cleanZh = stripLeadingPos(m.zh);
+        return m.pos ? `${m.pos} ${cleanZh}` : cleanZh;
+      })
+      .filter(Boolean)
+      .join('；');
+
+  const correctLabel = formatPureZh(target);
+  const correctFull = formatWithPos(target);
+  const distractors: QuizChoiceOption[] = pool
+    .filter((w) => {
+      if (w.wordKey === target.wordKey) return false;
+      const pure = formatPureZh(w);
+      return Boolean(pure) && pure !== correctLabel;
+    })
     .sort(() => Math.random() - 0.5)
     .slice(0, 3)
     .map((w) => ({
       wordKey: w.wordKey,
-      label: formatMeaning(w),
+      wordText: w.word,
+      label: formatPureZh(w),
+      fullMeaning: formatWithPos(w),
       isCorrect: false,
     }));
 
   const fallbackPool = ['暂时的；短暂的', '显著地提升', '维持平衡状态', '深入分析问题'];
   while (distractors.length < 3) {
+    const fb = fallbackPool[distractors.length];
     distractors.push({
       wordKey: `fallback-${distractors.length}`,
-      label: fallbackPool[distractors.length],
+      label: fb,
+      fullMeaning: fb,
       isCorrect: false,
     });
   }
@@ -270,7 +302,9 @@ export function buildMultipleChoiceOptions(
   return [
     {
       wordKey: target.wordKey,
+      wordText: target.word,
       label: correctLabel,
+      fullMeaning: correctFull,
       isCorrect: true,
     },
     ...distractors,
