@@ -49,6 +49,8 @@ export interface Wordbook {
   createdAt: number;
 }
 
+export type MnemonicStyle = 'root' | 'scene' | 'contrast' | 'phonetic';
+
 export interface WordItem {
   id: string;
   wordbookId: string;
@@ -60,6 +62,7 @@ export interface WordItem {
   examples: WordExample[];
   collocations?: string[];
   mnemonic?: string;
+  mnemonicStyle?: MnemonicStyle;
   frequencyRank?: number;
 }
 

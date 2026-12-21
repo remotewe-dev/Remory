@@ -1,5 +1,6 @@
 import type {
   CefrLevel,
+  MnemonicStyle,
   PhraseTrack,
   SpeakingMessage,
   StoryGenre,
@@ -257,19 +258,44 @@ Return STRICT JSON array:
   ];
 }
 
+export const MNEMONIC_STYLE_ORDER: MnemonicStyle[] = [
+  'root',
+  'scene',
+  'contrast',
+  'phonetic',
+];
+
+export const MNEMONIC_STYLE_LABELS: Record<MnemonicStyle, string> = {
+  root: '词根拆解',
+  scene: '画面联想',
+  contrast: '熟词对比',
+  phonetic: '谐音口诀',
+};
+
+const MNEMONIC_STYLE_INSTRUCTIONS: Record<MnemonicStyle, string> = {
+  root:
+    '【词根拆解】准确拆解这个词的前后缀、词根或合成部分，一步步推导出核心含义（示例："pre-(提前) + dict(说) → 提前说出来 → 预测；预言"）。切忌生造不存在的假词根；如果本身不是典型词根词，请用熟词拼接逻辑讲清。',
+  scene:
+    '【画面联想】不要拆词根！请用 1～2 句具体、有画面感的日常或电影场景，把这个英文词和它的中文意思牢牢绑在一起（示例："想象咖啡馆点单时，服务员问要美式还是换个燕麦拿铁——摆在面前的另一个备选方案就是 alternative"）。',
+  contrast:
+    '【熟词对比】不要拆词根！请拿中国学习者早已认识的简单熟词、同族词或易混近义词来做锚点对比，一句话讲清记忆抓手与微妙区别（示例："由熟词 alter(改变) 延伸而来：改掉原计划换成另一套备选方案就是 alternative；对比 option 偏普通选项，alternative 更强调「二选一 / 替代方案」"）。',
+  phonetic:
+    '【谐音口诀】不要拆词根！请结合这个单词的英文读音或拼写字母，编 1 句幽默、顺口、有记忆点的简体中文谐音口诀，自然带出中文词义（示例："读音像「奥特那踢」→ 选奥特曼还是那只爱踢球的？两者选一、另类替代方案"）。',
+};
+
 export function buildSingleMnemonicMessages(word: WordItem): ChatMessage[] {
   const meaningStr = word.meanings.map((m) => `${m.pos}${m.zh}`).join('；');
   return [
     {
       role: 'system',
       content:
-        '你是面向中国英语学习者的资深词根词缀与助记教练。请严格只输出一个合法 JSON 对象，不要 markdown 代码块。mnemonic 和 exampleZh 必须使用简明自然的简体中文，严禁只写纯英文。',
+        '你是面向中国英语学习者的资深词汇记忆教练。请严格只输出一个合法 JSON 对象，不要 markdown 代码块。mnemonic 和 exampleZh 必须使用简明自然的简体中文，严禁只写纯英文，严禁生造错误的词根词源。',
     },
     {
       role: 'user',
       content: `请为英文单词 "${word.word}"（中文释义：${meaningStr}）生成学习卡片补充内容：
 1. "pos"：最常用词性缩写（如 "n."、"v."、"adj."、"adv."、"n./v."）
-2. "mnemonic"：必须用**简体中文**写 1 条直观好记的词根词缀拆解或合成词联想（格式示例："pre-(提前) + dict(说) → 提前说出来 → 预测；预言" 或 "type(打字) + writer(写字的人/器) → 打字机"），严禁只返回纯英文！
+2. "mnemonic"：必须用**简体中文**写 1 条直观好记的记忆法——${MNEMONIC_STYLE_INSTRUCTIONS.root} 严禁只返回纯英文！
 3. "collocations"：3 个地道高频英文搭配
 4. "exampleEn" 与 "exampleZh"：1 句日常或职场常用英文例句及对应的自然简体中文翻译
 
@@ -280,6 +306,45 @@ export function buildSingleMnemonicMessages(word: WordItem): ChatMessage[] {
   "collocations": ["predict the future", "hard to predict", "accurately predict"],
   "exampleEn": "It is hard to predict how the weather will change tomorrow.",
   "exampleZh": "很难预测明天的天气会怎么变化。"
+}`,
+    },
+  ];
+}
+
+export function buildMnemonicOnlyMessages(
+  word: WordItem,
+  options: { style: MnemonicStyle; previousMnemonics?: string[] }
+): ChatMessage[] {
+  const meaningStr = word.meanings.map((m) => `${m.pos}${m.zh}`).join('；');
+  const phoneticHint = word.phoneticUs || word.phoneticUk || '';
+  const avoidList = (options.previousMnemonics ?? [])
+    .map((m) => m.trim())
+    .filter(Boolean)
+    .slice(-4);
+  const avoidBlock =
+    avoidList.length > 0
+      ? `\n已给过以下助记（用户想换新角度，严禁重复或只改几个字）：\n${avoidList
+          .map((m, idx) => `${idx + 1}. ${m}`)
+          .join('\n')}\n`
+      : '';
+
+  return [
+    {
+      role: 'system',
+      content:
+        '你是面向中国英语学习者的创意词汇记忆教练，擅长根据不同记忆法给出真正令人拍案叫绝的中文助记。请严格只输出一个合法 JSON 对象，不要 markdown 代码块，不要加【】标签前缀，内容必须是自然简体中文。',
+    },
+    {
+      role: 'user',
+      content: `请为英文单词 "${word.word}"${phoneticHint ? `（音标 ${phoneticHint}）` : ''}（中文释义：${meaningStr}）换一种全新的记忆方法。
+本次必须严格采用：
+${MNEMONIC_STYLE_INSTRUCTIONS[options.style]}
+${avoidBlock}
+要求：
+- 只输出 1 条精炼好记的简体中文助记（25～75 字以内，直接给正文，不要带「画面联想：」之类的前缀标签）。
+- 严格返回 JSON：
+{
+  "mnemonic": "这里写全新的简体中文助记正文"
 }`,
     },
   ];

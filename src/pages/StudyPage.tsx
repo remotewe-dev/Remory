@@ -56,9 +56,10 @@ import {
   type StudySessionMatchCriteria,
 } from '../engine/studySessionStorage';
 import { hydrateWordPos } from '../engine/wordLookup';
-import { enrichSingleWordMnemonic, isAiConfigured } from '../ai/client';
+import { enrichSingleWordMnemonic, generateWordMnemonicOnly, isAiConfigured } from '../ai/client';
+import { MNEMONIC_STYLE_LABELS, MNEMONIC_STYLE_ORDER } from '../ai/prompts';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
-import type { FsrsRating, StudyMixMode, UserWordProgress, WordItem } from '../types';
+import type { FsrsRating, MnemonicStyle, StudyMixMode, UserWordProgress, WordItem } from '../types';
 import { formatIntervalZh, getLocalDateKey } from '../utils/date';
 
 const STUDY_MIX_META: Record<StudyMixMode, { short: string; toast: string }> = {
@@ -174,6 +175,7 @@ export function StudyPage() {
   const shakeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
   const spellingInputRef = useRef<HTMLInputElement | null>(null);
   const inFlightEnrichIdsRef = useRef<Set<string>>(new Set());
+  const seenMnemonicsByWordRef = useRef<Map<string, string[]>>(new Map());
   const queueRef = useRef<StudyQueueItem[]>([]);
   const bookWordsRef = useRef<WordItem[]>([]);
   const currentIndexRef = useRef<number>(0);
@@ -593,6 +595,9 @@ export function StudyPage() {
           ...latestWord,
           meanings: nextMeanings,
           mnemonic: shouldReplaceMnemonic ? incomingMnemonic : latestWord.mnemonic,
+          mnemonicStyle: shouldReplaceMnemonic
+            ? 'root'
+            : latestWord.mnemonicStyle,
           collocations:
             enriched.collocations.length > 0 &&
             (options.forceRefresh || !latestWord.collocations?.length)
@@ -620,6 +625,63 @@ export function StudyPage() {
         if (!options.silent) {
           showToast(err instanceof Error ? err.message : '助记生成失败，请稍后重试', 'error');
         }
+      } finally {
+        inFlightEnrichIdsRef.current.delete(targetWord.id);
+        setEnrichingWordIds((prev) => prev.filter((id) => id !== targetWord.id));
+      }
+    },
+    [settings.ai, showToast]
+  );
+
+  const handleSwitchMnemonicStyle = useCallback(
+    async (targetWord: WordItem) => {
+      if (inFlightEnrichIdsRef.current.has(targetWord.id)) return;
+      if (!isAiConfigured(settings.ai)) {
+        showToast('请先在「设置」中启用内置免费 AI 或填入模型 API Key', 'error');
+        return;
+      }
+
+      const currentStyle: MnemonicStyle = targetWord.mnemonicStyle ?? 'root';
+      const curIdx = MNEMONIC_STYLE_ORDER.indexOf(currentStyle);
+      const nextStyle = MNEMONIC_STYLE_ORDER[(curIdx + 1) % MNEMONIC_STYLE_ORDER.length];
+
+      const prevList = seenMnemonicsByWordRef.current.get(targetWord.id) ?? [];
+      const currentText = targetWord.mnemonic?.trim();
+      const history =
+        currentText && !prevList.includes(currentText) ? [...prevList, currentText] : prevList;
+      seenMnemonicsByWordRef.current.set(targetWord.id, history.slice(-6));
+
+      inFlightEnrichIdsRef.current.add(targetWord.id);
+      setEnrichingWordIds((prev) => (prev.includes(targetWord.id) ? prev : [...prev, targetWord.id]));
+
+      try {
+        const nextMnemonic = await generateWordMnemonicOnly(settings.ai, targetWord, {
+          style: nextStyle,
+          previousMnemonics: history,
+        });
+
+        seenMnemonicsByWordRef.current.set(
+          targetWord.id,
+          Array.from(new Set([...history, nextMnemonic])).slice(-6)
+        );
+
+        const latestWord = (await db.words.get(targetWord.id).catch(() => undefined)) ?? targetWord;
+        const updatedWord: WordItem = {
+          ...latestWord,
+          mnemonic: nextMnemonic,
+          mnemonicStyle: nextStyle,
+        };
+
+        await db.words.put(updatedWord);
+        bookWordsRef.current = bookWordsRef.current.map((w) =>
+          w.id === updatedWord.id ? updatedWord : w
+        );
+        setQueue((prev) =>
+          prev.map((q) => (q.word.id === updatedWord.id ? { ...q, word: updatedWord } : q))
+        );
+        showToast(`已切换为「${MNEMONIC_STYLE_LABELS[nextStyle]}」记法`, 'success');
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : '换一种记法失败，请稍后重试', 'error');
       } finally {
         inFlightEnrichIdsRef.current.delete(targetWord.id);
         setEnrichingWordIds((prev) => prev.filter((id) => id !== targetWord.id));
@@ -1171,27 +1233,22 @@ export function StudyPage() {
                     <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-medium text-neutral-500">
                       <span className="inline-flex items-center gap-1.5">
                         <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
-                        词根与助记
+                        助记 · {MNEMONIC_STYLE_LABELS[currentItem.word.mnemonicStyle ?? 'root']}
                       </span>
                       {isAiConfigured(settings.ai) && (
                         <button
                           type="button"
                           disabled={enrichingWordIds.includes(currentItem.word.id)}
-                          onClick={() =>
-                            void enrichWordInPlace(currentItem.word, {
-                              silent: false,
-                              forceRefresh: true,
-                            })
-                          }
+                          onClick={() => void handleSwitchMnemonicStyle(currentItem.word)}
                           className="inline-flex items-center gap-1 text-[11px] text-[#86868B] transition hover:text-[#0071E3] disabled:opacity-50 dark:hover:text-[#409CFF]"
-                          title="重新生成中文词根助记与例句"
+                          title="轮换：词根拆解 / 画面联想 / 熟词对比 / 谐音口诀（不影响下方搭配与例句）"
                         >
                           <RefreshCw
                             className={`h-3 w-3 ${
                               enrichingWordIds.includes(currentItem.word.id) ? 'animate-spin' : ''
                             }`}
                           />
-                          {enrichingWordIds.includes(currentItem.word.id) ? '更新中…' : '重新生成'}
+                          {enrichingWordIds.includes(currentItem.word.id) ? '切换中…' : '换一种记法'}
                         </button>
                       )}
                     </div>

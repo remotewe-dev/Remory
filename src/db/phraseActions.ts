@@ -1,4 +1,5 @@
 import { db } from './schema';
+import { recordSyncDeletions } from '../engine/cloudSync';
 import { createEmptyCard, forgettingCurve, scheduleCard, updateWeakScore } from '../engine/fsrs';
 import type {
   FsrsRating,
@@ -152,4 +153,5 @@ export async function deleteCustomPhraseUnit(unitId: string): Promise<void> {
     await db.phraseUnits.delete(unitId);
     await db.phraseProgress.where('unitId').equals(unitId).delete();
   });
+  recordSyncDeletions('customPhraseUnits', [unitId]);
 }

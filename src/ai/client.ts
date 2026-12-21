@@ -5,6 +5,7 @@ import type {
   FoundationFormulaBlock,
   FoundationLesson,
   GrammarDrillItem,
+  MnemonicStyle,
   PhraseItem,
   PhraseTrack,
   PhraseUnit,
@@ -28,6 +29,7 @@ import {
   buildEnrichPhrasesMessages,
   buildFoundationLessonMessages,
   buildGeneratePhraseUnitMessages,
+  buildMnemonicOnlyMessages,
   buildSingleMnemonicMessages,
   buildSpeakingStartMessages,
   buildSpeakingTurnMessages,
@@ -461,6 +463,25 @@ export async function enrichSingleWordMnemonic(
     exampleEn: res.exampleEn ?? '',
     exampleZh: res.exampleZh ?? '',
   };
+}
+
+export async function generateWordMnemonicOnly(
+  config: AiConfig,
+  word: WordItem,
+  options: { style: MnemonicStyle; previousMnemonics?: string[] }
+): Promise<string> {
+  const messages = buildMnemonicOnlyMessages(word, options);
+  const res = await callLlmForJson<{ mnemonic?: string }>(config, messages, {
+    temperature: 0.85,
+    maxTokens: 260,
+  });
+  const text = (res.mnemonic ?? '')
+    .replace(/^(?:【[^】]{2,10}】|\[[^\]]{2,10}\]|(?:词根拆解|画面联想|熟词对比|谐音口诀)[：:]\s*)/, '')
+    .trim();
+  if (!text || !/[\u4e00-\u9fa5]/.test(text)) {
+    throw new Error('模型未返回有效中文助记，请再点一次试试');
+  }
+  return text;
 }
 
 export async function generateAiPhraseUnit(params: {

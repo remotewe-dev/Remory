@@ -293,12 +293,13 @@ export default defineConfig({
               'icons/apple-touch-icon.png',
               'wordbooks/*.json',
               'phrases/*.json',
+              'courses/*.json',
             ],
             manifest: {
               id: '/',
               name: 'Remory 遥记',
               short_name: 'Remory',
-              description: '基于 FSRS 记忆曲线、双路线短语课程与 AI 语音对练的极简英语学习应用',
+              description: '基于 FSRS-5 记忆曲线、系统基础与短语课程、语境精读与 AI 语音对练的极简英语学习应用',
               theme_color: '#F5F5F7',
               background_color: '#F5F5F7',
               display: 'standalone',
@@ -330,7 +331,7 @@ export default defineConfig({
               navigateFallbackDenylist: [/^\/api\//],
               runtimeCaching: [
                 {
-                  urlPattern: /\/(wordbooks|phrases)\/.*\.json$/,
+                  urlPattern: /\/(wordbooks|phrases|courses)\/.*\.json$/,
                   handler: 'CacheFirst',
                   options: {
                     cacheName: 'lexiflow-wordbooks',

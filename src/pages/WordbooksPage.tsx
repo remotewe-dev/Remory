@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
   Check,
+  ChevronDown,
+  Clock,
   CloudDownload,
   Download,
   Feather,
@@ -26,6 +28,7 @@ import {
   ensureWordbookLoaded,
   parseCustomWordText,
 } from '../db/seed';
+import { recordWeaknessFromDrills } from '../db/studyActions';
 import { playWordAudio } from '../engine/audio';
 import { classifyMastery, isWeakWordProgress } from '../engine/fsrs';
 import {
@@ -67,6 +70,7 @@ export function WordbooksPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleLimit, setVisibleLimit] = useState(60);
   const [loadingBookId, setLoadingBookId] = useState<string | null>(null);
+  const [showWatchingWords, setShowWatchingWords] = useState(false);
 
   // Cloud download state
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -132,6 +136,20 @@ export function WordbooksPage() {
     return allProgress
       .filter((p) => isWeakWordProgress(p))
       .sort((a, b) => b.weakScore - a.weakScore)
+      .map((p) => ({
+        progress: p,
+        word: byKey.get(p.wordKey),
+      }));
+  }, [allProgress, allWords]);
+
+  const watchingWordsList = useMemo(() => {
+    const byKey = new Map(allWords.map((w) => [w.wordKey, w]));
+    return allProgress
+      .filter((p) => !isWeakWordProgress(p) && p.weakScore >= 1.5)
+      .sort(
+        (a, b) =>
+          (b.lastReviewedAt ?? 0) - (a.lastReviewedAt ?? 0) || b.weakScore - a.weakScore
+      )
       .map((p) => ({
         progress: p,
         word: byKey.get(p.wordKey),
@@ -707,75 +725,164 @@ export function WordbooksPage() {
 
       {/* TAB 3: WEAK / LEECH WORDS */}
       {activeTab === 'weak' && (
-        <div className="surface-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-bold">
-                <AlertTriangle className="h-4 w-4 text-rose-500" />
-                薄弱词专项突击本
-              </h2>
-              <p className="text-xs text-slate-500">
-                系统会自动收录背词中当场强化卡壳、复习再次遗忘，或在拼写与语法测验中出错的词，并在 FSRS 复习和语境短文中优先复现；连续记住后会自动移出。
-              </p>
+        <div className="space-y-4">
+          <div className="surface-card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-base font-bold">
+                  <AlertTriangle className="h-4 w-4 text-rose-500" />
+                  薄弱词专项突击本
+                </h2>
+                <p className="text-xs text-slate-500">
+                  系统会自动收录背词中当场强化卡壳、复习再次遗忘，或在拼写与语法测验中出错的词，并在 FSRS 复习和语境短文中优先复现；连续记住后会自动移出。
+                </p>
+              </div>
+              {weakWordsList.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => openSpellingWithSource('weak')}
+                  className="btn-primary px-3.5 py-2 text-xs"
+                >
+                  去拼写特训专攻薄弱词 →
+                </button>
+              )}
             </div>
-            {weakWordsList.length > 0 && (
-              <button
-                type="button"
-                onClick={() => openSpellingWithSource('weak')}
-                className="btn-primary px-3.5 py-2 text-xs"
-              >
-                去拼写特训专攻薄弱词 →
-              </button>
-            )}
-          </div>
 
-          {weakWordsList.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-400">
-              目前没有薄弱词记录，继续保持这份记忆状态！
-            </div>
-          ) : (
-            <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
-              {weakWordsList.map(({ progress, word }) => {
-                const displayWord = word?.word ?? progress.wordKey;
-                return (
-                  <div key={progress.wordKey} className="flex items-center justify-between py-3">
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void playWordAudio({
-                            word: displayWord,
-                            accent: settings.accent,
-                            rate: settings.speechRate,
-                            cloudTts: settings.cloudTts,
-                          })
-                        }
-                        className="rounded-lg p-1.5 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/60"
-                      >
-                        <Volume2 className="h-4 w-4" />
-                      </button>
-                      <div>
-                        <div className="font-bold">{displayWord}</div>
-                        <div className="text-xs text-slate-500">
-                          {word
-                            ? word.meanings.map((m) => `${m.pos}${m.zh}`).join('；')
-                            : '跨设备同步词条（下载所属词书后显示完整释义）'}
+            {weakWordsList.length === 0 ? (
+              <div className="py-12 text-center text-sm text-slate-400">
+                目前没有薄弱词记录，继续保持这份记忆状态！
+              </div>
+            ) : (
+              <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+                {weakWordsList.map(({ progress, word }) => {
+                  const displayWord = word?.word ?? progress.wordKey;
+                  return (
+                    <div key={progress.wordKey} className="flex items-center justify-between py-3">
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void playWordAudio({
+                              word: displayWord,
+                              accent: settings.accent,
+                              rate: settings.speechRate,
+                              cloudTts: settings.cloudTts,
+                            })
+                          }
+                          className="rounded-lg p-1.5 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/60"
+                        >
+                          <Volume2 className="h-4 w-4" />
+                        </button>
+                        <div>
+                          <div className="font-bold">{displayWord}</div>
+                          <div className="text-xs text-slate-500">
+                            {word
+                              ? word.meanings.map((m) => `${m.pos}${m.zh}`).join('；')
+                              : '跨设备同步词条（下载所属词书后显示完整释义）'}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right text-xs">
+                        <span className="rounded-full bg-rose-100 px-2.5 py-0.5 font-semibold text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
+                          薄弱指数 {progress.weakScore}
+                        </span>
+                        <div className="mt-1 text-[11px] text-slate-400">
+                          {progress.fsrsCard.lapses > 0
+                            ? `复习遗忘 ${progress.fsrsCard.lapses} 次`
+                            : '强化 / 测验卡壳'}
                         </div>
                       </div>
                     </div>
-                    <div className="text-right text-xs">
-                      <span className="rounded-full bg-rose-100 px-2.5 py-0.5 font-semibold text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
-                        薄弱指数 {progress.weakScore}
-                      </span>
-                      <div className="mt-1 text-[11px] text-slate-400">
-                        {progress.fsrsCard.lapses > 0
-                          ? `复习遗忘 ${progress.fsrsCard.lapses} 次`
-                          : '强化 / 测验卡壳'}
-                      </div>
-                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {watchingWordsList.length > 0 && (
+            <div className="surface-card overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setShowWatchingWords((v) => !v)}
+                className="flex w-full items-center justify-between gap-3 p-5 text-left transition hover:bg-black/[0.015] dark:hover:bg-white/[0.02]"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Clock className="h-4 w-4 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]" />
+                    <span className="text-sm font-bold text-[#1D1D1F] dark:text-white">
+                      近期不认识 · 巩固观察中
+                    </span>
+                    <span className="rounded-full bg-[#FF9500]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B25E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFB340]">
+                      {watchingWordsList.length} 词
+                    </span>
                   </div>
-                );
-              })}
+                  <p className="mt-1 text-xs text-[#86868B]">
+                    首次点过「不认识」的近期生词（暂不计入首页红字）；下次复习或测验再错会自动升级进上方薄弱词，也可手动加入。
+                  </p>
+                </div>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-[#86868B] transition-transform duration-200 ${
+                    showWatchingWords ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {showWatchingWords && (
+                <div className="animate-fade-up border-t border-black/[0.06] px-5 pb-4 dark:border-white/[0.08]">
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {watchingWordsList.map(({ progress, word }) => {
+                      const displayWord = word?.word ?? progress.wordKey;
+                      return (
+                        <div
+                          key={progress.wordKey}
+                          className="flex items-center justify-between gap-3 py-3"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void playWordAudio({
+                                  word: displayWord,
+                                  accent: settings.accent,
+                                  rate: settings.speechRate,
+                                  cloudTts: settings.cloudTts,
+                                })
+                              }
+                              className="shrink-0 rounded-lg p-1.5 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/60"
+                            >
+                              <Volume2 className="h-4 w-4" />
+                            </button>
+                            <div className="min-w-0">
+                              <div className="font-bold">{displayWord}</div>
+                              <div className="truncate text-xs text-slate-500">
+                                {word
+                                  ? word.meanings.map((m) => `${m.pos}${m.zh}`).join('；')
+                                  : '跨设备同步词条（下载所属词书后显示完整释义）'}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2 text-xs">
+                            <span className="rounded-full bg-[#FF9500]/10 px-2.5 py-0.5 font-medium text-[#B25E00] dark:bg-[#FF9F0A]/15 dark:text-[#FFB340]">
+                              待巩固 {progress.weakScore}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void recordWeaknessFromDrills([progress.wordKey], 1.5).then(() => {
+                                  showToast(`已将「${displayWord}」加入重点薄弱词`, 'info');
+                                });
+                              }}
+                              className="rounded-full border border-black/[0.08] bg-white px-2.5 py-1 text-[11px] font-medium text-[#6E6E73] transition hover:border-[#FF3B30]/40 hover:text-[#D70015] dark:border-white/[0.1] dark:bg-[#2C2C2E] dark:text-[#98989D] dark:hover:text-[#FF6961]"
+                            >
+                              标为薄弱
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

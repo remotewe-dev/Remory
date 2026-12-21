@@ -41,6 +41,7 @@ import {
   recordWeaknessFromDrills,
 } from '../db/studyActions';
 import { playSentenceAudio, stopAllAudio } from '../engine/audio';
+import { recordSyncDeletions, scheduleAutoSync } from '../engine/cloudSync';
 import { useAppStore, useSettingsStore } from '../store/useSettingsStore';
 import type {
   CefrLevel,
@@ -190,6 +191,7 @@ export function ContextStudioPage() {
   const handleLoadDemo = async () => {
     const demo = createDemoPracticeSession();
     await db.practiceSessions.put(demo);
+    scheduleAutoSync(4000);
     setSessions((prev) => [demo, ...prev.filter((s) => s.id !== demo.id)].slice(0, 12));
     setActiveSession(demo);
     setTab('story');
@@ -216,6 +218,7 @@ export function ContextStudioPage() {
         cefrLevel,
       });
       await db.practiceSessions.put(session);
+      scheduleAutoSync(4000);
       setSessions((prev) => [session, ...prev].slice(0, 12));
       setActiveSession(session);
       setTab('story');
@@ -233,10 +236,12 @@ export function ContextStudioPage() {
     setActiveSession(updated);
     setSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     await db.practiceSessions.put(updated);
+    scheduleAutoSync(4000);
   };
 
   const handleDeleteSession = async (sessionId: string) => {
     await db.practiceSessions.delete(sessionId);
+    recordSyncDeletions('practiceSessions', [sessionId]);
     const remaining = sessions.filter((s) => s.id !== sessionId);
     setSessions(remaining);
     if (activeSession?.id === sessionId) {
@@ -251,7 +256,9 @@ export function ContextStudioPage() {
       globalThis.setTimeout(() => setConfirmClearHistory(false), 3500);
       return;
     }
+    const existingIds = (await db.practiceSessions.toArray()).map((s) => s.id);
     await db.practiceSessions.clear();
+    recordSyncDeletions('practiceSessions', existingIds);
     setSessions([]);
     setActiveSession(null);
     setConfirmClearHistory(false);

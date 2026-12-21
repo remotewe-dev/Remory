@@ -1,4 +1,4 @@
-import { scheduleAutoSync } from './cloudSync';
+import { recordSyncDeletions, scheduleAutoSync } from './cloudSync';
 import type { FoundationLesson, FoundationLessonProgress } from '../types';
 import { getLocalDateKey } from '../utils/date';
 
@@ -60,7 +60,7 @@ export function deleteCustomFoundationLesson(lessonId: string): FoundationLesson
       // Ignore storage errors
     }
   }
-  scheduleAutoSync(2500);
+  recordSyncDeletions('customFoundationLessons', [lessonId]);
   return next;
 }
 

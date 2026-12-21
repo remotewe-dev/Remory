@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Remory（遥记）- 基于 FSRS 遗忘曲线与语境短文练习的极简英语学习 Web 应用",
+  "description": "Remory（遥记）- 基于 FSRS-5 记忆曲线、系统基础与短语课程、语境精读与 AI 语音对练的极简英语学习应用",
   "scripts": {
     "dev": "vite",
     "build": "node scripts/generate-pwa-icons.mjs && tsc --noEmit && vite build",

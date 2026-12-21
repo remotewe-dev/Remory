@@ -26,7 +26,97 @@ const DEFAULT_NATIVE_SYNC_ENDPOINT = 'https://remory.dpdns.org/api/sync';
 const STUDY_CHECKPOINT_KEY = 'remory-study-session-v1';
 const FOUNDATION_PROGRESS_KEY = 'remory-foundation-progress-v1';
 const CUSTOM_FOUNDATION_LESSONS_KEY = 'remory-foundation-custom-v1';
+const SYNC_TOMBSTONES_KEY = 'remory-sync-tombstones-v1';
+const MAX_TOMBSTONES = 500;
 const CLOUD_BOOK_IDS = new Set(CLOUD_WORDBOOK_CATALOG.map((b) => b.id));
+
+export type DeletableCollectionKey =
+  | 'practiceSessions'
+  | 'speakingSessions'
+  | 'customWordbooks'
+  | 'customPhraseUnits'
+  | 'customFoundationLessons';
+
+export type SyncTombstoneMap = Record<string, number>;
+
+function normalizeTombstoneMap(raw?: SyncTombstoneMap | null): SyncTombstoneMap {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const entries = Object.entries(raw).filter(
+    ([key, ts]) => typeof key === 'string' && key.includes(':') && typeof ts === 'number' && ts > 0
+  );
+  // Keep the most recent tombstones if map ever grows large, then sort keys for stable signatures
+  entries.sort((a, b) => b[1] - a[1]);
+  const trimmed = entries.slice(0, MAX_TOMBSTONES);
+  trimmed.sort(([a], [b]) => a.localeCompare(b));
+  return Object.fromEntries(trimmed);
+}
+
+export function readLocalTombstones(): SyncTombstoneMap {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(SYNC_TOMBSTONES_KEY);
+    if (!raw) return {};
+    return normalizeTombstoneMap(JSON.parse(raw) as SyncTombstoneMap);
+  } catch {
+    return {};
+  }
+}
+
+function writeLocalTombstones(map: SyncTombstoneMap): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const normalized = normalizeTombstoneMap(map);
+    window.localStorage.setItem(SYNC_TOMBSTONES_KEY, JSON.stringify(normalized));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function mergeTombstones(
+  localMap?: SyncTombstoneMap,
+  remoteMap?: SyncTombstoneMap
+): SyncTombstoneMap {
+  const combined: SyncTombstoneMap = {};
+  for (const [k, ts] of Object.entries(localMap ?? {})) {
+    if (typeof ts === 'number' && ts > 0) combined[k] = ts;
+  }
+  for (const [k, ts] of Object.entries(remoteMap ?? {})) {
+    if (typeof ts === 'number' && ts > 0) {
+      combined[k] = Math.max(combined[k] ?? 0, ts);
+    }
+  }
+  return normalizeTombstoneMap(combined);
+}
+
+function isRecordDeleted(
+  tombstones: SyncTombstoneMap,
+  collection: DeletableCollectionKey,
+  id: string,
+  itemCreatedAt?: number
+): boolean {
+  const deletedAt = tombstones[`${collection}:${id}`];
+  return typeof deletedAt === 'number' && deletedAt >= (itemCreatedAt ?? 0);
+}
+
+export function recordSyncDeletions(
+  collection: DeletableCollectionKey,
+  ids: string[]
+): void {
+  if (ids.length === 0) return;
+  const now = Date.now();
+  const map = readLocalTombstones();
+  let changed = false;
+  for (const id of ids) {
+    const clean = id.trim();
+    if (!clean) continue;
+    map[`${collection}:${clean}`] = now;
+    changed = true;
+  }
+  if (changed) {
+    writeLocalTombstones(map);
+    scheduleAutoSync(1200);
+  }
+}
 
 export interface CloudSyncPayload {
   schemaVersion: 3;
@@ -45,6 +135,7 @@ export interface CloudSyncPayload {
   speakingSessions: SpeakingSession[];
   foundationProgress?: Record<string, FoundationLessonProgress>;
   customFoundationLessons?: FoundationLesson[];
+  deletedRecords?: SyncTombstoneMap;
   studyCheckpoint?: string | null;
 }
 
@@ -292,6 +383,7 @@ async function collectLocalSyncPayload(settings: AppSettings): Promise<CloudSync
     speakingSessions: [...speakingSessions].sort((a, b) => a.id.localeCompare(b.id)),
     foundationProgress,
     customFoundationLessons,
+    deletedRecords: readLocalTombstones(),
     studyCheckpoint,
   };
 }
@@ -420,6 +512,8 @@ export function mergeSyncPayloads(
   local: CloudSyncPayload,
   remote: CloudSyncPayload
 ): { merged: CloudSyncPayload; remoteSettingsWon: boolean } {
+  const mergedTombstones = mergeTombstones(local.deletedRecords, remote.deletedRecords);
+
   const wordProgressMap = new Map<string, UserWordProgress>();
   for (const item of local.userWordProgress ?? []) {
     wordProgressMap.set(item.wordKey, item);
@@ -466,33 +560,44 @@ export function mergeSyncPayloads(
 
   const customBookMap = new Map<string, Wordbook>();
   for (const b of local.customWordbooks ?? []) {
-    customBookMap.set(b.id, b);
+    if (!isRecordDeleted(mergedTombstones, 'customWordbooks', b.id, b.createdAt)) {
+      customBookMap.set(b.id, b);
+    }
   }
   for (const b of remote.customWordbooks ?? []) {
+    if (isRecordDeleted(mergedTombstones, 'customWordbooks', b.id, b.createdAt)) continue;
     const existing = customBookMap.get(b.id);
     if (!existing || b.createdAt > existing.createdAt) {
       customBookMap.set(b.id, b);
     }
   }
+  const survivingBookIds = new Set(customBookMap.keys());
+  const filteredCustomWords = mergedCustomWords.filter((w) => survivingBookIds.has(w.wordbookId));
   const mergedCustomWordbooks = Array.from(customBookMap.values()).map((book) => {
-    const count = mergedCustomWords.filter((w) => w.wordbookId === book.id).length;
+    const count = filteredCustomWords.filter((w) => w.wordbookId === book.id).length;
     return { ...book, totalWords: Math.max(book.totalWords, count) };
   });
 
   const practiceMap = new Map<string, PracticeSession>();
   for (const s of local.practiceSessions ?? []) {
-    practiceMap.set(s.id, s);
+    if (!isRecordDeleted(mergedTombstones, 'practiceSessions', s.id, s.createdAt)) {
+      practiceMap.set(s.id, s);
+    }
   }
   for (const s of remote.practiceSessions ?? []) {
+    if (isRecordDeleted(mergedTombstones, 'practiceSessions', s.id, s.createdAt)) continue;
     const existing = practiceMap.get(s.id);
     practiceMap.set(s.id, existing ? mergePracticeSession(existing, s) : s);
   }
 
   const phraseUnitMap = new Map<string, PhraseUnit>();
   for (const u of local.customPhraseUnits ?? []) {
-    phraseUnitMap.set(u.id, u);
+    if (!isRecordDeleted(mergedTombstones, 'customPhraseUnits', u.id, u.createdAt)) {
+      phraseUnitMap.set(u.id, u);
+    }
   }
   for (const u of remote.customPhraseUnits ?? []) {
+    if (isRecordDeleted(mergedTombstones, 'customPhraseUnits', u.id, u.createdAt)) continue;
     const existing = phraseUnitMap.get(u.id);
     if (!existing || u.items.length > existing.items.length || u.createdAt > existing.createdAt) {
       phraseUnitMap.set(u.id, u);
@@ -501,9 +606,12 @@ export function mergeSyncPayloads(
 
   const speakingMap = new Map<string, SpeakingSession>();
   for (const s of local.speakingSessions ?? []) {
-    speakingMap.set(s.id, s);
+    if (!isRecordDeleted(mergedTombstones, 'speakingSessions', s.id, s.createdAt)) {
+      speakingMap.set(s.id, s);
+    }
   }
   for (const s of remote.speakingSessions ?? []) {
+    if (isRecordDeleted(mergedTombstones, 'speakingSessions', s.id, s.createdAt)) continue;
     const existing = speakingMap.get(s.id);
     speakingMap.set(s.id, existing ? mergeSpeakingSession(existing, s) : s);
   }
@@ -521,9 +629,12 @@ export function mergeSyncPayloads(
 
   const customFoundationMap = new Map<string, FoundationLesson>();
   for (const l of local.customFoundationLessons ?? []) {
-    customFoundationMap.set(l.id, l);
+    if (!isRecordDeleted(mergedTombstones, 'customFoundationLessons', l.id, l.createdAt)) {
+      customFoundationMap.set(l.id, l);
+    }
   }
   for (const l of remote.customFoundationLessons ?? []) {
+    if (isRecordDeleted(mergedTombstones, 'customFoundationLessons', l.id, l.createdAt)) continue;
     const existing = customFoundationMap.get(l.id);
     if (!existing || (l.createdAt ?? 0) > (existing.createdAt ?? 0)) {
       customFoundationMap.set(l.id, l);
@@ -538,7 +649,7 @@ export function mergeSyncPayloads(
     settings: remoteSettingsWon ? remote.settings : local.settings,
     installedCloudWordbookIds,
     customWordbooks: [...mergedCustomWordbooks].sort((a, b) => a.id.localeCompare(b.id)),
-    customWords: [...mergedCustomWords].sort((a, b) => a.id.localeCompare(b.id)),
+    customWords: [...filteredCustomWords].sort((a, b) => a.id.localeCompare(b.id)),
     userWordProgress: Array.from(wordProgressMap.values()).sort((a, b) =>
       a.wordKey.localeCompare(b.wordKey)
     ),
@@ -556,6 +667,7 @@ export function mergeSyncPayloads(
     customFoundationLessons: Array.from(customFoundationMap.values()).sort((a, b) =>
       a.id.localeCompare(b.id)
     ),
+    deletedRecords: mergedTombstones,
     studyCheckpoint: mergeStudyCheckpoint(local.studyCheckpoint, remote.studyCheckpoint),
   };
 
@@ -571,6 +683,9 @@ async function applyMergedPayloadToLocal(
   merged: CloudSyncPayload,
   remoteSettingsWon: boolean
 ): Promise<void> {
+  const tombstones = merged.deletedRecords ?? {};
+  const hasTombstones = Object.keys(tombstones).length > 0;
+
   await db.transaction(
     'rw',
     [
@@ -584,6 +699,38 @@ async function applyMergedPayloadToLocal(
       db.speakingSessions,
     ],
     async () => {
+      if (hasTombstones) {
+        const localPractice = await db.practiceSessions.toArray();
+        for (const s of localPractice) {
+          if (isRecordDeleted(tombstones, 'practiceSessions', s.id, s.createdAt)) {
+            await db.practiceSessions.delete(s.id);
+          }
+        }
+
+        const localSpeaking = await db.speakingSessions.toArray();
+        for (const s of localSpeaking) {
+          if (isRecordDeleted(tombstones, 'speakingSessions', s.id, s.createdAt)) {
+            await db.speakingSessions.delete(s.id);
+          }
+        }
+
+        const localBooks = await db.wordbooks.toArray();
+        for (const b of localBooks) {
+          if (!b.isBuiltin && isRecordDeleted(tombstones, 'customWordbooks', b.id, b.createdAt)) {
+            await db.words.where('wordbookId').equals(b.id).delete();
+            await db.wordbooks.delete(b.id);
+          }
+        }
+
+        const localPhraseUnits = await db.phraseUnits.toArray();
+        for (const u of localPhraseUnits) {
+          if (!u.isBuiltin && isRecordDeleted(tombstones, 'customPhraseUnits', u.id, u.createdAt)) {
+            await db.phraseUnits.delete(u.id);
+            await db.phraseProgress.where('unitId').equals(u.id).delete();
+          }
+        }
+      }
+
       if (merged.customWordbooks.length > 0) await db.wordbooks.bulkPut(merged.customWordbooks);
       if (merged.customWords.length > 0) await db.words.bulkPut(merged.customWords);
       if (merged.userWordProgress.length > 0) {
@@ -604,6 +751,10 @@ async function applyMergedPayloadToLocal(
       }
     }
   );
+
+  if (hasTombstones) {
+    writeLocalTombstones(tombstones);
+  }
 
   if (typeof window !== 'undefined' && merged.studyCheckpoint) {
     try {
@@ -630,8 +781,8 @@ async function applyMergedPayloadToLocal(
 
   if (
     typeof window !== 'undefined' &&
-    merged.customFoundationLessons &&
-    merged.customFoundationLessons.length > 0
+    Array.isArray(merged.customFoundationLessons) &&
+    (merged.customFoundationLessons.length > 0 || hasTombstones)
   ) {
     try {
       window.localStorage.setItem(

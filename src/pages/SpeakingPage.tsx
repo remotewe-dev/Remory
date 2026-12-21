@@ -36,6 +36,7 @@ import { db } from '../db/schema';
 import { ensureWordbookLoaded } from '../db/seed';
 import { getTodayWordsForContext } from '../db/studyActions';
 import { playSentenceAudio, stopAllAudio, unlockAudioPlayback } from '../engine/audio';
+import { recordSyncDeletions, scheduleAutoSync } from '../engine/cloudSync';
 import { detectMatchedTargetExpressions } from '../engine/phraseUtils';
 import {
   isSpeechRecognitionSupported,
@@ -189,6 +190,7 @@ export function SpeakingPage() {
 
   const saveSession = async (session: SpeakingSession) => {
     await db.speakingSessions.put(session);
+    scheduleAutoSync(4000);
     setActiveSession(session);
     setSessions((prev) => {
       const filtered = prev.filter((s) => s.id !== session.id);
@@ -452,6 +454,7 @@ export function SpeakingPage() {
 
   const handleDeleteSession = async (sessionId: string) => {
     await db.speakingSessions.delete(sessionId);
+    recordSyncDeletions('speakingSessions', [sessionId]);
     const remaining = sessions.filter((s) => s.id !== sessionId);
     setSessions(remaining);
     if (activeSession?.id === sessionId) {
@@ -467,7 +470,9 @@ export function SpeakingPage() {
       globalThis.setTimeout(() => setConfirmClearHistory(false), 3500);
       return;
     }
+    const existingIds = (await db.speakingSessions.toArray()).map((s) => s.id);
     await db.speakingSessions.clear();
+    recordSyncDeletions('speakingSessions', existingIds);
     setSessions([]);
     setActiveSession(null);
     setShowSetup(true);

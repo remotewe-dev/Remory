@@ -1,3 +1,4 @@
+import { recordSyncDeletions } from '../engine/cloudSync';
 import { db } from './schema';
 import { parseCustomWordText } from './pure';
 import type {
@@ -223,4 +224,5 @@ export async function deleteCustomWordbook(wordbookId: string): Promise<void> {
     await db.words.where('wordbookId').equals(wordbookId).delete();
     await db.wordbooks.delete(wordbookId);
   });
+  recordSyncDeletions('customWordbooks', [wordbookId]);
 }
