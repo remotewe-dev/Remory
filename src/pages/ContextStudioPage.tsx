@@ -78,6 +78,30 @@ const CEFR_OPTIONS: Array<{ level: CefrLevel; hint: string }> = [
   { level: 'C1', hint: '托福/外刊' },
 ];
 
+function getSyntaxRoleBadgeClass(role: string): string {
+  const head = role.trim().split(/[·(（]/)[0].trim();
+  if (head.includes('定语') || head.includes('状语') || head.includes('连接') || head.includes('插入')) {
+    return 'bg-black/[0.06] text-[#6E6E73] dark:bg-white/[0.1] dark:text-[#AEAEB2]';
+  }
+  if (head.includes('主语') || head === '主') {
+    return 'bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0A84FF]/20 dark:text-[#64D2FF]';
+  }
+  if (head.includes('谓语') || head.includes('系动词') || head === '谓' || head === '系') {
+    return 'bg-[#FF9500]/15 text-[#B25E00] dark:bg-[#FF9F0A]/20 dark:text-[#FFD180]';
+  }
+  if (
+    head.includes('宾语') ||
+    head.includes('表语') ||
+    head.includes('补语') ||
+    head.includes('宾补') ||
+    head === '宾' ||
+    head === '表'
+  ) {
+    return 'bg-[#34C759]/15 text-[#1E7E34] dark:bg-[#30D158]/20 dark:text-[#5CE07E]';
+  }
+  return 'bg-black/[0.06] text-[#6E6E73] dark:bg-white/[0.1] dark:text-[#AEAEB2]';
+}
+
 function chunkWords<T>(arr: T[], size: number): T[][] {
   const chunks: T[][] = [];
   for (let i = 0; i < arr.length; i += size) {
@@ -824,7 +848,7 @@ export function ContextStudioPage() {
 
               <div className="mt-5 space-y-3">
                 <p className="text-xs text-[#86868B]">
-                  蓝色标亮为本组目标词，点击任意英文单词可即点即译，卡壳的句子点「积木拆句」一步步顺读：
+                  蓝色标亮为本组目标词，点击任意英文单词可即点即译，卡壳的句子点「主谓宾拆句」看骨架和逐块顺读：
                 </p>
 
                 {/* Sentence Cards (Pure English by default, tap per-sentence 译文 / 大白话精讲) */}
@@ -884,7 +908,8 @@ export function ContextStudioPage() {
                               {revealedZhIds.has(sentence.id) ? '隐藏译文' : '查看译文'}
                             </button>
                           )}
-                          {(sentence.chunks?.length ||
+                          {(sentence.core?.slots?.length ||
+                            sentence.chunks?.length ||
                             sentence.collocations?.length ||
                             sentence.beginnerTip ||
                             sentence.grammarNote) && (
@@ -901,41 +926,94 @@ export function ContextStudioPage() {
                               className="inline-flex items-center gap-1 text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
                             >
                               <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} />
-                              {grammarOpen ? '收起拆句' : '积木拆句'}
+                              {grammarOpen ? '收起拆句' : '主谓宾拆句'}
                             </button>
                           )}
                         </div>
 
                         {grammarOpen &&
-                          (sentence.chunks?.length ||
+                          (sentence.core?.slots?.length ||
+                            sentence.chunks?.length ||
                             sentence.collocations?.length ||
                             sentence.beginnerTip ||
                             sentence.grammarNote) && (
                             <div className="mt-2.5 animate-fade-up space-y-3 rounded-xl border border-black/[0.06] bg-white p-3.5 text-xs dark:border-white/[0.08] dark:bg-[#1C1C1E]">
-                              {sentence.chunks && sentence.chunks.length > 0 ? (
+                              {(sentence.core?.slots?.length ||
+                                (sentence.chunks && sentence.chunks.length > 0)) ? (
                                 <>
-                                  {/* Building-block chunk-by-chunk breakdown */}
-                                  <div className="space-y-1.5">
-                                    <div className="text-[11px] font-semibold text-[#86868B]">
-                                      像搭积木一样顺读
-                                    </div>
+                                  {/* Sentence SVO / SVC Backbone Skeleton */}
+                                  {sentence.core && sentence.core.slots.length > 0 && (
                                     <div className="space-y-1.5">
-                                      {sentence.chunks.map((ch, cIdx) => (
-                                        <div
-                                          key={cIdx}
-                                          className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-lg bg-[#F5F5F7]/80 px-2.5 py-1.5 dark:bg-[#2C2C2E]/70"
-                                        >
-                                          <span className="font-serif text-[13px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
-                                            {ch.en}
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="text-[11px] font-semibold text-[#86868B]">
+                                          句子主干
+                                        </span>
+                                        {sentence.core.pattern && (
+                                          <span className="rounded-full bg-black/[0.04] px-2 py-0.5 text-[10.5px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#AEAEB2]">
+                                            {sentence.core.pattern}
                                           </span>
-                                          <span className="text-[11px] text-[#86868B]">→</span>
-                                          <span className="text-xs text-[#6E6E73] dark:text-[#D1D1D6]">
-                                            {ch.zh}
-                                          </span>
-                                        </div>
-                                      ))}
+                                        )}
+                                      </div>
+                                      <div className="flex flex-wrap items-stretch gap-2">
+                                        {sentence.core.slots.map((slot, sIdx) => (
+                                          <div
+                                            key={sIdx}
+                                            className="flex flex-wrap items-baseline gap-1.5 rounded-lg border border-black/[0.05] bg-[#F5F5F7]/75 px-2.5 py-1.5 dark:border-white/[0.08] dark:bg-[#2C2C2E]/70"
+                                          >
+                                            <span
+                                              className={`shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-semibold ${getSyntaxRoleBadgeClass(
+                                                slot.label
+                                              )}`}
+                                            >
+                                              {slot.label}
+                                            </span>
+                                            <span className="font-serif text-[13px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                                              {slot.en}
+                                            </span>
+                                            {slot.zh && (
+                                              <span className="text-[11.5px] text-[#86868B] dark:text-[#AEAEB2]">
+                                                （{slot.zh}）
+                                              </span>
+                                            )}
+                                          </div>
+                                        ))}
+                                      </div>
                                     </div>
-                                  </div>
+                                  )}
+
+                                  {/* Building-block chunk-by-chunk breakdown with syntactic roles */}
+                                  {sentence.chunks && sentence.chunks.length > 0 && (
+                                    <div className="space-y-1.5">
+                                      <div className="text-[11px] font-semibold text-[#86868B]">
+                                        像搭积木一样顺读
+                                      </div>
+                                      <div className="space-y-1.5">
+                                        {sentence.chunks.map((ch, cIdx) => (
+                                          <div
+                                            key={cIdx}
+                                            className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-lg bg-[#F5F5F7]/80 px-2.5 py-1.5 dark:bg-[#2C2C2E]/70"
+                                          >
+                                            {ch.role && (
+                                              <span
+                                                className={`shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-semibold ${getSyntaxRoleBadgeClass(
+                                                  ch.role
+                                                )}`}
+                                              >
+                                                {ch.role}
+                                              </span>
+                                            )}
+                                            <span className="font-serif text-[13px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+                                              {ch.en}
+                                            </span>
+                                            <span className="text-[11px] text-[#86868B]">→</span>
+                                            <span className="text-xs text-[#6E6E73] dark:text-[#D1D1D6]">
+                                              {ch.zh}
+                                            </span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
 
                                   {/* Reusable collocations */}
                                   {sentence.collocations && sentence.collocations.length > 0 && (

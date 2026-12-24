@@ -35,6 +35,25 @@ export function createDemoPracticeSession(): PracticeSession {
           en: 'Detective Lin did not anticipate finding a coded English diary inside the abandoned bookstore.',
           zh: '林侦探没有预料到会在这家废弃书店里发现一本加密的英文日记。',
           targetWordsUsed: ['anticipate'],
+          core: {
+            pattern: '主 + 谓 + 宾',
+            slots: [
+              { label: '主语', en: 'Detective Lin', zh: '林侦探' },
+              { label: '谓语', en: 'did not anticipate', zh: '没有预料到' },
+              { label: '宾语', en: 'finding a coded English diary', zh: '发现一本加密英文日记' },
+            ],
+          },
+          chunks: [
+            { role: '主语', en: 'Detective Lin', zh: '林侦探' },
+            { role: '谓语', en: 'did not anticipate', zh: '没有预料到' },
+            { role: '宾语', en: 'finding a coded English diary', zh: '发现一本加密英文日记' },
+            { role: '状语·表地点', en: 'inside the abandoned bookstore.', zh: '在废弃书店里面。' },
+          ],
+          collocations: [
+            { en: 'anticipate doing sth', zh: '预料到会做某事' },
+          ],
+          beginnerTip:
+            'anticipate 后面要接动词 -ing 形式作宾语，所以这里用 finding，不能写成 to find。',
           grammarNote:
             'anticipate + doing（动名词）表示「预料做某事」，注意后接 finding 而非不定式 to find。',
         },
@@ -43,6 +62,26 @@ export function createDemoPracticeSession(): PracticeSession {
           en: 'At first, the missing pages seemed like an impossible obstacle to solving the case.',
           zh: '起初，缺失的书页看起来像是破案途中一道无法逾越的障碍。',
           targetWordsUsed: ['obstacle'],
+          core: {
+            pattern: '主 + 系 + 表',
+            slots: [
+              { label: '主语', en: 'the missing pages', zh: '缺失的书页' },
+              { label: '系动词', en: 'seemed like', zh: '看起来像' },
+              { label: '表语', en: 'an impossible obstacle', zh: '一道无法逾越的障碍' },
+            ],
+          },
+          chunks: [
+            { role: '状语·表时间', en: 'At first,', zh: '起初，' },
+            { role: '主语', en: 'the missing pages', zh: '缺失的书页' },
+            { role: '系动词', en: 'seemed like', zh: '看起来像是' },
+            { role: '表语', en: 'an impossible obstacle', zh: '一道无法逾越的障碍' },
+            { role: '定语·修饰obstacle', en: 'to solving the case.', zh: '通往破案的（障碍）。' },
+          ],
+          collocations: [
+            { en: 'an obstacle to doing sth', zh: '做某事的障碍' },
+          ],
+          beginnerTip:
+            'an obstacle to doing sth 里的 to 是介词“对于……”，所以后面要接 solving，而不是动词原形 solve。',
           grammarNote:
             'an obstacle to doing sth 是固定搭配，这里的 to 是介词，因此后面接动名词 solving。',
         },
@@ -51,6 +90,27 @@ export function createDemoPracticeSession(): PracticeSession {
           en: 'However, Lin noticed a consistent pattern of underlined dates that pointed to a crucial meeting at midnight.',
           zh: '然而，林侦探注意到带有下划线的日期存在一种始终如一的规律，指向午夜一场至关重要的会面。',
           targetWordsUsed: ['consistent', 'crucial'],
+          core: {
+            pattern: '主 + 谓 + 宾',
+            slots: [
+              { label: '主语', en: 'Lin', zh: '林侦探' },
+              { label: '谓语', en: 'noticed', zh: '注意到了' },
+              { label: '宾语', en: 'a consistent pattern', zh: '一种一致的规律' },
+            ],
+          },
+          chunks: [
+            { role: '连接词', en: 'However,', zh: '然而，' },
+            { role: '主语', en: 'Lin', zh: '林侦探' },
+            { role: '谓语', en: 'noticed', zh: '注意到了' },
+            { role: '宾语', en: 'a consistent pattern of underlined dates', zh: '划线日期里一种一贯的规律' },
+            { role: '定语从句·修饰pattern', en: 'that pointed to a crucial meeting at midnight.', zh: '（它）指向午夜一场至关重要的会面。' },
+          ],
+          collocations: [
+            { en: 'a consistent pattern', zh: '一贯的规律' },
+            { en: 'point to', zh: '指向；暗示' },
+          ],
+          beginnerTip:
+            'that 后面的整串都是补充说明 pattern（规律）的，先抓住主干 Lin noticed a consistent pattern 就一眼通透。',
           grammarNote:
             'that pointed to... 是定语从句，修饰先行词 pattern；point to 表示「指向、暗示」。',
         },
@@ -59,6 +119,26 @@ export function createDemoPracticeSession(): PracticeSession {
           en: 'By reading each mysterious phrase in its full context, she decoded the address in an efficient ten-minute burst.',
           zh: '通过结合完整上下文解读每句神秘短语，她在高效的十分钟冲刺里破译出了地址。',
           targetWordsUsed: ['context', 'efficient'],
+          core: {
+            pattern: '主 + 谓 + 宾',
+            slots: [
+              { label: '主语', en: 'she', zh: '她' },
+              { label: '谓语', en: 'decoded', zh: '破译出了' },
+              { label: '宾语', en: 'the address', zh: '那个地址' },
+            ],
+          },
+          chunks: [
+            { role: '状语·表方式', en: 'By reading each mysterious phrase in its full context,', zh: '通过在完整语境里读懂每句神秘短语，' },
+            { role: '主语', en: 'she', zh: '她' },
+            { role: '谓语', en: 'decoded', zh: '破译出了' },
+            { role: '宾语', en: 'the address', zh: '那个地址' },
+            { role: '状语·表方式', en: 'in an efficient ten-minute burst.', zh: '在一次高效的十分钟冲刺里。' },
+          ],
+          collocations: [
+            { en: 'in its full context', zh: '在完整语境中' },
+          ],
+          beginnerTip:
+            '句首的 By + doing 表示“通过做某事”，用来交代方式；真正的主句从 she decoded the address 开始。',
           grammarNote:
             'By + doing 作方式状语，表示「通过某种手段」；in context 为高频搭配「在语境中」。',
         },
@@ -67,6 +147,26 @@ export function createDemoPracticeSession(): PracticeSession {
           en: 'When the lights suddenly went out in Room 404, Lin had to adapt quickly to the darkness.',
           zh: '当 404 房间的灯光突然熄灭时，林侦探必须迅速适应黑暗。',
           targetWordsUsed: ['adapt'],
+          core: {
+            pattern: '主 + 谓 + 状语',
+            slots: [
+              { label: '主语', en: 'Lin', zh: '林侦探' },
+              { label: '谓语', en: 'had to adapt', zh: '不得不适应' },
+              { label: '宾语（介词to后）', en: 'to the darkness', zh: '适应黑暗' },
+            ],
+          },
+          chunks: [
+            { role: '状语从句·表时间', en: 'When the lights suddenly went out in Room 404,', zh: '当 404 房间的灯光突然熄灭时，' },
+            { role: '主语', en: 'Lin', zh: '林侦探' },
+            { role: '谓语', en: 'had to adapt quickly', zh: '必须迅速适应' },
+            { role: '宾语·配adapt to', en: 'to the darkness.', zh: '适应这片黑暗。' },
+          ],
+          collocations: [
+            { en: 'adapt to sth', zh: '适应某事物' },
+            { en: 'go out', zh: '（灯光）熄灭' },
+          ],
+          beginnerTip:
+            'adapt to 表示“适应……”（常和 adopt 收养/采纳混淆，可以记 adapt 里的 a 像“调整适应”）。',
           grammarNote:
             'adapt to 表示「适应……」（注意区分 adopt 收养/采纳）；when 引导时间状语从句。',
         },
@@ -75,6 +175,29 @@ export function createDemoPracticeSession(): PracticeSession {
           en: 'A quiet click echoed behind the bookshelf, and Lin smiled—she was finally ready to resolve the five-year mystery.',
           zh: '书架后传来一声轻响，林侦探微笑了——她终于准备好彻底解开这桩尘封五年的谜案。',
           targetWordsUsed: ['resolve'],
+          core: {
+            pattern: '主 + 谓 / 主 + 系 + 表',
+            slots: [
+              { label: '主语', en: 'she', zh: '她' },
+              { label: '系动词', en: 'was', zh: '是/处于' },
+              { label: '表语', en: 'ready to resolve the mystery', zh: '准备好解开谜案' },
+            ],
+          },
+          chunks: [
+            { role: '主语', en: 'A quiet click', zh: '一声轻响' },
+            { role: '谓语', en: 'echoed', zh: '回荡起来' },
+            { role: '状语·表地点', en: 'behind the bookshelf,', zh: '在书架后面，' },
+            { role: '并列分句', en: 'and Lin smiled—', zh: '林侦探微笑了——' },
+            { role: '主语', en: 'she', zh: '她' },
+            { role: '系动词', en: 'was finally', zh: '终于处于' },
+            { role: '表语', en: 'ready to resolve the five-year mystery.', zh: '准备好解开这桩五年谜案的状态。' },
+          ],
+          collocations: [
+            { en: 'be ready to do', zh: '准备好做某事' },
+            { en: 'resolve a mystery', zh: '解开谜团' },
+          ],
+          beginnerTip:
+            '破折号后面补充解释她为什么微笑：be ready to + 动词原形（resolve），表示“准备好去解决/解开”。',
           grammarNote:
             '破折号用于引出进一步解释；be ready to resolve 表示「准备好解决/解开」。',
         },

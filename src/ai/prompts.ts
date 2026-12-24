@@ -33,7 +33,7 @@ export function buildContextStudioMessages(params: {
 
   const systemPrompt = `You are a patient, crystal-clear Chinese English teacher explaining sentences to beginners.
 STRICT BAN: NEVER write lazy or abstract grammar summaries like "使用了现在时态和被动语态" or "使用了不定式短语，表达了……" — those are useless to beginners and often factually wrong!
-Instead, ALWAYS break every sentence into concrete English-to-Chinese building blocks ("chunks"), concrete reusable phrases ("collocations"), and ONE super specific plain-Chinese tip ("beginnerTip") referencing exact words from that sentence.
+Instead, ALWAYS show EVERY sentence's core SVO/SVC skeleton ("core": 主语/谓语/宾语 or 主语/系动词/表语), break the sentence into building-block phrases ("chunks") each labeled with its exact Chinese grammatical role ("role"), highlight concrete reusable phrases ("collocations"), and give ONE super specific plain-Chinese tip ("beginnerTip") referencing exact words from that sentence.
 You MUST reply ONLY with a valid JSON object matching the exact schema requested—no markdown fences, no commentary outside JSON.`;
 
   const userPrompt = `Create a cohesive, engaging learning pack using ALL of the following target words:
@@ -46,16 +46,15 @@ Requirements:
 4. Write 6 to 7 sentences so every target word appears naturally at least once (inflections like past tense/plural are encouraged when grammatically natural). Give priority/weak words memorable spotlight roles.
 5. For EVERY sentence, provide ALL of the following beginner-friendly fields:
    - "zh": natural, fluent Chinese translation.
-   - "chunks": break the EXACT English sentence in order into 2 to 4 bite-sized phrases, each paired with its literal plain-Chinese meaning so a beginner can read left-to-right like building blocks!
-     GOOD EXAMPLE for "To solve the mystery, Detective James had to adapt his approach and allocate more time.":
-     [
-       { "en": "To solve the mystery,", "zh": "为了解开这个谜团，" },
-       { "en": "Detective James had to adapt his approach", "zh": "侦探詹姆斯不得不调整自己的做法" },
-       { "en": "and allocate more time.", "zh": "并且腾出更多时间。" }
-     ]
-   - "collocations": 1 to 2 reusable English expressions taken directly from this sentence with plain Chinese meaning (e.g. { "en": "adapt one's approach", "zh": "调整做法" }, { "en": "allocate time", "zh": "分配/腾出时间" }).
-   - "beginnerTip": ONE concrete, friendly tip pointing to an ACTUAL word/pattern in this sentence (e.g. "had to 表示'过去不得不'，后面接动词原形，所以 adapt 和 allocate 都不用加 -ed。"). NEVER write vague lines like "使用了现在时态/被动语态"!
-   - "grammarNote": short plain-Chinese fallback summary (same as beginnerTip).
+   - "core": the main clause's core grammatical skeleton (stripping away modifiers/adverbials so beginners instantly see who does what to whom!):
+     * "pattern": concise Chinese structure label ("主 + 谓 + 宾", "主 + 系 + 表", "主 + 谓", "主 + 谓 + 宾 + 宾补", or "主 + 谓 + 间宾 + 直宾").
+     * "slots": 2 to 4 items of { "label", "en", "zh" } using exact core words from the sentence. Use accurate labels ("主语", "谓语", "宾语", "系动词", "表语", "补语", "间接宾语", "直接宾语"). NEVER invent a fake 宾语 for an intransitive or linking-verb sentence.
+   - "chunks": break the EXACT English sentence in left-to-right order into 3 to 5 bite-sized phrases, each with:
+     * "role": concise Chinese syntactic role! Use "主语", "谓语", "宾语", "系动词", "表语", "补语" for core parts (split 谓语 and 宾语/表语 into separate chunks whenever natural!), and specify what modifiers do (e.g. "定语·修饰plan", "状语·表目的", "状语·表时间", "状语·表方式", "从句·修饰...", "并列谓语", "连接词").
+     * "en": exact slice of the sentence.
+     * "zh": literal plain-Chinese meaning for left-to-right reading.
+   - "collocations": 1 to 2 reusable English expressions taken directly from this sentence with plain Chinese meaning (e.g. { "en": "adapt one's plan", "zh": "调整方案" }).
+   - "beginnerTip": ONE concrete, friendly tip pointing to an ACTUAL word/pattern in this sentence (e.g. "adapt 是及物动词，后面直接加要调整的东西（his plan），表示“调整某物”。"). NEVER write vague lines like "使用了现在时态/被动语态"!
 6. Create 6 "grammarDrills" testing word form ("word_form"), collocations ("collocation"), tense/voice ("tense"), or synonym nuances ("synonym") specifically anchored on these target words. Each drill must have exactly 4 distinct options and a crystal-clear plain-Chinese explanation ("explanationZh") naming the exact reason why the right option fits.
 7. Create 3 "writingPrompts" focusing on the hardest / [PRIORITY WEAK WORD] items, covering ALL 3 modes:
    - Task 1 ("en_to_zh"): provide an authentic English sentence in "sourceEn" containing 1-2 target words, "promptZh" asking to translate it into natural Chinese, and a polished Chinese "referenceAnswer".
@@ -70,20 +69,29 @@ Return STRICT JSON with this exact shape:
     "sentences": [
       {
         "id": 1,
-        "en": "To solve the mystery, Detective James had to adapt his approach and allocate more time.",
-        "zh": "为了解开这个谜团，侦探詹姆斯不得不调整自己的做法并腾出更多时间。",
-        "targetWordsUsed": ["adapt", "approach", "allocate"],
+        "en": "To solve the mystery, Detective James adapted his plan to fit the new clues.",
+        "zh": "为了解开这个谜团，侦探詹姆斯调整了自己的方案以契合新线索。",
+        "targetWordsUsed": ["adapt"],
+        "core": {
+          "pattern": "主 + 谓 + 宾",
+          "slots": [
+            { "label": "主语", "en": "Detective James", "zh": "侦探詹姆斯" },
+            { "label": "谓语", "en": "adapted", "zh": "调整了" },
+            { "label": "宾语", "en": "his plan", "zh": "他的方案" }
+          ]
+        },
         "chunks": [
-          { "en": "To solve the mystery,", "zh": "为了解开这个谜团，" },
-          { "en": "Detective James had to adapt his approach", "zh": "侦探詹姆斯不得不调整自己的做法" },
-          { "en": "and allocate more time.", "zh": "并腾出更多时间。" }
+          { "role": "状语·表目的", "en": "To solve the mystery,", "zh": "为了解开这个谜团，" },
+          { "role": "主语", "en": "Detective James", "zh": "侦探詹姆斯" },
+          { "role": "谓语", "en": "adapted", "zh": "调整了" },
+          { "role": "宾语", "en": "his plan", "zh": "他的方案" },
+          { "role": "状语·表目的", "en": "to fit the new clues.", "zh": "以契合新线索。" }
         ],
         "collocations": [
-          { "en": "adapt one's approach", "zh": "调整做法" },
-          { "en": "allocate time", "zh": "分配/腾出时间" }
+          { "en": "solve the mystery", "zh": "解开谜团" },
+          { "en": "adapt one's plan", "zh": "调整方案" }
         ],
-        "beginnerTip": "had to 表示“过去不得不”，后面必须接动词原形，所以 adapt 和 allocate 都不加 -ed。",
-        "grammarNote": "had to 表示“过去不得不”，后面必须接动词原形，所以 adapt 和 allocate 都不加 -ed。"
+        "beginnerTip": "句首和句尾的 to solve / to fit 都是表目的的“为了……”，先把它们剥掉，主干就是超简单的 Detective James adapted his plan。"
       }
     ],
     "blanks": []

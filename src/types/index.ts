@@ -123,6 +123,21 @@ export type StoryGenre =
 export interface StorySentenceChunk {
   en: string;
   zh: string;
+  /** Concise Chinese syntactic role, e.g. "主语", "谓语", "宾语", "系动词", "表语", "定语·修饰plan", "状语·表目的" */
+  role?: string;
+}
+
+export interface SentenceCoreSlot {
+  /** Core slot label, e.g. "主语", "谓语", "宾语", "系动词", "表语", "间接宾语", "直接宾语", "补语" */
+  label: string;
+  en: string;
+  zh?: string;
+}
+
+export interface SentenceCoreStructure {
+  /** Pattern summary, e.g. "主 + 谓 + 宾", "主 + 系 + 表", "主 + 谓" */
+  pattern?: string;
+  slots: SentenceCoreSlot[];
 }
 
 export interface StorySentence {
@@ -131,7 +146,9 @@ export interface StorySentence {
   zh: string;
   targetWordsUsed: string[];
   grammarNote: string;
-  /** Beginner-friendly chunk-by-chunk reading breakdown */
+  /** One-glance SVO / SVC sentence skeleton */
+  core?: SentenceCoreStructure;
+  /** Beginner-friendly chunk-by-chunk reading breakdown with optional syntactic role labels */
   chunks?: StorySentenceChunk[];
   /** Reusable collocations highlighted from this sentence */
   collocations?: StorySentenceChunk[];

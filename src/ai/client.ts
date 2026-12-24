@@ -257,7 +257,7 @@ export async function generateContextSession(params: {
 
   const raw = await callLlmForJson<RawContextStudioResult>(config, messages, {
     temperature: config.temperature ?? 0.75,
-    maxTokens: 3800,
+    maxTokens: 4096,
   });
 
   if (!raw.storyData || !Array.isArray(raw.storyData.sentences) || raw.storyData.sentences.length === 0) {
@@ -276,24 +276,52 @@ export async function generateContextSession(params: {
       titleZh: raw.storyData.titleZh || '今日语境短文',
       genre,
       cefrLevel,
-      sentences: raw.storyData.sentences.map((s, idx) => ({
-        id: s.id ?? idx + 1,
-        en: s.en ?? '',
-        zh: s.zh ?? '',
-        targetWordsUsed: Array.isArray(s.targetWordsUsed) ? s.targetWordsUsed : [],
-        grammarNote: s.grammarNote ?? s.beginnerTip ?? '',
-        chunks: Array.isArray(s.chunks)
-          ? s.chunks
-              .filter((c) => c && typeof c.en === 'string' && typeof c.zh === 'string')
-              .map((c) => ({ en: c.en.trim(), zh: c.zh.trim() }))
-          : undefined,
-        collocations: Array.isArray(s.collocations)
-          ? s.collocations
-              .filter((c) => c && typeof c.en === 'string' && typeof c.zh === 'string')
-              .map((c) => ({ en: c.en.trim(), zh: c.zh.trim() }))
-          : undefined,
-        beginnerTip: typeof s.beginnerTip === 'string' ? s.beginnerTip.trim() : undefined,
-      })),
+      sentences: raw.storyData.sentences.map((s, idx) => {
+        const parsedSlots = Array.isArray(s.core?.slots)
+          ? s.core.slots
+              .filter((slot) => slot && typeof slot.label === 'string' && typeof slot.en === 'string')
+              .map((slot) => ({
+                label: slot.label.trim(),
+                en: slot.en.trim(),
+                zh: typeof slot.zh === 'string' && slot.zh.trim() ? slot.zh.trim() : undefined,
+              }))
+              .filter((slot) => slot.label && slot.en)
+          : [];
+        const core =
+          parsedSlots.length > 0
+            ? {
+                pattern:
+                  typeof s.core?.pattern === 'string' && s.core.pattern.trim()
+                    ? s.core.pattern.trim()
+                    : undefined,
+                slots: parsedSlots,
+              }
+            : undefined;
+
+        return {
+          id: s.id ?? idx + 1,
+          en: s.en ?? '',
+          zh: s.zh ?? '',
+          targetWordsUsed: Array.isArray(s.targetWordsUsed) ? s.targetWordsUsed : [],
+          grammarNote: s.grammarNote ?? s.beginnerTip ?? '',
+          core,
+          chunks: Array.isArray(s.chunks)
+            ? s.chunks
+                .filter((c) => c && typeof c.en === 'string' && typeof c.zh === 'string')
+                .map((c) => ({
+                  en: c.en.trim(),
+                  zh: c.zh.trim(),
+                  role: typeof c.role === 'string' && c.role.trim() ? c.role.trim() : undefined,
+                }))
+            : undefined,
+          collocations: Array.isArray(s.collocations)
+            ? s.collocations
+                .filter((c) => c && typeof c.en === 'string' && typeof c.zh === 'string')
+                .map((c) => ({ en: c.en.trim(), zh: c.zh.trim() }))
+            : undefined,
+          beginnerTip: typeof s.beginnerTip === 'string' ? s.beginnerTip.trim() : undefined,
+        };
+      }),
       blanks: Array.isArray(raw.storyData.blanks)
         ? raw.storyData.blanks.map((b, idx) => ({
             id: b.id ?? idx + 1,
