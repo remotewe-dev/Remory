@@ -731,51 +731,6 @@ export function StudyPage() {
     setCurrentIndex((idx) => idx + 1);
   }, [clearAutoAdvanceTimer, clearShakeTimer]);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!currentItem || currentItem.kind !== 'card') return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-
-      if (e.code === 'Space') {
-        e.preventDefault();
-        if (!revealed) {
-          unlockAudioPlayback();
-          setRevealed(true);
-          if (settings.autoPlayPronunciation) {
-            handlePlayWord();
-          }
-        } else if (pendingRating !== null) {
-          void handleRateCard(pendingRating);
-        }
-      } else if (e.key === 'Enter' && revealed && pendingRating !== null) {
-        e.preventDefault();
-        void handleRateCard(pendingRating);
-      } else if (e.key.toLowerCase() === 'r') {
-        e.preventDefault();
-        handlePlayWord();
-      } else if (['1', '2', '3', '4'].includes(e.key)) {
-        e.preventDefault();
-        const r = Number(e.key) as FsrsRating;
-        if (!revealed) {
-          handleFrontRatingClick(r);
-        } else {
-          void handleRateCard(r);
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [
-    currentItem,
-    revealed,
-    pendingRating,
-    settings.autoPlayPronunciation,
-    handlePlayWord,
-    handleRateCard,
-    handleFrontRatingClick,
-  ]);
-
   const applyQuizWeakness = useCallback((wordKey: string, delta: number = 1.0) => {
     void recordWeaknessFromDrills([wordKey], delta).then((updatedList) => {
       if (updatedList.length === 0) return;
@@ -789,46 +744,124 @@ export function StudyPage() {
     });
   }, []);
 
-  const handleSelectChoice = (opt: QuizChoiceOption) => {
-    if (selectedChoice !== null || !currentItem) return;
-    unlockAudioPlayback();
-    setSelectedChoice(opt.wordKey);
-    if (opt.isCorrect) {
-      const passRes = advanceQueueAfterQuizPass(queueRef.current, currentIndex);
-      if (passRes.wordMasteredThisSession && currentIndex + 1 >= passRes.queue.length) {
-        completingFinalCardRef.current = true;
-        clearStudySessionCheckpoint();
-        scheduleAutoSync(1200);
+  const handleSelectChoice = useCallback(
+    (opt: QuizChoiceOption) => {
+      if (selectedChoice !== null || !currentItem) return;
+      unlockAudioPlayback();
+      setSelectedChoice(opt.wordKey);
+      if (opt.isCorrect) {
+        const passRes = advanceQueueAfterQuizPass(queueRef.current, currentIndex);
+        if (passRes.wordMasteredThisSession && currentIndex + 1 >= passRes.queue.length) {
+          completingFinalCardRef.current = true;
+          clearStudySessionCheckpoint();
+          scheduleAutoSync(1200);
+        }
+        setQueue(passRes.queue);
+        if (passRes.wordMasteredThisSession) {
+          setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
+          void recordReinforcementPass(currentItem.word.wordKey).then((updated) => {
+            if (updated) {
+              setProgressMap((prev) => {
+                const next = new Map(prev);
+                next.set(updated.wordKey, updated);
+                return next;
+              });
+            }
+          });
+        }
+        clearAutoAdvanceTimer();
+        autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 950);
+      } else {
+        setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
+        applyQuizWeakness(currentItem.word.wordKey, 1.0);
       }
-      setQueue(passRes.queue);
-      if (passRes.wordMasteredThisSession) {
-        setSessionStats((prev) => ({ ...prev, reinforced: prev.reinforced + 1 }));
-        void recordReinforcementPass(currentItem.word.wordKey).then((updated) => {
-          if (updated) {
-            setProgressMap((prev) => {
-              const next = new Map(prev);
-              next.set(updated.wordKey, updated);
-              return next;
-            });
-          }
-        });
-      }
-      clearAutoAdvanceTimer();
-      autoAdvanceTimerRef.current = globalThis.setTimeout(() => advanceCleanly(), 950);
-    } else {
-      setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
-      applyQuizWeakness(currentItem.word.wordKey, 1.0);
-    }
-  };
+    },
+    [selectedChoice, currentItem, currentIndex, clearAutoAdvanceTimer, advanceCleanly, applyQuizWeakness]
+  );
 
-  const handleChoiceUnknown = () => {
+  const handleChoiceUnknown = useCallback(() => {
     if (selectedChoice !== null || !currentItem) return;
     unlockAudioPlayback();
     setSelectedChoice('__unknown__');
     setQueue((prev) => reinsertFailedQuiz(prev, currentIndex));
     applyQuizWeakness(currentItem.word.wordKey, 1.0);
     handlePlayWord();
-  };
+  }, [selectedChoice, currentItem, currentIndex, applyQuizWeakness, handlePlayWord]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!currentItem) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      if (currentItem.kind === 'card') {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (!revealed) {
+            unlockAudioPlayback();
+            setRevealed(true);
+            if (settings.autoPlayPronunciation) {
+              handlePlayWord();
+            }
+          } else if (pendingRating !== null) {
+            void handleRateCard(pendingRating);
+          }
+        } else if (e.key === 'Enter' && revealed && pendingRating !== null) {
+          e.preventDefault();
+          void handleRateCard(pendingRating);
+        } else if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          handlePlayWord();
+        } else if (['1', '2', '3', '4'].includes(e.key)) {
+          e.preventDefault();
+          const r = Number(e.key) as FsrsRating;
+          if (!revealed) {
+            handleFrontRatingClick(r);
+          } else {
+            void handleRateCard(r);
+          }
+        }
+        return;
+      }
+
+      if (currentItem.kind === 'quiz_choice') {
+        if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          handlePlayWord();
+        } else if (selectedChoice === null && ['1', '2', '3', '4'].includes(e.key)) {
+          const opt = choiceOptions[Number(e.key) - 1];
+          if (opt) {
+            e.preventDefault();
+            handleSelectChoice(opt);
+          }
+        } else if (selectedChoice === null && e.key === '5') {
+          e.preventDefault();
+          handleChoiceUnknown();
+        } else if (e.code === 'Space' || e.key === 'Enter') {
+          e.preventDefault();
+          if (selectedChoice !== null) {
+            advanceCleanly();
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    currentItem,
+    revealed,
+    pendingRating,
+    selectedChoice,
+    choiceOptions,
+    settings.autoPlayPronunciation,
+    handlePlayWord,
+    handleRateCard,
+    handleFrontRatingClick,
+    handleSelectChoice,
+    handleChoiceUnknown,
+    advanceCleanly,
+  ]);
 
   const handleCheckSpelling = (e: FormEvent) => {
     e.preventDefault();
@@ -1468,7 +1501,7 @@ export function StudyPage() {
             </div>
 
             <div className="mt-6 space-y-2">
-              {choiceOptions.map((opt) => {
+              {choiceOptions.map((opt, optIdx) => {
                 const isSelected = selectedChoice === opt.wordKey;
                 const answered = selectedChoice !== null;
                 const showDetail = answered && (opt.isCorrect || isSelected);
@@ -1493,19 +1526,34 @@ export function StudyPage() {
                     onClick={() => handleSelectChoice(opt)}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left text-sm font-medium transition ${cls}`}
                   >
-                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-1.5">
-                      {showDetail && opt.posLabel && (
-                        <span
-                          className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
-                            opt.isCorrect
+                    <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <span
+                        className={`hidden h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-semibold sm:inline-flex ${
+                          answered
+                            ? opt.isCorrect
                               ? 'bg-emerald-600/15 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200'
-                              : 'bg-rose-600/15 text-rose-800 dark:bg-rose-400/20 dark:text-rose-200'
-                          }`}
-                        >
-                          {opt.posLabel}
-                        </span>
-                      )}
-                      <span className="min-w-0 break-words">{opt.label}</span>
+                              : isSelected
+                                ? 'bg-rose-600/15 text-rose-800 dark:bg-rose-400/20 dark:text-rose-200'
+                                : 'bg-black/[0.04] text-neutral-400 dark:bg-white/[0.06] dark:text-neutral-500'
+                            : 'bg-black/[0.04] text-[#86868B] dark:bg-white/[0.08] dark:text-[#98989D]'
+                        }`}
+                      >
+                        {optIdx + 1}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-1.5">
+                        {showDetail && opt.posLabel && (
+                          <span
+                            className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
+                              opt.isCorrect
+                                ? 'bg-emerald-600/15 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200'
+                                : 'bg-rose-600/15 text-rose-800 dark:bg-rose-400/20 dark:text-rose-200'
+                            }`}
+                          >
+                            {opt.posLabel}
+                          </span>
+                        )}
+                        <span className="min-w-0 break-words">{opt.label}</span>
+                      </span>
                     </span>
                     {showDetail && opt.wordText && (
                       <span
@@ -1526,9 +1574,12 @@ export function StudyPage() {
                 <button
                   type="button"
                   onClick={handleChoiceUnknown}
-                  className="w-full rounded-xl border border-dashed border-black/[0.12] bg-black/[0.02] p-3 text-center text-xs font-medium text-[#86868B] transition hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/[0.05] hover:text-[#D70015] dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-[#98989D] dark:hover:border-[#FF453A]/40 dark:hover:text-[#FF6961]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-black/[0.12] bg-black/[0.02] p-3 text-center text-xs font-medium text-[#86868B] transition hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/[0.05] hover:text-[#D70015] dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-[#98989D] dark:hover:border-[#FF453A]/40 dark:hover:text-[#FF6961]"
                 >
-                  不认识 · 查看正确释义
+                  <span className="hidden h-5 w-5 shrink-0 items-center justify-center rounded-md bg-black/[0.05] font-mono text-[11px] font-semibold text-[#86868B] dark:bg-white/[0.08] dark:text-[#98989D] sm:inline-flex">
+                    5
+                  </span>
+                  <span>不认识 · 查看正确释义</span>
                 </button>
               )}
             </div>
@@ -1629,6 +1680,13 @@ export function StudyPage() {
                 </div>
               </div>
             )}
+
+            <div className="mt-4 hidden justify-center sm:flex">
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#86868B]">
+                <Keyboard className="h-3 w-3" />
+                1–4 选释义 · 5 不认识 · 空格/回车下一词 · R 重听
+              </span>
+            </div>
           </div>
         );
       })()}
