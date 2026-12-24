@@ -226,7 +226,7 @@ export function SpeakingPage() {
     stopAllAudio();
 
     if (!isAiConfigured(settings.ai)) {
-      showToast('尚未配置模型，可先在设置切换「内置免费 AI」或点「体验 Demo 对话」', 'error');
+      showToast('尚未配置模型，可先在设置切换「内置免费 AI」或点「离线示例」', 'error');
       return;
     }
 

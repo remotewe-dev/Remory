@@ -195,12 +195,12 @@ export function ContextStudioPage() {
     setSessions((prev) => [demo, ...prev.filter((s) => s.id !== demo.id)].slice(0, 12));
     setActiveSession(demo);
     setTab('story');
-    showToast('已加载内置 Demo 语境短文与语法练习，无需 API Key 即可体验！', 'success');
+    showToast('已加载离线示例语境短文与语法练习，无需 API Key 即可体验！', 'success');
   };
 
   const handleGenerateSession = async () => {
     if (!isAiConfigured(settings.ai)) {
-      showToast('请先在「设置」中启用内置免费 AI 或配置 API Key，也可先点击「内置示例」', 'error');
+      showToast('请先在「设置」中启用内置免费 AI 或配置 API Key，也可先点击右上角「离线示例」', 'error');
       return;
     }
     if (activeBatchWords.length === 0) {
@@ -1357,7 +1357,9 @@ export function ContextStudioPage() {
           <Feather className="mx-auto h-8 w-8 text-neutral-300 dark:text-neutral-700" strokeWidth={1.5} />
           <h3 className="mt-3 text-sm font-semibold">尚未生成今日语境短文</h3>
           <p className="mt-1 text-xs text-neutral-400">
-            在上方挑选一种短文风格后点击生成，或点右上角「内置示例」直接体验。
+            {isAiConfigured(settings.ai)
+              ? '在上方选好题材风格与难度，点击「生成短文与语法练习」即可开始精读。'
+              : '在上方挑选一种短文风格后点击生成，或点右上角「离线示例」先体验。'}
           </p>
         </div>
       )}
