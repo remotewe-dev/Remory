@@ -698,6 +698,10 @@ export function StudyPage() {
       // you didn't confuse similar words before locking in a long FSRS interval.
       setPendingRating(rating);
       setRevealed(true);
+      // Replay word pronunciation as meaning reveals to reinforce sound-spelling-meaning binding
+      if (settings.autoPlayPronunciation) {
+        handlePlayWord();
+      }
 
       // Auto-enrich missing (or English-only) mnemonic & example quietly when learner clicks 不认识 or 模糊
       const needsChineseMnemonic =
@@ -710,7 +714,7 @@ export function StudyPage() {
         void enrichWordInPlace(currentItem.word, { silent: true });
       }
     },
-    [currentItem, settings.ai, enrichWordInPlace]
+    [currentItem, settings.ai, settings.autoPlayPronunciation, enrichWordInPlace, handlePlayWord]
   );
 
   const advanceCleanly = useCallback(() => {
@@ -736,7 +740,11 @@ export function StudyPage() {
       if (e.code === 'Space') {
         e.preventDefault();
         if (!revealed) {
+          unlockAudioPlayback();
           setRevealed(true);
+          if (settings.autoPlayPronunciation) {
+            handlePlayWord();
+          }
         } else if (pendingRating !== null) {
           void handleRateCard(pendingRating);
         }
@@ -758,7 +766,15 @@ export function StudyPage() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentItem, revealed, pendingRating, handlePlayWord, handleRateCard, handleFrontRatingClick]);
+  }, [
+    currentItem,
+    revealed,
+    pendingRating,
+    settings.autoPlayPronunciation,
+    handlePlayWord,
+    handleRateCard,
+    handleFrontRatingClick,
+  ]);
 
   const applyQuizWeakness = useCallback((wordKey: string, delta: number = 1.0) => {
     void recordWeaknessFromDrills([wordKey], delta).then((updatedList) => {
