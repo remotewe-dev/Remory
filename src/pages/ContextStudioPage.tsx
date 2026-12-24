@@ -60,6 +60,7 @@ const DRILL_TYPE_LABEL: Record<string, string> = {
   collocation: '固定搭配',
   tense: '时态语态',
   synonym: '近义辨析',
+  syntax: '句法结构',
 };
 
 const GENRE_ICONS: Record<StoryGenre, typeof KeyRound> = {
@@ -80,7 +81,22 @@ const CEFR_OPTIONS: Array<{ level: CefrLevel; hint: string }> = [
 
 function getSyntaxRoleBadgeClass(role: string): string {
   const head = role.trim().split(/[·(（]/)[0].trim();
-  if (head.includes('定语') || head.includes('状语') || head.includes('连接') || head.includes('插入')) {
+  if (
+    head.includes('非谓语') ||
+    head.includes('不定式') ||
+    head.includes('动名词') ||
+    head.includes('分词') ||
+    head.includes('独立主格') ||
+    head.includes('定语从句') ||
+    head.includes('状语从句') ||
+    head.includes('同位语从句') ||
+    head.includes('倒装') ||
+    head.includes('强调') ||
+    head.includes('虚拟')
+  ) {
+    return 'bg-teal-500/15 text-teal-800 dark:bg-teal-400/20 dark:text-teal-300';
+  }
+  if (head.includes('定语') || head.includes('状语') || head.includes('连接') || head.includes('插入') || head.includes('介词')) {
     return 'bg-black/[0.06] text-[#6E6E73] dark:bg-white/[0.1] dark:text-[#AEAEB2]';
   }
   if (head.includes('主语') || head === '主') {
@@ -848,7 +864,7 @@ export function ContextStudioPage() {
 
               <div className="mt-5 space-y-3">
                 <p className="text-xs text-[#86868B]">
-                  蓝色标亮为本组目标词，点击任意英文单词可即点即译，卡壳的句子点「主谓宾拆句」看骨架和逐块顺读：
+                  蓝色标亮为本组目标词，点击任意英文单词可即点即译，卡壳的句子点「主谓宾拆句」看句子主干、成分标注与全面语法精讲：
                 </p>
 
                 {/* Sentence Cards (Pure English by default, tap per-sentence 译文 / 大白话精讲) */}
@@ -911,6 +927,7 @@ export function ContextStudioPage() {
                           {(sentence.core?.slots?.length ||
                             sentence.chunks?.length ||
                             sentence.collocations?.length ||
+                            sentence.grammarPoints?.length ||
                             sentence.beginnerTip ||
                             sentence.grammarNote) && (
                             <button
@@ -935,11 +952,13 @@ export function ContextStudioPage() {
                           (sentence.core?.slots?.length ||
                             sentence.chunks?.length ||
                             sentence.collocations?.length ||
+                            sentence.grammarPoints?.length ||
                             sentence.beginnerTip ||
                             sentence.grammarNote) && (
                             <div className="mt-2.5 animate-fade-up space-y-3 rounded-xl border border-black/[0.06] bg-white p-3.5 text-xs dark:border-white/[0.08] dark:bg-[#1C1C1E]">
                               {(sentence.core?.slots?.length ||
-                                (sentence.chunks && sentence.chunks.length > 0)) ? (
+                                (sentence.chunks && sentence.chunks.length > 0) ||
+                                (sentence.grammarPoints && sentence.grammarPoints.length > 0)) ? (
                                 <>
                                   {/* Sentence SVO / SVC Backbone Skeleton */}
                                   {sentence.core && sentence.core.slots.length > 0 && (
@@ -1039,12 +1058,42 @@ export function ContextStudioPage() {
                                     </div>
                                   )}
 
-                                  {/* Friendly beginner tip */}
-                                  {(sentence.beginnerTip || sentence.grammarNote) && (
-                                    <div className="rounded-lg bg-[#FF9500]/[0.08] px-3 py-2 leading-relaxed text-[#7A4100] dark:bg-[#FF9F0A]/15 dark:text-[#FFD180]">
-                                      <strong className="mr-1 font-semibold">小提醒：</strong>
-                                      {sentence.beginnerTip || sentence.grammarNote}
+                                  {/* Structured Multi-Point Grammar & Syntax Breakdown */}
+                                  {sentence.grammarPoints && sentence.grammarPoints.length > 0 ? (
+                                    <div className="space-y-1.5">
+                                      <div className="text-[11px] font-semibold text-[#86868B]">
+                                        语法精讲
+                                      </div>
+                                      <div className="space-y-1.5">
+                                        {sentence.grammarPoints.map((gp, gpIdx) => (
+                                          <div
+                                            key={gpIdx}
+                                            className="rounded-lg bg-[#FF9500]/[0.07] px-3 py-2 leading-relaxed text-[#5C3200] dark:bg-[#FF9F0A]/15 dark:text-[#FFE0A6]"
+                                          >
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                              <span className="rounded bg-[#FF9500]/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-[#A35200] dark:bg-[#FF9F0A]/25 dark:text-[#FFD180]">
+                                                {gp.tag}
+                                              </span>
+                                              {gp.target && (
+                                                <span className="font-mono text-[11.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                                                  {gp.target}
+                                                </span>
+                                              )}
+                                            </div>
+                                            <p className="mt-1 text-xs leading-relaxed text-[#6B3B00] dark:text-[#FFE5B4]">
+                                              {gp.explanation}
+                                            </p>
+                                          </div>
+                                        ))}
+                                      </div>
                                     </div>
+                                  ) : (
+                                    (sentence.beginnerTip || sentence.grammarNote) && (
+                                      <div className="rounded-lg bg-[#FF9500]/[0.08] px-3 py-2 leading-relaxed text-[#7A4100] dark:bg-[#FF9F0A]/15 dark:text-[#FFD180]">
+                                        <strong className="mr-1 font-semibold">语法精讲：</strong>
+                                        {sentence.beginnerTip || sentence.grammarNote}
+                                      </div>
+                                    )
                                   )}
                                 </>
                               ) : (

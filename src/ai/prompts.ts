@@ -31,9 +31,13 @@ export function buildContextStudioMessages(params: {
     })
     .join('\n');
 
-  const systemPrompt = `You are a patient, crystal-clear Chinese English teacher explaining sentences to beginners.
-STRICT BAN: NEVER write lazy or abstract grammar summaries like "使用了现在时态和被动语态" or "使用了不定式短语，表达了……" — those are useless to beginners and often factually wrong!
-Instead, ALWAYS show EVERY sentence's core SVO/SVC skeleton ("core": 主语/谓语/宾语 or 主语/系动词/表语), break the sentence into building-block phrases ("chunks") each labeled with its exact Chinese grammatical role ("role"), highlight concrete reusable phrases ("collocations"), and give ONE super specific plain-Chinese tip ("beginnerTip") referencing exact words from that sentence.
+  const systemPrompt = `You are a sharp, systematic Chinese English teacher who combines accurate grammatical analysis with crystal-clear explanations.
+STRICT BAN: NEVER write vague, empty boilerplate like "本句使用了一般过去时" without citing exact words or explaining the rule/meaning!
+Instead, for EVERY sentence:
+1. Show its core SVO/SVC skeleton ("core": 主语/谓语/宾语 or 主语/系动词/表语).
+2. Break it into ordered building-block phrases ("chunks") labeled with accurate Chinese syntactic roles.
+3. Highlight reusable phrases ("collocations").
+4. Provide structured "grammarPoints" (1 to 3 items) explaining ALL genuinely notable grammar phenomena appearing in that sentence — covering the full spectrum of English grammar whenever present: 非谓语动词（不定式/动名词/现在分词/过去分词/独立主格）、三大从句（定语从句/状语从句/名词性主宾表同位语从句）、时态与语态（完成时/进行时/被动语态）、情态动词与虚拟语气、特殊句式（倒装句/强调句/it形式主宾语/比较级结构/省略句/there be）、以及关键动词及物性、主谓一致和介词搭配。Each point MUST anchor on exact English words from the sentence and explain clearly WHY and HOW it works!
 You MUST reply ONLY with a valid JSON object matching the exact schema requested—no markdown fences, no commentary outside JSON.`;
 
   const userPrompt = `Create a cohesive, engaging learning pack using ALL of the following target words:
@@ -44,18 +48,26 @@ Requirements:
 2. Target CEFR difficulty: ${cefrLevel}. Keep the English completely natural, vivid, and enjoyable—like a real short article or novel excerpt, never robotic!
 3. CRITICAL COLLOCATION QUALITY: Use every target word ONLY in 100% authentic, idiomatic native-English collocations (e.g., "allocate time/resources/funds", "play a significant role" — NEVER unnatural Chinglish like "allocate a role"). If a word needs its own dedicated clause to sound completely natural, give it one.
 4. Write 6 to 7 sentences so every target word appears naturally at least once (inflections like past tense/plural are encouraged when grammatically natural). Give priority/weak words memorable spotlight roles.
-5. For EVERY sentence, provide ALL of the following beginner-friendly fields:
+5. For EVERY sentence, provide ALL of the following structured analysis fields:
    - "zh": natural, fluent Chinese translation.
-   - "core": the main clause's core grammatical skeleton (stripping away modifiers/adverbials so beginners instantly see who does what to whom!):
+   - "core": the main clause's core grammatical skeleton (stripping away modifiers/non-finite phrases/subordinate clauses so the learner instantly sees who does what to whom!):
      * "pattern": concise Chinese structure label ("主 + 谓 + 宾", "主 + 系 + 表", "主 + 谓", "主 + 谓 + 宾 + 宾补", or "主 + 谓 + 间宾 + 直宾").
-     * "slots": 2 to 4 items of { "label", "en", "zh" } using exact core words from the sentence. Use accurate labels ("主语", "谓语", "宾语", "系动词", "表语", "补语", "间接宾语", "直接宾语"). NEVER invent a fake 宾语 for an intransitive or linking-verb sentence.
+     * "slots": 2 to 4 items of { "label", "en", "zh" } using exact core words from the sentence. Use accurate labels ("主语", "形式主语", "谓语", "宾语", "形式宾语", "系动词", "表语", "补语", "间接宾语", "直接宾语"). NEVER invent a fake 宾语 for an intransitive or linking-verb sentence.
    - "chunks": break the EXACT English sentence in left-to-right order into 3 to 5 bite-sized phrases, each with:
-     * "role": concise Chinese syntactic role! Use "主语", "谓语", "宾语", "系动词", "表语", "补语" for core parts (split 谓语 and 宾语/表语 into separate chunks whenever natural!), and specify what modifiers do (e.g. "定语·修饰plan", "状语·表目的", "状语·表时间", "状语·表方式", "从句·修饰...", "并列谓语", "连接词").
+     * "role": accurate, concise Chinese syntactic role!
+       - Core slots: "主语", "形式主语", "主语从句", "谓语", "谓语·被动语态", "宾语", "宾语从句", "系动词", "表语", "表语从句", "补语" (split 谓语 and 宾语/表语 into separate chunks whenever natural).
+       - Grammar structures (ALWAYS tag accurately whenever present!): "非谓语·不定式作定语", "非谓语·不定式表目的", "非谓语·动名词作宾语", "非谓语·分词作状语", "非谓语·分词作定语", "定语从句·修饰...", "状语从句·表时间/条件/原因/让步", "同位语从句", "倒装结构", "强调结构", "虚拟条件句", "介词短语·表地点/方式", "连接词".
      * "en": exact slice of the sentence.
      * "zh": literal plain-Chinese meaning for left-to-right reading.
    - "collocations": 1 to 2 reusable English expressions taken directly from this sentence with plain Chinese meaning (e.g. { "en": "adapt one's plan", "zh": "调整方案" }).
-   - "beginnerTip": ONE concrete, friendly tip pointing to an ACTUAL word/pattern in this sentence (e.g. "adapt 是及物动词，后面直接加要调整的东西（his plan），表示“调整某物”。"). NEVER write vague lines like "使用了现在时态/被动语态"!
-6. Create 6 "grammarDrills" testing word form ("word_form"), collocations ("collocation"), tense/voice ("tense"), or synonym nuances ("synonym") specifically anchored on these target words. Each drill must have exactly 4 distinct options and a crystal-clear plain-Chinese explanation ("explanationZh") naming the exact reason why the right option fits.
+   - "grammarPoints": 1 to 3 items of { "tag", "target", "explanation" } explaining EVERY genuinely important grammar point in this sentence (do NOT pad simple sentences with trivial filler, and do NOT omit important grammar in complex sentences!). Cover whichever genuinely appear in the sentence:
+     * 非谓语动词（不定式 to do / 动名词 doing / 现在或过去分词 / 独立主格）
+     * 从句（定语从句 / 状语从句 / 主宾表同位语从句）
+     * 时态与语态（现在完成/过去完成/被动语态/情态动词推测）
+     * 虚拟语气 / 倒装句 / 强调句 / it 形式主语或形式宾语 / 比较结构 / 省略
+     * 重要动词用法（及物与不及物、固定介词搭配、主谓一致）
+     Each item MUST quote the exact English phrase in "target", give a crisp label in "tag", and explain the rule + meaning clearly in Chinese in "explanation" (1 to 2 concise sentences).
+6. Create 6 "grammarDrills" testing a balanced mix of: word form ("word_form"), collocations ("collocation"), tense/voice/modals ("tense"), synonym nuances ("synonym"), and broader syntax ("syntax" — covering 非谓语, 定语/状语/名词性从句, 倒装, 虚拟语气, 强调句, 形式主语等 whichever fit the story's grammar!). Each drill must have exactly 4 distinct options and a crystal-clear Chinese explanation ("explanationZh") naming the exact grammar rule.
 7. Create 3 "writingPrompts" focusing on the hardest / [PRIORITY WEAK WORD] items, covering ALL 3 modes:
    - Task 1 ("en_to_zh"): provide an authentic English sentence in "sourceEn" containing 1-2 target words, "promptZh" asking to translate it into natural Chinese, and a polished Chinese "referenceAnswer".
    - Task 2 ("zh_to_en"): a Chinese-to-English translation task with natural English "referenceAnswer".
@@ -69,29 +81,40 @@ Return STRICT JSON with this exact shape:
     "sentences": [
       {
         "id": 1,
-        "en": "To solve the mystery, Detective James adapted his plan to fit the new clues.",
-        "zh": "为了解开这个谜团，侦探詹姆斯调整了自己的方案以契合新线索。",
+        "en": "To solve the mystery, Detective James adapted the plan that had been rejected earlier.",
+        "zh": "为了解开这个谜团，侦探詹姆斯调整了那份此前被否决的方案。",
         "targetWordsUsed": ["adapt"],
         "core": {
           "pattern": "主 + 谓 + 宾",
           "slots": [
             { "label": "主语", "en": "Detective James", "zh": "侦探詹姆斯" },
             { "label": "谓语", "en": "adapted", "zh": "调整了" },
-            { "label": "宾语", "en": "his plan", "zh": "他的方案" }
+            { "label": "宾语", "en": "the plan", "zh": "那份方案" }
           ]
         },
         "chunks": [
-          { "role": "状语·表目的", "en": "To solve the mystery,", "zh": "为了解开这个谜团，" },
+          { "role": "非谓语·不定式表目的", "en": "To solve the mystery,", "zh": "为了解开这个谜团，" },
           { "role": "主语", "en": "Detective James", "zh": "侦探詹姆斯" },
           { "role": "谓语", "en": "adapted", "zh": "调整了" },
-          { "role": "宾语", "en": "his plan", "zh": "他的方案" },
-          { "role": "状语·表目的", "en": "to fit the new clues.", "zh": "以契合新线索。" }
+          { "role": "宾语", "en": "the plan", "zh": "那份方案" },
+          { "role": "定语从句·修饰plan", "en": "that had been rejected earlier.", "zh": "（那份）此前被否决的。" }
         ],
         "collocations": [
           { "en": "solve the mystery", "zh": "解开谜团" },
-          { "en": "adapt one's plan", "zh": "调整方案" }
+          { "en": "adapt a plan", "zh": "调整方案" }
         ],
-        "beginnerTip": "句首和句尾的 to solve / to fit 都是表目的的“为了……”，先把它们剥掉，主干就是超简单的 Detective James adapted his plan。"
+        "grammarPoints": [
+          {
+            "tag": "非谓语·不定式表目的",
+            "target": "To solve the mystery",
+            "explanation": "句首 to + 动词原形构成目的状语，说明主句动作的目的（“为了解开谜团”），不作谓语。"
+          },
+          {
+            "tag": "定语从句 + 过去完成被动",
+            "target": "that had been rejected earlier",
+            "explanation": "that 引导定语从句修饰 plan；had been rejected 用“过去完成时被动语态”，表示在“调整(adapted)”之前就已经被否决了。"
+          }
+        ]
       }
     ],
     "blanks": []

@@ -46,14 +46,24 @@ export function createDemoPracticeSession(): PracticeSession {
           chunks: [
             { role: '主语', en: 'Detective Lin', zh: '林侦探' },
             { role: '谓语', en: 'did not anticipate', zh: '没有预料到' },
-            { role: '宾语', en: 'finding a coded English diary', zh: '发现一本加密英文日记' },
-            { role: '状语·表地点', en: 'inside the abandoned bookstore.', zh: '在废弃书店里面。' },
+            { role: '非谓语·动名词作宾语', en: 'finding a coded English diary', zh: '发现一本加密英文日记' },
+            { role: '介词短语·表地点', en: 'inside the abandoned bookstore.', zh: '在废弃书店里面。' },
           ],
           collocations: [
             { en: 'anticipate doing sth', zh: '预料到会做某事' },
           ],
-          beginnerTip:
-            'anticipate 后面要接动词 -ing 形式作宾语，所以这里用 finding，不能写成 to find。',
+          grammarPoints: [
+            {
+              tag: '非谓语·动名词作宾语',
+              target: 'anticipate finding',
+              explanation: 'anticipate 后固定接动名词（V-ing）作宾语，因此用 finding，不能接不定式 to find。',
+            },
+            {
+              tag: '过去分词作前置定语',
+              target: 'coded / abandoned',
+              explanation: 'coded（被加密的）与 abandoned（被废弃的）都是过去分词作定语，带被动与完成含义。',
+            },
+          ],
           grammarNote:
             'anticipate + doing（动名词）表示「预料做某事」，注意后接 finding 而非不定式 to find。',
         },
@@ -75,13 +85,23 @@ export function createDemoPracticeSession(): PracticeSession {
             { role: '主语', en: 'the missing pages', zh: '缺失的书页' },
             { role: '系动词', en: 'seemed like', zh: '看起来像是' },
             { role: '表语', en: 'an impossible obstacle', zh: '一道无法逾越的障碍' },
-            { role: '定语·修饰obstacle', en: 'to solving the case.', zh: '通往破案的（障碍）。' },
+            { role: '非谓语·动名词作介宾', en: 'to solving the case.', zh: '通往破案的（障碍）。' },
           ],
           collocations: [
             { en: 'an obstacle to doing sth', zh: '做某事的障碍' },
           ],
-          beginnerTip:
-            'an obstacle to doing sth 里的 to 是介词“对于……”，所以后面要接 solving，而不是动词原形 solve。',
+          grammarPoints: [
+            {
+              tag: '系表结构',
+              target: 'seemed like an impossible obstacle',
+              explanation: 'seem 是常见感官/状态系动词，seem like + 名词表示“看起来像……”。',
+            },
+            {
+              tag: '介词 to + 动名词',
+              target: 'to solving the case',
+              explanation: 'an obstacle to doing sth 中的 to 是介词而非不定式符号，因此后接动名词 solving。',
+            },
+          ],
           grammarNote:
             'an obstacle to doing sth 是固定搭配，这里的 to 是介词，因此后面接动名词 solving。',
         },
@@ -109,8 +129,18 @@ export function createDemoPracticeSession(): PracticeSession {
             { en: 'a consistent pattern', zh: '一贯的规律' },
             { en: 'point to', zh: '指向；暗示' },
           ],
-          beginnerTip:
-            'that 后面的整串都是补充说明 pattern（规律）的，先抓住主干 Lin noticed a consistent pattern 就一眼通透。',
+          grammarPoints: [
+            {
+              tag: '定语从句',
+              target: 'that pointed to a crucial meeting at midnight',
+              explanation: 'that 引导限制性定语从句，修饰先行词 pattern（规律），that 在从句中作主语。',
+            },
+            {
+              tag: '过去分词作定语',
+              target: 'underlined dates',
+              explanation: 'underlined 是 underline 的过去分词，修饰 dates，表示被动含义“被划了线的日期”。',
+            },
+          ],
           grammarNote:
             'that pointed to... 是定语从句，修饰先行词 pattern；point to 表示「指向、暗示」。',
         },
@@ -128,17 +158,27 @@ export function createDemoPracticeSession(): PracticeSession {
             ],
           },
           chunks: [
-            { role: '状语·表方式', en: 'By reading each mysterious phrase in its full context,', zh: '通过在完整语境里读懂每句神秘短语，' },
+            { role: '非谓语·动名词表方式', en: 'By reading each mysterious phrase in its full context,', zh: '通过在完整语境里读懂每句神秘短语，' },
             { role: '主语', en: 'she', zh: '她' },
             { role: '谓语', en: 'decoded', zh: '破译出了' },
             { role: '宾语', en: 'the address', zh: '那个地址' },
-            { role: '状语·表方式', en: 'in an efficient ten-minute burst.', zh: '在一次高效的十分钟冲刺里。' },
+            { role: '介词短语·表方式', en: 'in an efficient ten-minute burst.', zh: '在一次高效的十分钟冲刺里。' },
           ],
           collocations: [
             { en: 'in its full context', zh: '在完整语境中' },
           ],
-          beginnerTip:
-            '句首的 By + doing 表示“通过做某事”，用来交代方式；真正的主句从 she decoded the address 开始。',
+          grammarPoints: [
+            {
+              tag: '介词 + 动名词作方式状语',
+              target: 'By reading each mysterious phrase...',
+              explanation: 'By + V-ing 构成方式状语，表示“通过做某事”；介词 by 后动词需变为动名词 reading。',
+            },
+            {
+              tag: '复合形容词作定语',
+              target: 'ten-minute',
+              explanation: '用连字符构成的“数词-单数名词”作前置定语修饰 burst，minute 不加复数 -s。',
+            },
+          ],
           grammarNote:
             'By + doing 作方式状语，表示「通过某种手段」；in context 为高频搭配「在语境中」。',
         },
@@ -165,8 +205,18 @@ export function createDemoPracticeSession(): PracticeSession {
             { en: 'adapt to sth', zh: '适应某事物' },
             { en: 'go out', zh: '（灯光）熄灭' },
           ],
-          beginnerTip:
-            'adapt to 表示“适应……”（常和 adopt 收养/采纳混淆，可以记 adapt 里的 a 像“调整适应”）。',
+          grammarPoints: [
+            {
+              tag: '时间状语从句',
+              target: 'When the lights suddenly went out...',
+              explanation: 'When 引导时间状语从句，交代主句动作发生的时间背景，从句与主句同用一般过去时保持时态一致。',
+            },
+            {
+              tag: '情态短语 + 不及物动词搭配',
+              target: 'had to adapt quickly to',
+              explanation: 'had to（过去不得不）后接动词原形 adapt；adapt 作“适应”时不及物，需加介词 to 再接宾语。',
+            },
+          ],
           grammarNote:
             'adapt to 表示「适应……」（注意区分 adopt 收养/采纳）；when 引导时间状语从句。',
         },
@@ -186,18 +236,29 @@ export function createDemoPracticeSession(): PracticeSession {
           chunks: [
             { role: '主语', en: 'A quiet click', zh: '一声轻响' },
             { role: '谓语', en: 'echoed', zh: '回荡起来' },
-            { role: '状语·表地点', en: 'behind the bookshelf,', zh: '在书架后面，' },
+            { role: '介词短语·表地点', en: 'behind the bookshelf,', zh: '在书架后面，' },
             { role: '并列分句', en: 'and Lin smiled—', zh: '林侦探微笑了——' },
             { role: '主语', en: 'she', zh: '她' },
             { role: '系动词', en: 'was finally', zh: '终于处于' },
-            { role: '表语', en: 'ready to resolve the five-year mystery.', zh: '准备好解开这桩五年谜案的状态。' },
+            { role: '表语', en: 'ready', zh: '准备好的状态' },
+            { role: '非谓语·不定式补足', en: 'to resolve the five-year mystery.', zh: '去解开这桩五年的谜案。' },
           ],
           collocations: [
             { en: 'be ready to do', zh: '准备好做某事' },
             { en: 'resolve a mystery', zh: '解开谜团' },
           ],
-          beginnerTip:
-            '破折号后面补充解释她为什么微笑：be ready to + 动词原形（resolve），表示“准备好去解决/解开”。',
+          grammarPoints: [
+            {
+              tag: '并列句与破折号解释',
+              target: 'echoed..., and Lin smiled—she was...',
+              explanation: 'and 连接两个并列主句；破折号引出具体解释，说明林侦探微笑的原因。',
+            },
+            {
+              tag: '形容词 + 不定式结构',
+              target: 'ready to resolve',
+              explanation: 'be ready to do sth 中，不定式 to resolve 补充说明形容词 ready 的具体指向（准备好去解开）。',
+            },
+          ],
           grammarNote:
             '破折号用于引出进一步解释；be ready to resolve 表示「准备好解决/解开」。',
         },
@@ -272,12 +333,12 @@ export function createDemoPracticeSession(): PracticeSession {
     grammarDrills: [
       {
         id: 1,
-        type: 'collocation',
+        type: 'syntax',
         targetWord: 'anticipate',
         question: 'We did not anticipate ____ so many visitors on a rainy Monday morning.',
         options: ['seeing', 'to see', 'saw', 'seen'],
         answerIndex: 0,
-        explanationZh: 'anticipate 后接动名词（doing）作宾语，固定用法为 anticipate doing sth。',
+        explanationZh: '【非谓语·动名词作宾语】anticipate 后固定接动名词（doing）作宾语，构成 anticipate doing sth（预料做某事），不能接不定式 to see。',
       },
       {
         id: 2,

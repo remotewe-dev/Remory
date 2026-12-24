@@ -298,12 +298,37 @@ export async function generateContextSession(params: {
               }
             : undefined;
 
+        const parsedGrammarPoints = Array.isArray(s.grammarPoints)
+          ? s.grammarPoints
+              .filter(
+                (gp) =>
+                  gp &&
+                  typeof gp.tag === 'string' &&
+                  typeof gp.explanation === 'string'
+              )
+              .map((gp) => ({
+                tag: gp.tag.trim(),
+                target: typeof gp.target === 'string' ? gp.target.trim() : '',
+                explanation: gp.explanation.trim(),
+              }))
+              .filter((gp) => gp.tag && gp.explanation)
+          : [];
+
+        const fallbackNote =
+          s.grammarNote ??
+          s.beginnerTip ??
+          (parsedGrammarPoints.length > 0
+            ? parsedGrammarPoints
+                .map((gp) => `【${gp.tag}】${gp.target ? `${gp.target}：` : ''}${gp.explanation}`)
+                .join('；')
+            : '');
+
         return {
           id: s.id ?? idx + 1,
           en: s.en ?? '',
           zh: s.zh ?? '',
           targetWordsUsed: Array.isArray(s.targetWordsUsed) ? s.targetWordsUsed : [],
-          grammarNote: s.grammarNote ?? s.beginnerTip ?? '',
+          grammarNote: fallbackNote,
           core,
           chunks: Array.isArray(s.chunks)
             ? s.chunks
@@ -319,6 +344,7 @@ export async function generateContextSession(params: {
                 .filter((c) => c && typeof c.en === 'string' && typeof c.zh === 'string')
                 .map((c) => ({ en: c.en.trim(), zh: c.zh.trim() }))
             : undefined,
+          grammarPoints: parsedGrammarPoints.length > 0 ? parsedGrammarPoints : undefined,
           beginnerTip: typeof s.beginnerTip === 'string' ? s.beginnerTip.trim() : undefined,
         };
       }),

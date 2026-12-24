@@ -140,6 +140,15 @@ export interface SentenceCoreStructure {
   slots: SentenceCoreSlot[];
 }
 
+export interface SentenceGrammarPoint {
+  /** Concise grammar category name, e.g. "非谓语·不定式作定语", "定语从句", "被动语态", "虚拟语气", "倒装句", "完成时" */
+  tag: string;
+  /** Exact English words/phrase from the sentence that trigger this grammar point */
+  target: string;
+  /** Clear Chinese explanation combining accurate grammar logic with plain-language comprehension */
+  explanation: string;
+}
+
 export interface StorySentence {
   id: number;
   en: string;
@@ -152,7 +161,9 @@ export interface StorySentence {
   chunks?: StorySentenceChunk[];
   /** Reusable collocations highlighted from this sentence */
   collocations?: StorySentenceChunk[];
-  /** One plain-Chinese friendly tip (no dry grammar jargon) */
+  /** Comprehensive structured grammar explanations for any grammar phenomena appearing in this sentence */
+  grammarPoints?: SentenceGrammarPoint[];
+  /** Legacy/fallback single plain-Chinese tip */
   beginnerTip?: string;
 }
 
@@ -176,7 +187,7 @@ export interface StoryData {
 
 export interface GrammarDrillItem {
   id: number;
-  type: 'word_form' | 'collocation' | 'tense' | 'synonym';
+  type: 'word_form' | 'collocation' | 'tense' | 'synonym' | 'syntax';
   targetWord: string;
   question: string;
   options: string[];
